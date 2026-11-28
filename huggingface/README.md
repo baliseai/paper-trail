@@ -50,7 +50,7 @@ contracts, audits, directives, technical reports and old backups. Tasks range fr
 agreements that meet a condition. The files are public NASA records, so anyone can rebuild the library, and the
 reference answers come from the documents themselves.
 
-Each result reports the model, the harness that ran it, and the content system it searched.
+Each result reports the agent or harness that ran, the model it used, and the context layer it read the documents from.
 
 **Funding and conflicts.** Paper Trail is built and published by Balise, Inc. Vertesia's document index or agent
 appears in every row except the assistants running alone on SharePoint, and Vertesia pays for its own runs. All rows
@@ -210,39 +210,41 @@ the register and the files disagree, the files win.
 Scores out of 100 on all 150 questions of v2.1, rubric grader. C / P / W / N = correct / partial / wrong / no answer.
 
 <!-- leaderboard:start -->
-| # | Harness | Model | Effort | Content system | Score | Strict | Hardest 11 | Held-out 125 | C / P / W / N | Median s | Input tokens / q | Output tokens / q |
+| # | Agent / harness | Model | Effort | Context layer | Score | Strict | Hardest 11 | Held-out 125 | C / P / W / N | Median s | Input tokens / q | Output tokens / q |
 |--:|---|---|:-:|---|--:|--:|--:|--:|:-:|--:|--:|--:|
-| 1 | Vertesia Agent System | Gemini 4 Neon | medium | Vertesia | 98.0 | 97.3 | 90.9 | 97.6 | 145 / 4 / 1 / 0 | 175 | 592K | 14K |
-| 2 | Vertesia Agent System | Claude Opus 5.5 | medium | Vertesia | 97.0 | 97.0 | 86.4 | 96.8 | 141 / 9 / 0 / 0 | 82 | 459K | 5.9K |
-| 2 | Vertesia Agent System | Claude Fable 5.2 | medium | Vertesia | 97.0 | 97.0 | 90.9 | 96.8 | 141 / 9 / 0 / 0 | 99 | 486K | 9.5K |
-| 4 | Vertesia Agent System | Gemini 4 Hydrogen | medium | Vertesia | 96.0 | 93.3 | 81.8 | 97.6 | 142 / 4 / 4 / 0 | 179 | 2089K | 28K |
-| 5 | Claude.ai | Claude Opus 5.5 | medium | SharePoint + Vertesia index | 95.0 | 94.3 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
-| 6 | Vertesia Agent System | Claude Sonnet 5.5 | medium | Vertesia | 93.7 | 93.0 | 81.8 | 93.2 | 132 / 17 / 1 / 0 | 44 | 350K | 4.2K |
-| 7 | Vertesia Agent System | Qwen 4 Max | medium | Vertesia | 93.3 | 90.7 | 72.7 | 92.8 | 134 / 12 / 4 / 0 | 160 | 830K | 14K |
-| 8 | Vertesia Agent System | Kimi K3 | medium | Vertesia | 92.7 | 91.3 | 68.2 | 91.6 | 133 / 12 / 2 / 3 | 132 | 969K | 14K |
-| 9 | Vertesia Agent System | GPT 6.2 Astra | medium | Vertesia | 92.3 | 88.3 | 81.8 | 92.0 | 133 / 11 / 6 / 0 | 68 | 288K | 2.0K |
-| 10 | Vertesia Agent System | GPT 6.2 Sol | medium | Vertesia | 92.0 | 88.7 | 77.3 | 90.8 | 131 / 14 / 5 / 0 | 88 | 452K | 3.4K |
-| 11 | Vertesia Agent System | DeepSeek V4.1 Flash | medium | Vertesia | 91.7 | 90.3 | 59.1 | 91.6 | 129 / 17 / 2 / 2 | 105 | 936K | 18K |
-| 11 | Vertesia Agent System | Mistral Large 4.0 | medium | Vertesia | 91.7 | 90.3 | 81.8 | 91.2 | 128 / 19 / 2 / 1 | 228 | 950K | 14K |
-| 13 | Vertesia Agent System | Grok 4.7 | medium | Vertesia | 90.0 | 85.3 | 63.6 | 90.0 | 127 / 16 / 7 / 0 | 111 | 806K | 5.6K |
-| 14 | ChatGPT | GPT 6.2 | medium | SharePoint + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
-| 15 | Microsoft 365 Copilot Cowork | Auto | — | SharePoint + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
-| 16 | Microsoft 365 Copilot Chat | Auto | — | SharePoint + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
-| 17 | Claude.ai | Claude Opus 5.5 | medium | SharePoint | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
-| 18 | ChatGPT | GPT 6.2 | medium | SharePoint | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
-| 19 | Microsoft 365 Copilot Chat | Auto | — | SharePoint | 51.7 | 21.7 | 31.8 | 52.4 | 64 / 27 / 45 / 14 | 32 | — | — |
-| 20 | Microsoft 365 Copilot Cowork | Auto | — | SharePoint | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
+| 1 | Vertesia agent | Gemini 4 Neon | medium | Vertesia index | 98.0 | 97.3 | 90.9 | 97.6 | 145 / 4 / 1 / 0 | 175 | 592K | 14K |
+| 2 | Vertesia agent | Claude Opus 5.5 | medium | Vertesia index | 97.0 | 97.0 | 86.4 | 96.8 | 141 / 9 / 0 / 0 | 82 | 459K | 5.9K |
+| 2 | Vertesia agent | Claude Fable 5.2 | medium | Vertesia index | 97.0 | 97.0 | 90.9 | 96.8 | 141 / 9 / 0 / 0 | 99 | 486K | 9.5K |
+| 4 | Vertesia agent | Gemini 4 Hydrogen | medium | Vertesia index | 96.0 | 93.3 | 81.8 | 97.6 | 142 / 4 / 4 / 0 | 179 | 2089K | 28K |
+| 5 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search + Vertesia index | 95.0 | 94.3 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
+| 6 | Vertesia agent | Claude Sonnet 5.5 | medium | Vertesia index | 93.7 | 93.0 | 81.8 | 93.2 | 132 / 17 / 1 / 0 | 44 | 350K | 4.2K |
+| 7 | Vertesia agent | Qwen 4 Max | medium | Vertesia index | 93.3 | 90.7 | 72.7 | 92.8 | 134 / 12 / 4 / 0 | 160 | 830K | 14K |
+| 8 | Vertesia agent | Kimi K3 | medium | Vertesia index | 92.7 | 91.3 | 68.2 | 91.6 | 133 / 12 / 2 / 3 | 132 | 969K | 14K |
+| 9 | Vertesia agent | GPT 6.2 Astra | medium | Vertesia index | 92.3 | 88.3 | 81.8 | 92.0 | 133 / 11 / 6 / 0 | 68 | 288K | 2.0K |
+| 10 | Vertesia agent | GPT 6.2 Sol | medium | Vertesia index | 92.0 | 88.7 | 77.3 | 90.8 | 131 / 14 / 5 / 0 | 88 | 452K | 3.4K |
+| 11 | Vertesia agent | DeepSeek V4.1 Flash | medium | Vertesia index | 91.7 | 90.3 | 59.1 | 91.6 | 129 / 17 / 2 / 2 | 105 | 936K | 18K |
+| 11 | Vertesia agent | Mistral Large 4.0 | medium | Vertesia index | 91.7 | 90.3 | 81.8 | 91.2 | 128 / 19 / 2 / 1 | 228 | 950K | 14K |
+| 13 | Vertesia agent | Grok 4.7 | medium | Vertesia index | 90.0 | 85.3 | 63.6 | 90.0 | 127 / 16 / 7 / 0 | 111 | 806K | 5.6K |
+| 14 | ChatGPT | GPT 6.2 | medium | SharePoint search + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
+| 15 | Copilot Cowork | Auto | — | SharePoint search + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
+| 16 | Copilot Chat | Auto | — | SharePoint search + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
+| 17 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
+| 18 | ChatGPT | GPT 6.2 | medium | SharePoint search | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
+| 19 | Copilot Chat | Auto | — | SharePoint search | 51.7 | 21.7 | 31.8 | 52.4 | 64 / 27 / 45 / 14 | 32 | — | — |
+| 20 | Copilot Cowork | Auto | — | SharePoint search | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
 <!-- leaderboard:end -->
 
-**How to read the rows.** Each row is one harness running one model over one content system:
+**How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
+the answer; the **model** it runs; and the **context layer** it reads the documents from.
 
-- **Vertesia Agent System** (content system: Vertesia): Vertesia's general-purpose agent with read-only tools. The
-  documents are stored in Vertesia, which converts, types and indexes them, and the agent searches them there. Only
-  the model changes between these rows, all at medium effort.
-- **+ Vertesia index** (content system: SharePoint + Vertesia index): the harness is an assistant (Claude.ai, ChatGPT
-  or Microsoft 365 Copilot) and the documents stay in a SharePoint library. The assistant keeps its own SharePoint
-  search and also gets a search tool over Vertesia's index of the same library, the index the agent rows use.
-- **Alone** (content system: SharePoint): the same assistants with only their own SharePoint search.
+- **Vertesia agent** on the **Vertesia index**: Vertesia's general-purpose agent (Vertesia Agent System) with
+  read-only tools. The documents are stored in Vertesia, which converts, types and indexes them, and the agent
+  searches them there. Only the model changes between these rows, all at medium effort.
+- An assistant (**Claude.ai**, **ChatGPT**, Microsoft 365 **Copilot Chat** or **Copilot Cowork**) on
+  **SharePoint search + Vertesia index**: the documents stay in a SharePoint library. The assistant keeps its own
+  SharePoint search and also gets a search tool over Vertesia's index of the same library, the index the agent rows
+  use, through a connector, app or plugin.
+- The same assistants on **SharePoint search** alone: only their own SharePoint search.
 
 **Run conditions.** One run per question for every system. Time limit per question: one hour for the Vertesia agent
 rows, 600 seconds for the assistants; two Copilot Cowork answers without the index ran past 600 seconds (724 and 858)

@@ -61,6 +61,13 @@ MAX_RERUNS = 9  # stated on the page for the Claude.ai and ChatGPT rows
 
 ALONE_SP = "SharePoint"
 WITH_IDX = "SharePoint + Vertesia index"
+STUDIO_HARNESS = "Vertesia Agent System"
+# Display names for the three layers of a row. `content_system` keeps its values for the published data's readers;
+# the page and the README tables show `harness_short` and `context_layer`.
+HARNESS_SHORT = {STUDIO_HARNESS: "Vertesia agent", "Claude.ai": "Claude.ai", "ChatGPT": "ChatGPT",
+                 "Microsoft 365 Copilot Chat": "Copilot Chat", "Microsoft 365 Copilot Cowork": "Copilot Cowork"}
+CONTEXT_LAYER = {"Vertesia": "Vertesia index", ALONE_SP: "SharePoint search",
+                 WITH_IDX: "SharePoint search + Vertesia index"}
 RERUN_NOTE = ("{n} of the 150 answers are second attempts: the first had read an output file an earlier run left in "
               "the library, or stopped at a connector sign-in.")
 
@@ -250,7 +257,9 @@ def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
         "harness": meta["harness_label"],
         "harness_label": meta["harness_label"],
         "harness_detail": meta["harness_detail"],
+        "harness_short": HARNESS_SHORT[meta["harness_label"]],
         "content_system": meta["content_system"],
+        "context_layer": CONTEXT_LAYER[meta["content_system"]],
         "retrieval": meta["retrieval"],
         "model": f"{meta['model_label']}, {eff} effort" if eff else meta["model_label"],
         "model_name": meta["model_label"],
@@ -292,7 +301,7 @@ def scan_public(text: str, where: str) -> None:
 def table(systems: list[dict]) -> str:
     def k(v):
         return "—" if v is None else f"{v / 1000:.0f}K" if v >= 10000 else f"{v / 1000:.1f}K"
-    lines = ["| # | Harness | Model | Effort | Content system | Score | Strict | Hardest 11 | Held-out 125 | "
+    lines = ["| # | Agent / harness | Model | Effort | Context layer | Score | Strict | Hardest 11 | Held-out 125 | "
              "C / P / W / N | Median s | Input tokens / q | Output tokens / q |",
              "|--:|---|---|:-:|---|--:|--:|--:|--:|:-:|--:|--:|--:|"]
     rank, prev = 0, None
@@ -300,8 +309,8 @@ def table(systems: list[dict]) -> str:
         if f"{s['score']:.1f}" != prev:
             rank, prev = i, f"{s['score']:.1f}"
         lines.append(
-            f"| {rank} | {s['harness_label']} | {s['model_label']} | {s['reasoning_effort'] or '—'} | "
-            f"{s['content_system']} | {s['score']:.1f} | {s['score_wrong_minus1']:.1f} | {s['hardcore']:.1f} | "
+            f"| {rank} | {s['harness_short']} | {s['model_label']} | {s['reasoning_effort'] or '—'} | "
+            f"{s['context_layer']} | {s['score']:.1f} | {s['score_wrong_minus1']:.1f} | {s['hardcore']:.1f} | "
             f"{s['held_out']:.1f} | {s['correct']} / {s['partial']} / {s['wrong']} / {s['no_answer']} | "
             f"{s['median_s'] if s['median_s'] is not None else '—'} | {k(s.get('input_tokens_per_q'))} | "
             f"{k(s.get('output_tokens_per_q'))} |")
@@ -335,7 +344,7 @@ def main() -> int:
     n_q = len(questions)
 
     candidates = [dict(run=f"studio-{slug}-medium-{args.studio_suffix}", id=f"studio-{slug}-medium",
-                       name=f"Vertesia Agent System · {label} medium", harness_label="Vertesia Agent System",
+                       name=f"Vertesia Agent System · {label} medium", harness_label=STUDIO_HARNESS,
                        harness_detail="Vertesia general agent, read-only tools", model_label=label,
                        model_detail="medium effort", reasoning_effort="medium", content_system="Vertesia",
                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S)
