@@ -212,19 +212,26 @@ Scores out of 100 on all 150 questions of v2.1, rubric grader. C / P / W / N = c
 <!-- leaderboard:start -->
 | # | Harness | Model | Effort | Content system | Score | Strict | Hardest 11 | Held-out 125 | C / P / W / N | Median s | Input tokens / q | Output tokens / q |
 |--:|---|---|:-:|---|--:|--:|--:|--:|:-:|--:|--:|--:|
-| 1 | Vertesia Agent System | Gemini 4 Neon | medium | Vertesia | 97.3 | 97.3 | 86.4 | 96.8 | 143 / 6 / 0 / 1 | 175 | 493K | 13K |
-| 2 | Vertesia Agent System | Claude Opus 5.5 | medium | Vertesia | 97.0 | 96.3 | 86.4 | 96.8 | 142 / 7 / 1 / 0 | 69 | 430K | 5.7K |
-| 3 | Vertesia Agent System | Claude Fable 5.2 | medium | Vertesia | 96.7 | 96.7 | 86.4 | 96.4 | 140 / 10 / 0 / 0 | 94 | 434K | 9.4K |
-| 4 | Vertesia Agent System | Mistral Large 4.0 | medium | Vertesia | 95.0 | 94.3 | 81.8 | 94.4 | 136 / 13 / 1 / 0 | 170 | 852K | 14K |
-| 4 | Claude.ai | Claude Opus 5.5 | medium | SharePoint + Vertesia index | 95.0 | 94.3 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
-| 6 | Vertesia Agent System | GPT 6.2 Astra | medium | Vertesia | 93.3 | 91.3 | 77.3 | 93.2 | 133 / 14 / 3 / 0 | 67 | 262K | 2.0K |
-| 7 | Vertesia Agent System | GPT 6.2 Sol | medium | Vertesia | 91.3 | 87.3 | 77.3 | 90.0 | 130 / 14 / 6 / 0 | 83 | 412K | 3.5K |
-| 8 | Vertesia Agent System | Claude Sonnet 5.5 | medium | Vertesia | 91.0 | 89.0 | 77.3 | 90.4 | 128 / 17 / 3 / 2 | 44 | 324K | 4.1K |
-| 9 | ChatGPT | GPT 6.2 | medium | SharePoint + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
-| 10 | Microsoft 365 Copilot Chat | Auto | — | SharePoint + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
-| 11 | Claude.ai | Claude Opus 5.5 | medium | SharePoint | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
-| 12 | ChatGPT | GPT 6.2 | medium | SharePoint | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
-| 13 | Microsoft 365 Copilot Cowork | Auto | — | SharePoint | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
+| 1 | Vertesia Agent System | Gemini 4 Neon | medium | Vertesia | 98.0 | 97.3 | 90.9 | 97.6 | 145 / 4 / 1 / 0 | 175 | 592K | 14K |
+| 2 | Vertesia Agent System | Claude Opus 5.5 | medium | Vertesia | 97.0 | 97.0 | 86.4 | 96.8 | 141 / 9 / 0 / 0 | 82 | 459K | 5.9K |
+| 2 | Vertesia Agent System | Claude Fable 5.2 | medium | Vertesia | 97.0 | 97.0 | 90.9 | 96.8 | 141 / 9 / 0 / 0 | 99 | 486K | 9.5K |
+| 4 | Vertesia Agent System | Gemini 4 Hydrogen | medium | Vertesia | 96.0 | 93.3 | 81.8 | 97.6 | 142 / 4 / 4 / 0 | 179 | 2089K | 28K |
+| 5 | Claude.ai | Claude Opus 5.5 | medium | SharePoint + Vertesia index | 95.0 | 94.3 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
+| 6 | Vertesia Agent System | Claude Sonnet 5.5 | medium | Vertesia | 93.7 | 93.0 | 81.8 | 93.2 | 132 / 17 / 1 / 0 | 44 | 350K | 4.2K |
+| 7 | Vertesia Agent System | Qwen 4 Max | medium | Vertesia | 93.3 | 90.7 | 72.7 | 92.8 | 134 / 12 / 4 / 0 | 160 | 830K | 14K |
+| 8 | Vertesia Agent System | Kimi K3 | medium | Vertesia | 92.7 | 91.3 | 68.2 | 91.6 | 133 / 12 / 2 / 3 | 132 | 969K | 14K |
+| 9 | Vertesia Agent System | GPT 6.2 Astra | medium | Vertesia | 92.3 | 88.3 | 81.8 | 92.0 | 133 / 11 / 6 / 0 | 68 | 288K | 2.0K |
+| 10 | Vertesia Agent System | GPT 6.2 Sol | medium | Vertesia | 92.0 | 88.7 | 77.3 | 90.8 | 131 / 14 / 5 / 0 | 88 | 452K | 3.4K |
+| 11 | Vertesia Agent System | DeepSeek V4.1 Flash | medium | Vertesia | 91.7 | 90.3 | 59.1 | 91.6 | 129 / 17 / 2 / 2 | 105 | 936K | 18K |
+| 11 | Vertesia Agent System | Mistral Large 4.0 | medium | Vertesia | 91.7 | 90.3 | 81.8 | 91.2 | 128 / 19 / 2 / 1 | 228 | 950K | 14K |
+| 13 | Vertesia Agent System | Grok 4.7 | medium | Vertesia | 90.0 | 85.3 | 63.6 | 90.0 | 127 / 16 / 7 / 0 | 111 | 806K | 5.6K |
+| 14 | ChatGPT | GPT 6.2 | medium | SharePoint + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
+| 15 | Microsoft 365 Copilot Cowork | Auto | — | SharePoint + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
+| 16 | Microsoft 365 Copilot Chat | Auto | — | SharePoint + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
+| 17 | Claude.ai | Claude Opus 5.5 | medium | SharePoint | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
+| 18 | ChatGPT | GPT 6.2 | medium | SharePoint | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
+| 19 | Microsoft 365 Copilot Chat | Auto | — | SharePoint | 51.7 | 21.7 | 31.8 | 52.4 | 64 / 27 / 45 / 14 | 32 | — | — |
+| 20 | Microsoft 365 Copilot Cowork | Auto | — | SharePoint | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row is one harness running one model over one content system:
