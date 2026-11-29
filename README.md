@@ -95,6 +95,8 @@ table.
 
 **Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
 
+**One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses and ended one chat with an error. Nine replies were observed after ten minutes. None reached the one-hour cap. The graders awarded 3 of 11 points. Combining those outcomes with the other 139 grades gives 78.0% overall in this unranked diagnostic. [Diagnostic scorecard](data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
+
 The [Gemini Business + Drive rubric scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21.json) includes the aggregate results and grades for the 25 open questions.
 
 The November 28 Gemini 4 Neon run with native Google Drive scored **72.0% overall** and **69.2% on the 125 held-out questions** under the earlier holistic grading protocol. One grade is pending human review. [Archived v2.1 scorecard](data/scorecards/v2.1/holistic/gemini-business-neon-drive-v21.json)
