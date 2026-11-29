@@ -63,7 +63,7 @@ For the submission format and run rules, see
 - **Held-out set:** 25 open questions (5 per kind) publish their answer and source files; the other 125 keep their
   answers private so scores stay comparable. See [Submitting results](#submitting-results-for-the-held-out-set).
 - **Built by:** Balise, Inc., from an evaluation of assistants, agents, and content systems over this library.
-- **Interactive site & automated submission:** [baliseresearch.com/paper-trail](https://baliseresearch.com/paper-trail/) · [Submit & grade](https://baliseresearch.com/paper-trail/submit/) · [GitHub](https://github.com/baliseai/paper-trail).
+- **Interactive site, paper & automated submission:** [baliseresearch.com/paper-trail](https://baliseresearch.com/paper-trail/) · [Technical Report (PDF)](https://baliseresearch.com/paper-trail/paper-trail-v2.1.pdf) · [Submit & grade](https://baliseresearch.com/paper-trail/submit/) · [GitHub](https://github.com/baliseai/paper-trail).
 
 ## What is in this repository
 
