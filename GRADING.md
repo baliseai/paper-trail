@@ -141,3 +141,7 @@ The judge returns JSON with four arrays and one flag: `criteria` (`id`, `verdict
 Paper Trail evaluates the entire stack (content system × harness × model) starting from raw files. Publishing the
 grading prompts keeps the evaluation auditable, while ingestion schemas and extraction strategies are left to each
 system, which discloses them in `submission.system.ingestion`.
+
+## Files delivered with an answer
+
+When an answer delivers a file (a spreadsheet, a one-pager, a list), the file is part of the answer: a person would open it. The run record carries the text of each delivered file (`files`, written by `scripts/attach_files.py`; spreadsheets as rows, PDFs as plain text), and the judges read it after the message. Images are not read.
