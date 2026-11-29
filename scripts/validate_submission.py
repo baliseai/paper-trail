@@ -110,7 +110,7 @@ def main():
         if secs is not None:
             if not isinstance(secs, (int, float)) or secs < 0:
                 errors.append(f"{qid}: 'seconds' must be a non-negative number or null.")
-            elif secs > 600:
+            elif secs > 3600:
                 over_limit.append((qid, secs))
 
         for tok_field in ("input_tokens", "output_tokens"):
@@ -125,7 +125,7 @@ def main():
     if empty_answers:
         warnings.append(f"{empty_answers} question(s) have an empty answer string (will be graded 'No answer').")
     if over_limit:
-        warnings.append(f"{len(over_limit)} run(s) exceeded the 600s (10-minute) time limit: " +
+        warnings.append(f"{len(over_limit)} run(s) exceeded the 3,600 s (one-hour) time limit: " +
                         ", ".join(f"{q} ({s}s)" for q, s in over_limit[:5]))
     if bad_source_paths:
         warnings.append(f"{len(bad_source_paths)} cited source(s) do not match exact library paths in documents.json "

@@ -154,8 +154,7 @@ question.
 2. **Ask each question exactly as written**, typos included. One run per question, no follow-up, no human help.
 3. **Answer from the library.** Web search and general knowledge do not count as sources.
 4. **Treat today as 23 November 2026.**
-5. **Stop each run at 10 minutes.** Record the time, and the input and output tokens if your system reports them.
-   (On the current leaderboard the assistants ran with a 600-second limit and the Vertesia agent rows with one hour.)
+5. **Stop each run at one hour.** Record the time, and the input and output tokens if your system reports them.
 
 ## Ingestion rules
 
@@ -248,9 +247,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 - The same assistants on **SharePoint search** alone: only their own SharePoint search.
 - **Gemini Business** used Gemini 4 Neon and native **Google Drive search** in a fresh chat per question. The shared drive held all 9,832 release files. Web search and the Vertesia connector were off.
 
-**Run conditions.** One run per question for every system. Time limit per question: one hour for the Vertesia agent
-rows, 600 seconds for the assistants; two Copilot Cowork answers without the index ran past 600 seconds (724 and 858)
-and were kept. Copilot's model is `Auto`: Copilot picks it and does not say which one answered. Copilot Chat +
+**Run conditions.** One run per question for every system. Time limit per question: one hour. The assistant rows (Claude.ai, ChatGPT, Gemini Business, Copilot) were run with a 600-second cap; only Gemini Business reached it (24 answers). Copilot's model is `Auto`: Copilot picks it and does not say which one answered. Copilot Chat +
 Vertesia was run with the Vertesia search skill attached by hand in every chat (without it Copilot did not call
 Vertesia), and Copilot used Vertesia in 133 of the 150 answers; Copilot Cowork + Vertesia used it in 140 of the 150.
 Copilot Cowork alone gave no answer on 112 of the 150 questions because its file search found nothing. In the

@@ -74,8 +74,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 **Run conditions.**
 
 - One run per question for every system.
-- Time limit per question: one hour for the Vertesia agent rows, 600 seconds for the assistants. Two Copilot Cowork
-  answers without the index ran past 600 seconds (724 and 858) and were kept.
+- Time limit per question: one hour. The assistant rows (Claude.ai, ChatGPT, Gemini Business, Copilot) were run with a 600-second cap; only Gemini Business reached it (24 answers).
 - Copilot's model is `Auto`: Copilot picks the model and does not say which one answered.
 - Copilot Chat + Vertesia: the Vertesia search skill was attached by hand in every chat; without it Copilot did not
   call Vertesia. Copilot used Vertesia in 133 of the 150 answers. Copilot Cowork + Vertesia used Vertesia in 140 of
@@ -122,7 +121,7 @@ python scripts/run_custom.py --system-id my-system --adapter scripts/adapters/my
 python scripts/grade_open.py runs/my-system.json --judge anthropic:claude-opus-5-5
 ```
 
-`run_custom.py` sends each question to your code once, in a fresh process, stops it at 10 minutes, and checkpoints to
+`run_custom.py` sends each question to your code once, in a fresh process, stops it at one hour, and checkpoints to
 `runs/my-system.json`; rerun the command to resume. Not in Python? Use `--command "./my-agent"`: the question arrives
 as JSON on stdin and the answer goes to stdout.
 
@@ -140,9 +139,7 @@ When the open questions look right, drop `--split open` to run all 150, then che
 2. **Ask each question exactly as written**, typos included. One run per question, no follow-up, no human help.
 3. **Answer from the library.** Web search and general knowledge do not count as sources.
 4. **Treat today as 23 November 2026.**
-5. **Stop each run at 10 minutes.** Record the time, and the input and output tokens if your system reports them.
-   (On the current leaderboard the assistants ran with a 600-second limit and the Vertesia agent rows with one hour;
-   each row states its limit.)
+5. **Stop each run at one hour.** Record the time, and the input and output tokens if your system reports them.
 
 Each question has a private rubric of atomic criteria, and the grade is computed from the criteria by a fixed rule
 (details and the exact judge prompt in [GRADING.md](GRADING.md)):

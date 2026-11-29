@@ -13,7 +13,7 @@ Use this runbook from any fresh terminal or OpenCode session in this repository 
 - **Reference date:** `Treat today as 23 November 2026.`
 - **Standard effort:** **`medium`** across all models/harnesses for apples-to-apples comparison.
 - **Web search:** **OFF** everywhere. Answer strictly from the 9,832-file library.
-- **Hard timeout:** **600 seconds (10 minutes)** per question. One shot, no follow-up.
+- **Hard timeout:** **3,600 seconds (one hour)** per question. One shot, no follow-up.
 - **Ingestion rules:** Defining/editing document schemas ahead of evaluation (without tuning on questions/answers) is **allowed** (`schema_mode: "auto" | "human_authored"`). Setting/editing per-document metadata or manually categorizing/retyping documents by hand or in bulk is **not allowed** (`no_human_categorization: true`).
 
 ---
@@ -101,7 +101,7 @@ Standard project instructions for ChatGPT & Claude.ai:
 ## 4. Track D · Any other system (`run_custom.py`)
 
 Write an adapter (`scripts/adapters/example_adapter.py` is the starting point) or point `--command` at any program
-that reads one question as JSON on stdin and prints the answer. Same rules: one fresh process per question, 600 s cap,
+that reads one question as JSON on stdin and prints the answer. Same rules: one fresh process per question, 3,600 s cap,
 checkpoint after each answer, rerun to resume.
 
 ```bash
@@ -116,7 +116,7 @@ python3 scripts/run_custom.py --system-id my-system --adapter scripts/adapters/m
 
 ## 5. Validate, Grade & Rebuild Artifacts
 
-1. **Validate every run JSON** (checks schema, all 150 IDs, 600s limit, source paths, and prints the 25 open questions side-by-side with gold answers):
+1. **Validate every run JSON** (checks schema, all 150 IDs, 3,600 s limit, source paths, and prints the 25 open questions side-by-side with gold answers):
 
    ```bash
    python3 scripts/validate_submission.py runs/<system-id>.json --check-open

@@ -16,7 +16,7 @@ and returns the answer as plain text, or as JSON:
   {"answer": "...", "sources": ["Agreements/Active/HQ/file.pdf"],
    "input_tokens": 47000, "output_tokens": 1800}
 
-Every question runs once, in a fresh process, and is stopped at the time limit (600 s).
+Every question runs once, in a fresh process, and is stopped at the time limit (3,600 s).
 The run is checkpointed to runs/<system-id>.json after each question; running the same
 command again skips what is done.
 
@@ -150,7 +150,7 @@ def main():
     ap.add_argument("--split", choices=["open", "held-out"], help="Run one split only; 'open' is the 25 with published answers")
     ap.add_argument("--ids", help="Comma-separated question ids, e.g. P6,P7,P15")
     ap.add_argument("--workers", type=int, default=1, help="Questions to run at once (default: 1)")
-    ap.add_argument("--time-limit", type=int, default=600, help="Seconds per question; the benchmark rule is 600")
+    ap.add_argument("--time-limit", type=int, default=3600, help="Seconds per question; the benchmark rule is 3600")
     ap.add_argument("--questions", default=DEFAULT_QUESTIONS, help=argparse.SUPPRESS)
     ap.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="Output directory (default: ./runs, ignored by git)")
     args = ap.parse_args()

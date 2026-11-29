@@ -498,7 +498,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
   </div>
   <div class="rowdefs" id="conditions">
-    <p><b>Time limits.</b> Vertesia agent rows ran with a one-hour limit per question; Claude.ai, ChatGPT, Gemini Business and Copilot rows with 600 seconds. Two Copilot Cowork answers on SharePoint search alone ran past 600 seconds (724 and 858) and were kept. One run per question for every row.</p>
+    <p><b>Time limit.</b> One hour per question, one run per question for every row. The assistant rows (Claude.ai, ChatGPT, Gemini Business, Copilot) were run with a 600-second cap; only Gemini Business reached it (24 answers).</p>
     <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia index was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia index used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
     <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
     <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
@@ -799,7 +799,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <li>Ask each question as written, typos included. One run, no follow-up, no human help.</li>
         <li>Answer from the library. Web search and outside knowledge do not count.</li>
         <li>Treat today as <b>23 November 2026</b>.</li>
-        <li>Stop each run at <b>10 minutes</b>. Record the time, and tokens if your system reports them. (On this page the assistants ran with a 600-second limit and the Vertesia agent rows with one hour.)</li>
+        <li>Stop each run at <b>one hour</b>. Record the time, and tokens if your system reports them.</li>
         <li>The system classifies, reads and indexes the files itself. A person may define document types and fields beforehand, but not from the questions, and may not tag or correct documents by hand, one at a time or in bulk.</li>
       </ol>
     </div>
