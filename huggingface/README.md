@@ -228,10 +228,11 @@ Scores out of 100 on all 150 questions of v2.1, rubric grader. C / P / W / N = c
 | 15 | ChatGPT | GPT 6.2 | medium | SharePoint search + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
 | 16 | Copilot Cowork | Auto | — | SharePoint search + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
 | 17 | Copilot Chat | Auto | — | SharePoint search + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
-| 18 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
-| 19 | ChatGPT | GPT 6.2 | medium | SharePoint search | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
-| 20 | Copilot Chat | Auto | — | SharePoint search | 51.7 | 21.7 | 31.8 | 52.4 | 64 / 27 / 45 / 14 | 32 | — | — |
-| 21 | Copilot Cowork | Auto | — | SharePoint search | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
+| 18 | Gemini Business | Gemini 4 Neon | — | Google Drive search | 71.0 | 65.0 | 54.5 | 68.8 | 99 / 15 / 9 / 27 | 212 | — | — |
+| 19 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
+| 20 | ChatGPT | GPT 6.2 | medium | SharePoint search | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
+| 21 | Copilot Chat | Auto | — | SharePoint search | 51.7 | 21.7 | 31.8 | 52.4 | 64 / 27 / 45 / 14 | 32 | — | — |
+| 22 | Copilot Cowork | Auto | — | SharePoint search | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes

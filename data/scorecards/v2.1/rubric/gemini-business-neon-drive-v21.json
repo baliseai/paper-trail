@@ -1,0 +1,246 @@
+{
+  "graded_at": "2026-11-29T06:03:30Z",
+  "grader": "rubric-v2",
+  "system": {
+    "name": "Gemini Business \u00b7 Gemini 4 Neon \u00b7 Google Drive",
+    "harness": "Gemini Enterprise Business browser app",
+    "harness_version": "Web UI observed on 2026-11-28",
+    "model": "Gemini 4 Neon",
+    "reasoning_effort": "Browser default; selector exposes no separate reasoning effort",
+    "content_system": "Google Workspace shared drive",
+    "retrieval": "Native Google Drive connector in Gemini; web search and Vertesia disabled. The prompt identifies the benchmark shared drive.",
+    "run_date": "2026-11-28",
+    "ingestion": {
+      "no_human_categorization": true,
+      "schema_mode": "auto",
+      "description": "Uploaded the raw library in its published folder structure. Matched all 9,832 Google Drive paths and sizes against the release manifest. Google performed native processing."
+    }
+  },
+  "summary": {
+    "n_graded": 150,
+    "score": 71.0,
+    "strict": 65.0,
+    "correct": 99,
+    "partial": 15,
+    "wrong": 9,
+    "no_answer": 27,
+    "by_kind": {
+      "1": 88.0,
+      "2": 90.0,
+      "3": 41.2,
+      "4": 88.9,
+      "5": 65.2
+    },
+    "open_score": 82.0,
+    "held_out_score": 68.8,
+    "hardcore_score": 54.5,
+    "criterion_unanimity_pct": 99.0,
+    "criteria_judged": 414,
+    "judge_agreement_pct": 98.0,
+    "needs_human_review": 0,
+    "errors": 0
+  },
+  "open_question_grades": [
+    {
+      "id": "M1",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M5",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M9",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M16",
+      "kind": 2,
+      "grade": "no_answer",
+      "points": 0.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M22",
+      "kind": 2,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M24",
+      "kind": 3,
+      "grade": "partial",
+      "points": 0.5,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M41",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M49",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M57",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "Q9",
+      "kind": 3,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "N4",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "N9",
+      "kind": 3,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "N19",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P2",
+      "kind": 1,
+      "grade": "wrong",
+      "points": 0.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P6",
+      "kind": 2,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P11",
+      "kind": 2,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P14",
+      "kind": 2,
+      "grade": "partial",
+      "points": 0.5,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P20",
+      "kind": 3,
+      "grade": "no_answer",
+      "points": 0.0,
+      "consensus": true,
+      "criterion_unanimity": null
+    },
+    {
+      "id": "P25",
+      "kind": 3,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P32",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P34",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P35",
+      "kind": 4,
+      "grade": "partial",
+      "points": 0.5,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P37",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P42",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P46",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    }
+  ],
+  "held_out_policy": "Per-question grades and grader notes for held-out questions are never returned."
+}

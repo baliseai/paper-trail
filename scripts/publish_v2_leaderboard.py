@@ -256,6 +256,7 @@ def load_grades(private: Path, run_id: str, n_run: int) -> tuple[dict, dict] | N
 
 
 # Public API list prices (USD per 1M tokens: fresh_input, cached_input_read, output; as of 2026-11-29)
+PRICING_SOURCE = "Public API list prices (USD per 1M tokens: fresh input / cached read / output)"
 PRICING_USD_PER_1M = {
     "Claude Fable 5.2": (8.00, 0.20, 40.00),
     "Claude Opus 5.5": (4.00, 0.20, 20.00),
@@ -334,7 +335,13 @@ def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
 
 def scan_public(text: str, where: str) -> None:
     for rx, what in FORBIDDEN:
-        m = rx.search(text)
+        scanned = text
+        if what == "price" and where == "leaderboard.json":
+            # These public labels accompany computed numeric prices. Still scan all row values.
+            scanned = re.sub(r'^(\s*)"(?:cost_per_q_usd|cost_per_correct_usd|pareto_cost|pricing_usd_per_1m)":',
+                             r'\1"":', scanned, flags=re.MULTILINE)
+            scanned = scanned.replace('"pricing_source": ' + json.dumps(PRICING_SOURCE), '"pricing_source": ""')
+        m = rx.search(scanned)
         if m:
             sys.exit(f"ABORT: {where} would contain a {what} ({m.group(0)!r}); nothing written")
 
@@ -504,7 +511,7 @@ def main() -> int:
             s["pareto_cost"] = True
             best_sc = s["score"]
     lb["pricing_as_of"] = "2026-11-29"
-    lb["pricing_source"] = "Public API list prices (USD per 1M tokens: fresh input / cached read / output)"
+    lb["pricing_source"] = PRICING_SOURCE
     lb["pricing_usd_per_1m"] = {k: {"input": v[0], "cache_read": v[1], "output": v[2]} for k, v in PRICING_USD_PER_1M.items()}
 
     lb_text, tok_text, tbl = json.dumps(lb, indent=1), json.dumps(tok_out, indent=1), table(systems)
