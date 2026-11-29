@@ -9,8 +9,7 @@ reference answers come from the documents themselves.
 
 Each result reports the agent or harness that ran, the model it used, and the context layer it read the documents from.
 
-**Funding and conflicts.** Paper Trail is built and published by Balise, Inc. Vertesia's document index or agent
-appears in every row except the assistants running alone on SharePoint, and Vertesia pays for its own runs. All rows
+**Funding and conflicts.** Paper Trail is built and published by Balise, Inc. Vertesia pays for its own runs. Its index appears in the Vertesia agent rows and in assistant rows labeled “SharePoint search + Vertesia index”. All rows
 were run by Balise. Outside submissions are graded with the same rubric grader.
 
 For the submission format and run rules, see
@@ -69,6 +68,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
   SharePoint search and also gets a search tool over Vertesia's index of the same library, the index the agent rows
   use, through a connector, app or plugin.
 - The same assistants on **SharePoint search** alone: only their own SharePoint search.
+- **Gemini Business** used Gemini 4 Neon and native **Google Drive search** in a fresh chat per question. The shared drive held all 9,832 release files. Web search and the Vertesia connector were off.
 
 **Run conditions.**
 

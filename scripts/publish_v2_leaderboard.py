@@ -18,7 +18,8 @@ per-question grades of held-out questions. Every public field is built here from
 input files, and the output is scanned before anything is written (see FORBIDDEN).
 
 Safe to rerun. A system whose run or rubric grade file is missing, or whose grade file holds fewer graded answers
-than its run, is skipped with a warning.
+than its run, is skipped with a warning. For a partial assistant checkpoint, a complete matching rubric result
+can reuse the run metrics of its previously published row.
 
   python3 scripts/publish_v2_leaderboard.py --studio-suffix v21h
   python3 scripts/publish_v2_leaderboard.py --studio-suffix v21r4 --dry-run
@@ -64,15 +65,21 @@ WITH_IDX = "SharePoint + Vertesia index"
 STUDIO_HARNESS = "Vertesia Agent System"
 # Display names for the three layers of a row. `content_system` keeps its values for the published data's readers;
 # the page and the README tables show `harness_short` and `context_layer`.
-HARNESS_SHORT = {STUDIO_HARNESS: "Vertesia agent", "Claude.ai": "Claude.ai", "ChatGPT": "ChatGPT",
+HARNESS_SHORT = {"Gemini Business": "Gemini Business", STUDIO_HARNESS: "Vertesia agent", "Claude.ai": "Claude.ai", "ChatGPT": "ChatGPT",
                  "Microsoft 365 Copilot Chat": "Copilot Chat", "Microsoft 365 Copilot Cowork": "Copilot Cowork"}
-CONTEXT_LAYER = {"Vertesia": "Vertesia index", ALONE_SP: "SharePoint search",
+CONTEXT_LAYER = {"Google Drive": "Google Drive search", "Vertesia": "Vertesia index", ALONE_SP: "SharePoint search",
                  WITH_IDX: "SharePoint search + Vertesia index"}
 RERUN_NOTE = ("{n} of the 150 answers are second attempts: the first had read an output file an earlier run left in "
               "the library, or stopped at a connector sign-in.")
 
 # Assistant rows. `expect` holds stated facts checked against the data; `conditions` may name row fields in braces.
 ASSISTANTS = [
+    dict(run="gemini-business-neon-drive-v21", id="gemini-drive", name="Gemini Business with Google Drive",
+         harness_label="Gemini Business", harness_detail="Fresh browser chat per question, web search off",
+         model_label="Gemini 4 Neon", model_detail="Browser default (no effort selector)", reasoning_effort=None,
+         content_system="Google Drive", retrieval="Native Google Drive connector",
+         conditions="The prompt named the benchmark shared drive. Google Drive was the sole enabled source. "
+                    "Browser timing includes the delay until the saved response was observed."),
     dict(run="claude-opus-5.5-medium-vertesia-v21", id="claude-vertesia", name="Claude.ai + Vertesia",
          harness_label="Claude.ai", harness_detail="Project chat, web search off",
          model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
@@ -385,6 +392,10 @@ def main() -> int:
                   for slug, label in STUDIO_MODELS]
     candidates += [dict(a, time_limit_s=ASSISTANT_TIME_LIMIT_S) for a in ASSISTANTS]
 
+    published_path = data_dir / "leaderboard.json"
+    prior = load_json(published_path) if published_path.exists() else {}
+    published = {s["id"]: s for s in prior.get("systems", [])} if prior.get("grader") == "rubric" else {}
+
     systems, tokens, per_q, skipped = [], {}, {}, []
     for meta in candidates:
         found = find_run(meta["run"], private)
@@ -395,11 +406,14 @@ def main() -> int:
         run_path, run = found
         answers = run.get("answers", [])
         n_run = sum(1 for a in answers if answered(a))
-        if n_run < n_q:
+        # An archived assistant checkpoint can be shorter than its published run. Its complete
+        # rubric grades still determine accuracy; recover timing only from the verified prior row.
+        previous = published.get(meta["id"]) if n_run < n_q and not meta.get("slug") else None
+        if n_run < n_q and not previous:
             warn(f"{meta['run']}: run has {n_run} of {n_q} answers; skipped")
             skipped.append(meta["run"])
             continue
-        g = load_grades(private, meta["run"], n_run)
+        g = load_grades(private, meta["run"], n_q if previous else n_run)
         if not g:
             skipped.append(meta["run"])
             continue
@@ -408,6 +422,23 @@ def main() -> int:
         if set(grades_by_id) != qids:
             warn(f"{meta['run']}: graded question ids differ from questions.json; skipped")
             skipped.append(meta["run"])
+            continue
+        if previous:
+            summary = pub["summary"]
+            same_result = (previous["n_questions"] == n_q and previous["content_system"] == meta["content_system"]
+                           and previous["model_label"] == meta["model_label"]
+                           and all(previous[k] == summary[k] for k in
+                                   ("score", "correct", "partial", "wrong", "no_answer", "by_kind"))
+                           and previous["score_wrong_minus1"] == summary["strict"]
+                           and previous["held_out"] == summary["held_out_score"]
+                           and previous["open_split"] == summary["open_score"]
+                           and previous["hardcore"] == summary["hardcore_score"]
+                           and previous["criterion_unanimity_pct"] == summary.get("criterion_unanimity_pct"))
+            if not same_result:
+                sys.exit(f"Cannot reconcile the partial checkpoint of {meta['run']} with its published result")
+            systems.append(previous)
+            per_q[meta["id"]] = grades_by_id
+            print(f"kept {meta['id']}: full rubric grades and previously published run metrics")
             continue
         metrics = run_metrics(answers, meta["time_limit_s"])
         if metrics["over_limit"] and not meta.get("expect", {}).get("over_limit"):

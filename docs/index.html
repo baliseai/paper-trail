@@ -450,9 +450,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader: three judges from three labs check each answer against a rubric, and the grade follows from a fixed rule. One run per question. Click any row for its full breakdown.</p>
   </div>
   <div class="layerkey" aria-label="The three layers of each row">
-    <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, or an assistant product (Claude.ai, ChatGPT, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
+    <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
     <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-    <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia index</span><span class="tag alone">SharePoint search</span><span class="tag with">SharePoint search + Vertesia index</span></div>
+    <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia index</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia index</span></div>
   </div>
   <div class="controls">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -489,13 +489,14 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <div class="rowdefs">
     <p><span class="tag agent">Vertesia index</span> The Vertesia agent reads the library from Vertesia’s index of the files. Only the model changes between these rows, all at medium effort.</p>
     <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
+    <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
     <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
   </div>
   <div class="rowdefs" id="conditions">
-    <p><b>Time limits.</b> Vertesia agent rows ran with a one-hour limit per question; Claude.ai, ChatGPT and Copilot rows with 600 seconds. Two Copilot Cowork answers on SharePoint search alone ran past 600 seconds (724 and 858) and were kept. One run per question for every row.</p>
+    <p><b>Time limits.</b> Vertesia agent rows ran with a one-hour limit per question; Claude.ai, ChatGPT, Gemini Business and Copilot rows with 600 seconds. Two Copilot Cowork answers on SharePoint search alone ran past 600 seconds (724 and 858) and were kept. One run per question for every row.</p>
     <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia index was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia index used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
     <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
-    <p><b>Tokens.</b> Claude.ai, ChatGPT and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
+    <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
   </div>
   <div class="qual-box" id="qualbox" hidden>
     <div class="qual-head">
@@ -889,7 +890,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const cs = (s.content_system || '').toLowerCase();
     if (cs === 'vertesia') return 'agent';
     if (cs.includes('+')) return 'with';
-    if (cs === 'sharepoint') return 'alone';
+    if (cs === 'sharepoint' || cs === 'google drive') return 'alone';
     return 'ext';
   }
   // The three layers of a row, as the page names them (older data files lack harness_short / context_layer).
@@ -898,12 +899,13 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   const layerOf = s => s.context_layer || LAYER_OF[s.content_system] || s.content_system;
   const modelOf = s => s.model_label === 'Not disclosed' ? 'Auto' : s.model_label;
   const layerTag = s => `<span class="tag ${group(s)}" title="${esc(s.retrieval)}">${esc(layerOf(s))}</span>`;
-  const LAYER_ORDER = ['Vertesia index', 'SharePoint search + Vertesia index', 'SharePoint search'];
+  const LAYER_ORDER = ['Vertesia index', 'SharePoint search + Vertesia index', 'SharePoint search', 'Google Drive search'];
   const FAM_PALETTE = ['#2a6f97', '#a25236', '#1b6e53', '#7b4b94', '#c97b2b', '#4d6b53', '#8c4a6b', '#3a7d8c'];
   function familyMeta(s) {
     const g = group(s);
-    if (g === 'alone') return { key: 'sp', label: 'Assistant · SharePoint search', color: 'var(--c-sp)' };
-    if (g === 'with') return { key: 'with', label: 'Assistant · SharePoint search + Vertesia index', color: 'var(--c-with)' };
+    if (g === 'alone') return { key: layerOf(s), assistant: true, label: `Assistant · ${layerOf(s)}`,
+      color: s.content_system === 'Google Drive' ? 'var(--part)' : 'var(--c-sp)' };
+    if (g === 'with') return { key: 'with', assistant: true, label: `Assistant · ${layerOf(s)}`, color: 'var(--c-with)' };
     const m = (s.model_label || s.model_name || s.model || 'Other').trim();
     const first = m.split(/\s+/)[0];
     const low = first.toLowerCase();
@@ -1071,7 +1073,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       if (labelSet.has(s.id)) {
         const short = group(s) === 'agent'
           ? `${s.model_label} ${s.reasoning_effort || ''}`.trim()
-          : `${agentOf(s)} · ${group(s) === 'with' ? 'SharePoint + index' : 'SharePoint'}`;
+          : `${agentOf(s)} · ${group(s) === 'with' ? 'SharePoint + index' : s.content_system}`;
         const rightSide = cx < W - 180;
         let lx = cx + (rightSide ? 9 : -9), ly = cy - 9, anchor = rightSide ? 'start' : 'end';
         if (placed.some(([px, py]) => Math.abs(px - cx) < 95 && Math.abs(py - ly) < 14)) ly = cy + 16;
@@ -1088,8 +1090,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     // Dynamic legend from actual plotted systems
     const seen = new Map();
     pts.forEach(s => { const fm = familyMeta(s); if (!seen.has(fm.key)) seen.set(fm.key, fm); });
-    const fams = [...seen.values()].filter(fm => fm.key !== 'sp' && fm.key !== 'with');
-    const asst = [...seen.values()].filter(fm => fm.key === 'sp' || fm.key === 'with');
+    const fams = [...seen.values()].filter(fm => !fm.assistant);
+    const asst = [...seen.values()].filter(fm => fm.assistant);
     const dot = fm => `<span><i class="sdot" style="--c:${fm.color}"></i>${esc(fm.label)}</span>`;
     $('#slegend').innerHTML = (fams.length ? `<span class="muted">Vertesia agent · Vertesia index, by model:</span>${fams.map(dot).join('')}` : '')
       + asst.map(dot).join('')
@@ -1230,7 +1232,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         sub = `on the Vertesia index · ${new Set(members.map(s => s.model_label)).size} models, only the model changes`;
       } else {
         const mods = [...new Set(members.map(modelOf))];
-        sub = `${mods.join(', ')} · SharePoint search, alone and + Vertesia index`;
+        sub = `${mods.join(', ')} · ${[...new Set(members.map(layerOf))].join(' / ')}`;
         const a = members.find(s => group(s) === 'alone'), w = members.find(s => group(s) === 'with');
         if (a && w) { const d = scoreOf(w) - scoreOf(a); delta = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} with the Vertesia index`; }
       }
@@ -1597,7 +1599,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       $('#nsys').textContent = DATA.lb.n_systems;
       $('#nsys-fact').textContent = DATA.lb.n_systems;
       document.querySelectorAll('.nsys').forEach(e => e.textContent = DATA.lb.n_systems);
-      $('#nvert').textContent = DATA.lb.systems.filter(s => s.content_system !== 'SharePoint').length;
+      $('#nvert').textContent = DATA.lb.systems.filter(s => ['agent', 'with'].includes(group(s))).length;
       if (DATA.lb.as_of) $('#asof').textContent = new Date(`${DATA.lb.as_of}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       populateAxisFilters(); renderViews(); renderBoard(); renderQual(); renderHeatmap(); renderHistogram(); renderLayers(); renderScatter(); renderGrid(); renderQFilters(); renderQuestions(); renderTokens();
     } catch (err) {
