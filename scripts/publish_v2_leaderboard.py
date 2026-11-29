@@ -87,7 +87,7 @@ ASSISTANTS = [
          content_system="Google Drive", retrieval="Native Google Drive connector",
          conditions="The prompt named the benchmark shared drive. Google Drive was the sole enabled source. "
                     "Browser timing includes the delay until the saved response was observed. "
-                    "This row shows the first-attempt score of 71.0%. With one retry for each of the 24 timeouts, the score was 76.0%."),
+                    "The ranked score and latency metrics cover first attempts."),
     dict(run="claude-opus-5.5-medium-vertesia-v21", id="claude-vertesia", name="Claude.ai + Vertesia",
          harness_label="Claude.ai", harness_detail="Project chat, web search off",
          model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
@@ -281,6 +281,25 @@ PRICING_USD_PER_1M = {
     "Kimi K3": (0.19, 0.182, 16.00),
     "DeepSeek V4.1 Flash": (0.05, 0.018, 0.57),
 }
+
+
+def drive_timeout_reruns(row: dict) -> list[dict]:
+    cards = ROOT / "data/scorecards/v2.1"
+    retry = load_json(cards / "rubric/gemini-business-neon-drive-v21-timeout-retry.json")
+    diagnostic = load_json(cards / "diagnostics/gemini-business-neon-drive-one-hour.json")
+    attempts = retry["browser_retries"]
+    if (row["score"], row["timeouts"], row["n_questions"], row["time_limit_s"]) != (
+        attempts["first_attempt_score"], attempts["first_attempt_timeouts"], attempts["questions"], attempts["seconds_per_attempt"]
+    ):
+        return []
+    if diagnostic["questions_rerun"] != attempts["second_timeouts"]:
+        raise ValueError("One-hour diagnostic does not cover the remaining Drive timeouts")
+    return [
+        {"label": "10-minute retry", "questions": attempts["retried"], "timeouts": attempts["second_timeouts"],
+         "overall_score": retry["summary"]["score"]},
+        {"label": "One-hour diagnostic", "questions": diagnostic["questions_rerun"], "timeouts": diagnostic["rerun_timeouts"],
+         "provider_errors": diagnostic["provider_errors"], "overall_score": diagnostic["diagnostic_150_question_score_pct"]},
+    ]
 
 
 def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
@@ -479,6 +498,10 @@ def main() -> int:
     if not systems:
         warn("no system has both a complete run and a complete rubric grade file; nothing written")
         return 1
+
+    for row in systems:
+        if row["id"] == "gemini-drive":
+            row["timeout_reruns"] = drive_timeout_reruns(row)
 
     systems.sort(key=lambda s: (-s["score"], -s["correct"], s["wrong"]))
     n_sys = len(systems)

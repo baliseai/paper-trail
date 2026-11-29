@@ -966,6 +966,12 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     return { key: low, label: first, color: FAM_PALETTE[h % FAM_PALETTE.length] };
   }
   const familyColor = s => familyMeta(s).color;
+  function timeoutRerunText(run) {
+    const errors = run.provider_errors;
+    const errorText = errors ? ` · ${errors} provider error${errors === 1 ? '' : 's'}` : '';
+    return `${run.timeouts}/${run.questions} timed out${errorText}`;
+  }
+
   function completedAccuracy(s) {
     if (!s.timeouts || s.timeouts <= 0) return null;
     const finished = s.correct + s.partial + s.wrong + s.no_answer - s.timeouts;
@@ -1221,7 +1227,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         ${s.cost_per_q_usd != null ? `<div class="trow"><span>Cost / q (est.)</span><span>${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)} / correct)</span></div>` : ''}
         ${s.input_tokens_per_q ? `<div class="trow"><span>Input / Output</span><span>${kt(s.input_tokens_per_q)} / ${kt(s.output_tokens_per_q)}</span></div>` : ''}
         ${s.tool_calls_mean ? `<div class="trow"><span>Tool calls / q</span><span>${s.tool_calls_mean}</span></div>` : ''}
-        ${ca ? `<div class="trow"><span>Timeouts</span><span>${s.timeouts} (${ca}% on ${(s.correct + s.partial + s.wrong + s.no_answer) - s.timeouts} finished)</span></div>` : ''}`;
+        ${s.timeout_reruns?.length ? `<div class="trow"><span>First attempts</span><span>${s.timeouts}/${s.n_questions} timed out</span></div>
+        ${s.timeout_reruns.map(r => `<div class="trow"><span>${esc(r.label)}</span><span>${esc(timeoutRerunText(r))}</span></div>`).join('')}` :
+        ca ? `<div class="trow"><span>Timeouts</span><span>${s.timeouts} (${ca}% on ${(s.correct + s.partial + s.wrong + s.no_answer) - s.timeouts} finished)</span></div>` : ''}`;
       const r = wrap.getBoundingClientRect();
       const px = (ev ? ev.clientX : el.getBoundingClientRect().left) - r.left;
       const py = (ev ? ev.clientY : el.getBoundingClientRect().top) - r.top;
@@ -1364,7 +1372,11 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         : '';
       const tied = rows.some((o, j) => j !== i && ranks[j] === ranks[i]);
       const ca = completedAccuracy(s);
-      const toBadge = s.timeouts >= 4 ? `<span class="tag to" title="${s.timeouts} runs hit the ${fmtT(s.time_limit_s)} limit (${ca}% on ${n - s.timeouts} completed)">${s.timeouts} TO</span>` : '';
+      const reruns = s.timeout_reruns || [];
+      const latest = reruns.at(-1);
+      const toBadge = latest
+        ? `<small>${esc(latest.label)} · ${esc(timeoutRerunText(latest))}</small>`
+        : s.timeouts >= 4 ? `<span class="tag to" title="${s.timeouts} runs hit the ${fmtT(s.time_limit_s)} limit (${ca}% on ${n - s.timeouts} completed)">${s.timeouts} TO</span>` : '';
       const bar = view === 'overall' && metric === 'score'
         ? `<i class="c-ok" style="width:${w(s.correct)}%"></i><i class="c-part" style="width:${w(s.partial)}%"></i><i class="c-bad" style="width:${w(s.wrong)}%"></i><i class="c-none" style="width:${w(s.no_answer)}%"></i>`
         : `<i class="c-ok" style="width:${Math.max(0, sc).toFixed(1)}%"></i>`;
@@ -1379,7 +1391,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <td class="sys n"><b>${esc(modelOf(s))}</b>${effBadge}<small>${esc(s.model_detail)}</small></td>
         <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${paretoBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
         <td class="layer">${layerTag(s)}</td>
-        <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div></td>
+        <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${latest ? '<small class="muted">First attempts</small>' : ''}</td>
         <td class="cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
         <td class="r">${s.hardcore.toFixed(1)}</td>
         <td class="r">${fmtT(s.median_s)}</td>
@@ -1416,7 +1428,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
             <div class="dstat"><span>Steps / Tool calls</span><b>${s.steps_mean ?? '—'} / ${s.tool_calls_mean ?? '—'}</b></div>
             <div class="dstat"><span>Cost / q (per correct)</span><b>${s.cost_per_q_usd != null ? `${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)})` : '—'}</b></div>
             <div class="dstat"><span>Test method / Output</span><b>${esc(meth)} · ${kt(s.output_tokens_per_q)}</b></div>
-            <div class="dstat"><span>Time limit / stopped at it</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '—'}${ca ? ` (${ca}% finished)` : ''}</b></div>
+            ${latest ? `<div class="dstat"><span>First attempts · ${fmtT(s.time_limit_s)} limit</span><b>${s.timeouts}/${n} timed out</b><span>${s.score.toFixed(1)}% overall · ranked</span></div>
+            ${reruns.map(r => `<div class="dstat"><span>${esc(r.label)}</span><b>${esc(timeoutRerunText(r))}</b><span>${r.overall_score.toFixed(1)}% overall · including reruns</span></div>`).join('')}` :
+            `<div class="dstat"><span>Time limit / stopped at it</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '—'}${ca ? ` (${ca}% finished)` : ''}</b></div>`}
             <div class="dstat"><span>Answers over 10 min</span><b>${s.over_600s ?? '—'}</b></div>
             <div class="dstat"><span>Judges unanimous</span><b>${s.criterion_unanimity_pct != null ? `${s.criterion_unanimity_pct}% of criteria` : '—'}</b></div>
           </div></div>
