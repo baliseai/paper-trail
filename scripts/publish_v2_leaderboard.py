@@ -40,6 +40,9 @@ DEFAULT_PRIVATE = ROOT.parent / "paper-trail-private"
 KINDS = {"1": "Find a document or a fact", "2": "Read a clause", "3": "Count, list or total",
          "4": "Across libraries", "5": "Find, then act"}
 
+# Models that have no effort setting: the row says "default effort".
+NO_EFFORT_MODELS = {"muse-wonder-1.0", "muse-spark-1.3"}
+
 # Vertesia agent rows: model key (as in the system id) -> display name. Order is the token chart's family order.
 STUDIO_MODELS = [
     ("claude-opus-5.5", "Claude Opus 5.5"),
@@ -50,6 +53,9 @@ STUDIO_MODELS = [
     ("gemini-4-hydrogen", "Gemini 4 Hydrogen"),
     ("gpt-6.2-sol", "GPT 6.2 Sol"),
     ("gpt-6.2-astra", "GPT 6.2 Astra"),
+    ("gpt-5.6-sol", "GPT 5.6 Sol"),
+    ("muse-wonder-1.0", "Muse Wonder 1.0"),
+    ("muse-spark-1.3", "Muse Spark 1.3"),
     ("grok-4.7", "Grok 4.7"),
     ("mistral-large-4.0", "Mistral Large 4.0"),
     ("kimi-k3", "Kimi K3"),
@@ -393,9 +399,11 @@ def main() -> int:
     n_q = len(questions)
 
     candidates = [dict(run=f"studio-{slug}-medium-{args.studio_suffix}", id=f"studio-{slug}-medium",
-                       name=f"Vertesia Agent System · {label} medium", harness_label=STUDIO_HARNESS,
+                       name=f"Vertesia Agent System · {label}" + ("" if slug in NO_EFFORT_MODELS else " medium"),
+                       harness_label=STUDIO_HARNESS,
                        harness_detail="Vertesia general agent, read-only tools", model_label=label,
-                       model_detail="medium effort", reasoning_effort="medium", content_system="Vertesia",
+                       model_detail="default effort" if slug in NO_EFFORT_MODELS else "medium effort",
+                       reasoning_effort=None if slug in NO_EFFORT_MODELS else "medium", content_system="Vertesia",
                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S)
                   for slug, label in STUDIO_MODELS]
     candidates += [dict(a, time_limit_s=ASSISTANT_TIME_LIMIT_S) for a in ASSISTANTS]
