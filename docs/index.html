@@ -1677,10 +1677,18 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   function renderQual() {
     const q = DATA.qual;
     if (!q || !q.systems || !q.systems.length) return;
+    const onMainLb = new Set(DATA.lb.systems.filter(s => group(s) === 'agent').map(s => (s.model_label || '').toLowerCase()));
+    const graduated = q.systems.filter(s => s.status === 'qualified' && onMainLb.has((s.model_label || '').toLowerCase()));
+    const shown = q.systems
+      .filter(s => !(s.status === 'qualified' && onMainLb.has((s.model_label || '').toLowerCase())))
+      .sort((a, b) => b.score - a.score || b.correct - a.correct || a.wrong - b.wrong);
+    if (!shown.length) { $('#qualbox').hidden = true; return; }
     $('#qualbox').hidden = false;
-    $('#qualnote').textContent = q.note || '';
-    const rows = [...q.systems].sort((a, b) => b.score - a.score || b.correct - a.correct || a.wrong - b.wrong);
-    $('#qualbody').innerHTML = rows.map(s => {
+    const gradNote = graduated.length
+      ? `${graduated.length} qualified model${graduated.length > 1 ? 's' : ''} (${graduated.map(s => s.model_label).join(', ')}) have graduated to the full 150-question leaderboard above.`
+      : '';
+    $('#qualnote').textContent = `Candidate models must reach ${q.threshold_pct || 70}% on the 25 open questions with the Vertesia agent before running the full 150. ${gradNote} Below are candidates that did not qualify or have not yet completed the full 150.`;
+    $('#qualbody').innerHTML = shown.map(s => {
       const n = s.correct + s.partial + s.wrong + s.no_answer, w = v => (100 * v / n).toFixed(2);
       const bar = `<i class="c-ok" style="width:${w(s.correct)}%"></i><i class="c-part" style="width:${w(s.partial)}%"></i><i class="c-bad" style="width:${w(s.wrong)}%"></i><i class="c-none" style="width:${w(s.no_answer)}%"></i>`;
       const kstr = ['1','2','3','4','5'].map(k => Math.round(s.by_kind[k])).join(' / ');
