@@ -509,7 +509,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <div class="seg" id="views" role="group" aria-label="Rank by question kind"></div>
   <div class="tl-note"><span><b>Rule:</b> 1-hour limit per question for all systems (API and browser). Earlier browser runs finished naturally under 10 min except Gemini Business (71.0 first-attempt; 76.0 with retry).</span><a href="#conditions" onclick="const d=document.getElementById('conditions');if(d)d.open=true;">Full run conditions</a></div>
   <div class="scroll"><table class="lb">
-    <thead><tr><th>#</th><th>Agent / harness</th><th>Model</th><th>Context layer</th><th id="scorehead">Score</th><th id="cpwnhead">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Cost / q</th></tr></thead>
+    <thead><tr><th>#</th><th>Model</th><th>Agent / harness</th><th>Context layer</th><th id="scorehead">Score</th><th id="cpwnhead">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Cost / q</th></tr></thead>
     <tbody id="lbody"><tr><td colspan="9" class="muted">Loading results…</td></tr></tbody>
   </table></div>
   <div class="legend">
@@ -1376,8 +1376,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
       let html = `${head}<tr class="main-row${isOpen ? ' open' : ''}" data-sys="${esc(s.id)}">
         <td class="rank"><span class="caret">▸</span>${ranks[i] + 1}${tied ? '=' : ''}</td>
-        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${paretoBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
         <td class="sys n"><b>${esc(modelOf(s))}</b>${effBadge}<small>${esc(s.model_detail)}</small></td>
+        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${paretoBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
         <td class="layer">${layerTag(s)}</td>
         <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div></td>
         <td class="cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
