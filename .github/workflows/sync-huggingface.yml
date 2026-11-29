@@ -30,26 +30,29 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check HF_TOKEN secret
+        id: check
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::warning::HF_TOKEN secret is not set; skipping Hugging Face dataset sync."
-            exit 0
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set up Python
-        if: ${{ secrets.HF_TOKEN != '' }}
+        if: steps.check.outputs.has_token == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install pyarrow and huggingface_hub
-        if: ${{ secrets.HF_TOKEN != '' }}
+        if: steps.check.outputs.has_token == 'true'
         run: pip install --quiet pyarrow huggingface_hub
 
       - name: Build Parquets and upload to baliseai/paper-trail
-        if: ${{ secrets.HF_TOKEN != '' }}
+        if: steps.check.outputs.has_token == 'true'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python3 scripts/publish_hf_dataset.py --push
