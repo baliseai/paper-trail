@@ -89,6 +89,8 @@ questions only; for the 125 held-out questions only aggregates are. `data/leader
 `data/results.parquet` hold the earlier 103-question baseline (v1, earlier grader) and are not comparable with this
 table.
 
+The November 28 Gemini 4 Neon run with native Google Drive scored **72.0% overall** and **69.2% on the 125 held-out questions** under the earlier holistic grading protocol. One grade is pending human review. [Archived v2.1 scorecard](data/scorecards/v2.1/holistic/gemini-business-neon-drive-v21.json)
+
 ## Quick start
 
 ```bash
