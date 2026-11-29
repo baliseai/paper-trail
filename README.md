@@ -43,11 +43,11 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 7 | Vertesia agent | Qwen 4 Max | medium | Vertesia index | 94.0 | 91.3 | 72.7 | 93.6 | 136 / 10 / 4 / 0 | 164 | 854K | 14K |
 | 7 | Vertesia agent | Mistral Large 4.0 | medium | Vertesia index | 94.0 | 92.7 | 81.8 | 93.2 | 134 / 14 / 2 / 0 | 223 | 941K | 15K |
 | 9 | Vertesia agent | Claude Sonnet 5.5 | medium | Vertesia index | 93.7 | 93.0 | 81.8 | 93.2 | 132 / 17 / 1 / 0 | 44 | 352K | 4.2K |
-| 10 | Vertesia agent | Kimi K3 | medium | Vertesia index | 93.0 | 91.7 | 68.2 | 92.0 | 134 / 11 / 2 / 3 | 128 | 972K | 14K |
-| 11 | Vertesia agent | GPT 6.2 Astra | medium | Vertesia index | 92.0 | 87.3 | 81.8 | 91.6 | 133 / 10 / 7 / 0 | 68 | 291K | 2.0K |
-| 12 | Vertesia agent | DeepSeek V4.1 Flash | medium | Vertesia index | 91.7 | 90.3 | 59.1 | 91.6 | 129 / 17 / 2 / 2 | 105 | 930K | 19K |
-| 13 | Vertesia agent | Grok 4.7 | medium | Vertesia index | 91.0 | 86.3 | 63.6 | 90.4 | 130 / 13 / 7 / 0 | 111 | 804K | 5.5K |
-| 13 | Vertesia agent | GPT 6.2 Sol | medium | Vertesia index | 91.0 | 87.7 | 77.3 | 90.4 | 128 / 17 / 5 / 0 | 88 | 437K | 3.4K |
+| 10 | Vertesia agent | GPT 6.2 Astra | medium | Vertesia index | 93.3 | 89.3 | 81.8 | 93.2 | 136 / 8 / 6 / 0 | 68 | 291K | 2.0K |
+| 11 | Vertesia agent | Kimi K3 | medium | Vertesia index | 93.0 | 91.7 | 68.2 | 92.0 | 134 / 11 / 2 / 3 | 128 | 972K | 14K |
+| 11 | Vertesia agent | GPT 6.2 Sol | medium | Vertesia index | 93.0 | 90.3 | 77.3 | 92.8 | 133 / 13 / 4 / 0 | 88 | 437K | 3.4K |
+| 13 | Vertesia agent | DeepSeek V4.1 Flash | medium | Vertesia index | 92.0 | 90.7 | 59.1 | 92.0 | 130 / 16 / 2 / 2 | 105 | 930K | 19K |
+| 14 | Vertesia agent | Grok 4.7 | medium | Vertesia index | 91.7 | 87.0 | 63.6 | 91.2 | 132 / 11 / 7 / 0 | 111 | 804K | 5.5K |
 | 15 | ChatGPT | GPT 6.2 | medium | SharePoint search + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
 | 16 | Copilot Cowork | Auto | — | SharePoint search + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
 | 17 | Copilot Chat | Auto | — | SharePoint search + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
