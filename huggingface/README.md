@@ -243,13 +243,15 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 - The same assistants on **SharePoint search** alone: only their own SharePoint search.
 - **Gemini Business** used Gemini 4 Neon and native **Google Drive search** in a fresh chat per question. The shared drive held all 9,832 release files. Web search and the Vertesia connector were off.
 
-**Run conditions.** A browser assistant may retry a question once if its first attempt times out. All other questions get one attempt. The original browser runs used a 600-second cap and a single attempt. Gemini Business reached the cap on 24 questions. Copilot's model is `Auto`: Copilot picks it and does not say which one answered. Copilot Chat +
+**Run conditions.** A browser assistant may retry a question once if its first attempt times out. All other questions get one attempt. The original browser runs used a 600-second cap. Gemini Business reached it on 24 first attempts. Copilot's model is `Auto`: Copilot picks it and does not say which one answered. Copilot Chat +
 Vertesia was run with the Vertesia search skill attached by hand in every chat (without it Copilot did not call
 Vertesia), and Copilot used Vertesia in 133 of the 150 answers; Copilot Cowork + Vertesia used it in 140 of the 150.
 Copilot Cowork alone gave no answer on 112 of the 150 questions because its file search found nothing. In the
 Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output
 file an earlier run left in the library, or stopped at a connector sign-in. A configuration is listed once all 150 of
 its answers are graded.
+
+**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
 
 **Tokens & estimated cost.** Tokens are measured for API-instrumented runs (`Vertesia agent`) from platform records of each run. Input tokens include cached prompt reads (`cached_input_per_q`), and output includes thinking tokens. Browser-run assistants (`Claude.ai`, `ChatGPT`, `Gemini Business`, `Copilot`) do not expose token counts. On [baliseresearch.com/paper-trail/#frontier](https://baliseresearch.com/paper-trail/#frontier), we also compute transparent per-question cost estimates from measured fresh input, cached read, and output tokens at public API list prices (as of 29 November 2026) and plot the full-stack Pareto frontier across cost, tokens, and latency.
 

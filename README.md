@@ -74,7 +74,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 **Run conditions.**
 
 - A browser assistant may retry a question once if its first attempt times out. All other questions get one attempt.
-- The original browser runs used a 600-second cap and a single attempt. Gemini Business reached the cap on 24 questions.
+- The original browser runs used a 600-second cap. Gemini Business reached it on 24 first attempts.
 - Copilot's model is `Auto`: Copilot picks the model and does not say which one answered.
 - Copilot Chat + Vertesia: the Vertesia search skill was attached by hand in every chat; without it Copilot did not
   call Vertesia. Copilot used Vertesia in 133 of the 150 answers. Copilot Cowork + Vertesia used Vertesia in 140 of
@@ -88,6 +88,8 @@ The assistants do not report token use, so their rows show none. Per-question gr
 questions only; for the 125 held-out questions only aggregates are. `data/leaderboard.parquet` and
 `data/results.parquet` hold the earlier 103-question baseline (v1, earlier grader) and are not comparable with this
 table.
+
+**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
 
 The [Gemini Business + Drive rubric scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21.json) includes the aggregate results and grades for the 25 open questions.
 

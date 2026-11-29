@@ -1,0 +1,272 @@
+{
+  "graded_at": "2026-11-29T07:46:32.496353+00:00",
+  "grader": "rubric-v2",
+  "system": {
+    "name": "Gemini Business · Gemini 4 Neon · Google Drive · one browser timeout retry",
+    "harness": "Gemini Enterprise Business browser app",
+    "harness_version": "Gemini Business Web UI, first attempts November 28 and retries November 29, 2026",
+    "model": "Gemini 4 Neon",
+    "reasoning_effort": "Browser default; selector exposes no separate reasoning effort",
+    "content_system": "Google Workspace shared drive",
+    "retrieval": "Native Google Drive connector in Gemini; web search and Vertesia disabled. The prompt identifies the benchmark shared drive.",
+    "run_date": "2026-11-29",
+    "ingestion": {
+      "no_human_categorization": true,
+      "schema_mode": "auto",
+      "description": "Uploaded the raw library in its published folder structure. Matched all 9,832 Google Drive paths and sizes against the release manifest. Google performed native processing."
+    }
+  },
+  "summary": {
+    "n_graded": 150,
+    "score": 76.0,
+    "strict": 66.7,
+    "correct": 106,
+    "partial": 16,
+    "wrong": 14,
+    "no_answer": 14,
+    "by_kind": {
+      "1": 96.0,
+      "2": 90.0,
+      "3": 46.2,
+      "4": 88.9,
+      "5": 75.8
+    },
+    "open_score": 82.0,
+    "held_out_score": 74.8,
+    "hardcore_score": 54.5,
+    "criterion_unanimity_pct": 98.7,
+    "criteria_judged": 467,
+    "judge_agreement_pct": 96.7,
+    "needs_human_review": 0,
+    "errors": 0
+  },
+  "open_question_grades": [
+    {
+      "id": "M1",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M5",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M9",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M16",
+      "kind": 2,
+      "grade": "no_answer",
+      "points": 0.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M22",
+      "kind": 2,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M24",
+      "kind": 3,
+      "grade": "partial",
+      "points": 0.5,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M41",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M49",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "M57",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "Q9",
+      "kind": 3,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "N4",
+      "kind": 1,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "N9",
+      "kind": 3,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "N19",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P2",
+      "kind": 1,
+      "grade": "wrong",
+      "points": 0.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P6",
+      "kind": 2,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P11",
+      "kind": 2,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P14",
+      "kind": 2,
+      "grade": "partial",
+      "points": 0.5,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P20",
+      "kind": 3,
+      "grade": "no_answer",
+      "points": 0.0,
+      "consensus": true,
+      "criterion_unanimity": null
+    },
+    {
+      "id": "P25",
+      "kind": 3,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P32",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P34",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P35",
+      "kind": 4,
+      "grade": "partial",
+      "points": 0.5,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P37",
+      "kind": 4,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P42",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    },
+    {
+      "id": "P46",
+      "kind": 5,
+      "grade": "correct",
+      "points": 1.0,
+      "consensus": true,
+      "criterion_unanimity": 100.0
+    }
+  ],
+  "held_out_policy": "Per-question grades and grader notes for held-out questions are never returned.",
+  "browser_retries": {
+    "max_attempts": 2,
+    "seconds_per_attempt": 600,
+    "questions": 150,
+    "first_attempt_timeouts": 24,
+    "retried": 24,
+    "responses_within_retry_deadline": 13,
+    "second_timeouts": 11,
+    "retried_questions_earning_credit": 8,
+    "additional_points": 7.5,
+    "total_first_attempt_seconds": 42574.407,
+    "total_retry_seconds": 12113.114,
+    "total_attempt_seconds": 54687.521,
+    "median_combined_seconds": 211.567,
+    "first_attempt_score": 71.0,
+    "first_attempt_held_out_score": 68.8,
+    "corpus_check": {
+      "files": 9832,
+      "folders": 171,
+      "changed": 0,
+      "extra": 0,
+      "missing": 0,
+      "duplicates": 0,
+      "checked_at": "2026-11-29T07:25:34.934Z"
+    }
+  }
+}

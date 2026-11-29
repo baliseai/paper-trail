@@ -992,7 +992,7 @@
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
    "steps_mean": null,
-   "conditions": "The prompt named the benchmark shared drive. Google Drive was the sole enabled source. Browser timing includes the delay until the saved response was observed."
+   "conditions": "The prompt named the benchmark shared drive. Google Drive was the sole enabled source. Browser timing includes the delay until the saved response was observed. This row shows the first-attempt score of 71.0%. With one retry for each of the 24 timeouts, the score was 76.0%."
   },
   {
    "id": "claude-alone",

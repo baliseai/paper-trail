@@ -86,7 +86,8 @@ ASSISTANTS = [
          model_label="Gemini 4 Neon", model_detail="Browser default (no effort selector)", reasoning_effort=None,
          content_system="Google Drive", retrieval="Native Google Drive connector",
          conditions="The prompt named the benchmark shared drive. Google Drive was the sole enabled source. "
-                    "Browser timing includes the delay until the saved response was observed."),
+                    "Browser timing includes the delay until the saved response was observed. "
+                    "This row shows the first-attempt score of 71.0%. With one retry for each of the 24 timeouts, the score was 76.0%."),
     dict(run="claude-opus-5.5-medium-vertesia-v21", id="claude-vertesia", name="Claude.ai + Vertesia",
          harness_label="Claude.ai", harness_detail="Project chat, web search off",
          model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
