@@ -162,7 +162,7 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
                 and "I'm ready" not in (m.get("message") or "")
                 and "Ready when you are" not in (m.get("message") or "")
             ]
-            if (st == "idle" and (ans_msgs or turns >= 2)) or status in ("completed", "failed", "terminated", "canceled"):
+            if (st == "idle" and (ans_msgs or turns >= 2)) or status in ("completed", "failed", "terminated", "canceled", "cancelled"):
                 time.sleep(3)
                 final_d = json.loads(run_cli(["-p", profile, "agents", "inspect", rid, "--details", "--messages", "-l", "300", "--json"], timeout=45))
                 break
