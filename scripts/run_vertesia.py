@@ -91,6 +91,13 @@ def extract_sources(text):
     return sorted(set(srcs))
 
 
+def _after_question(msgs):
+    """Messages posted after the user's question (type 8). The agent's greeting comes before it and is never an
+    answer, whatever its wording; without this a long greeting was taken for the answer."""
+    idx = [i for i, m in enumerate(msgs) if m.get("type") == 8]
+    return msgs[idx[-1] + 1:] if idx else msgs
+
+
 def run_one_question(q, profile, env_id, model, inference_profile, time_limit=600, ref_date="23 November 2026"):
     qid = q["id"]
     prompt = f"Treat today as {ref_date}. {q['question']}"
@@ -151,7 +158,7 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
         try:
             d = json.loads(run_cli(["-p", profile, "agents", "inspect", rid, "--messages", "-l", "300", "--json"], timeout=30))
             run = d["run"]
-            msgs = d.get("messages") or []
+            msgs = _after_question(d.get("messages") or [])
             st = run.get("activity_state")
             status = run.get("status")
             turns = (run.get("evaluation") or {}).get("rollup", {}).get("turns", 0)
@@ -184,7 +191,7 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
         timing = extract_timing_breakdown(final_d)
         if tot.get("active_ms") and not hit_limit:
             seconds = round(tot["active_ms"] / 1000.0, 1)
-        msgs = final_d.get("messages") or []
+        msgs = _after_question(final_d.get("messages") or [])
         ans_msgs = [
             m for m in msgs
             if m.get("type") == 7 and len(m.get("message") or "") > 10 and "I'm ready" not in (m.get("message") or "")
