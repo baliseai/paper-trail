@@ -446,7 +446,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
           <div class="fact"><b>9,832</b><span>documents<br>(178,937 pages · 11.2 GB)</span></div>
           <div class="fact"><b>150</b><span>questions<br>(5 kinds · 25 open)</span></div>
           <div class="fact"><b id="nsys-fact">—</b><span>configurations<br>150 questions (v2.1)</span></div>
-          <div class="fact"><b id="best">—</b><span>highest score / 100<br>150 questions</span></div>
+          <div class="fact"><b id="best">—</b><span>highest strict score<br>150 questions (−1 wrong)</span></div>
         </div>
       </div>
     </div>
@@ -485,9 +485,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <div class="controls">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <div class="seg tight pillbar" id="metric-seg" role="group" aria-label="Score metric">
-        <button class="chip" type="button" data-m="score" aria-pressed="true">Standard</button>
-        <button class="chip" type="button" data-m="strict" aria-pressed="false" title="Deducts 1 full point for each wrong answer (Correct +1, Partial +0.5, Wrong −1, No answer 0)">Strict (−1)</button>
-        <button class="chip" type="button" data-m="held_out" aria-pressed="false">Held-out 125</button>
+        <button class="chip" type="button" data-m="strict" aria-pressed="true" title="Primary score: Correct +1, Partial +0.5, No answer 0, Wrong −1">Strict (−1)</button>
+        <button class="chip" type="button" data-m="held_out" aria-pressed="false" title="Strict (−1) score on the 125 held-out questions">Held-out 125</button>
+        <button class="chip" type="button" data-m="score" aria-pressed="false" title="No wrong-answer penalty: Correct +1, Partial +0.5, Wrong 0, No answer 0">No penalty (0)</button>
       </div>
       <div class="seg tight pillbar" id="effort-seg" role="group" aria-label="Effort grouping" hidden>
         <button class="chip" type="button" data-ef="collapsed" aria-pressed="true">Default effort</button>
@@ -507,13 +507,13 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     </div>
   </div>
   <div class="seg" id="views" role="group" aria-label="Rank by question kind"></div>
-  <div class="tl-note"><span><b>Rule:</b> 1-hour limit per question for all systems (API and browser). Earlier browser runs finished naturally under 10 min except Gemini Business (71.0 first-attempt; 76.0 with retry).</span><a href="#conditions" onclick="const d=document.getElementById('conditions');if(d)d.open=true;">Full run conditions</a></div>
+  <div class="tl-note"><span><b>Rule:</b> 1-hour limit per question for all systems (API and browser). Earlier browser runs finished naturally under 10 min except Gemini Business (65.0 strict first-attempt; 66.7 with retry).</span><a href="#conditions" onclick="const d=document.getElementById('conditions');if(d)d.open=true;">Full run conditions</a></div>
   <div class="scroll"><table class="lb">
     <thead><tr><th>#</th><th>Model</th><th>Agent / harness</th><th>Context layer</th><th id="scorehead">Score</th><th id="cpwnhead">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Cost / q</th></tr></thead>
     <tbody id="lbody"><tr><td colspan="9" class="muted">Loading results…</td></tr></tbody>
   </table></div>
   <div class="legend">
-    <span style="--c:var(--ok)">Correct (1)</span><span style="--c:var(--part)">Partial (0.5)</span><span style="--c:var(--bad)">Wrong (0; −1 strict)</span><span style="--c:var(--none)">No answer (0)</span>
+    <span style="--c:var(--ok)">Correct (+1)</span><span style="--c:var(--part)">Partial (+0.5)</span><span style="--c:var(--bad)">Wrong (−1)</span><span style="--c:var(--none)">No answer (0)</span>
   </div>
   <details class="cond-details" id="conditions">
     <summary>Run conditions &amp; context-layer notes <span class="csub">(time limits, Gemini timeout retries, Copilot, second attempts, tokens)</span></summary>
@@ -562,8 +562,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <div class="seg tight pillbar" id="fy-seg" role="group" aria-label="Y axis">
-        <button class="chip" type="button" data-fy="score" aria-pressed="true">Score</button>
-        <button class="chip" type="button" data-fy="strict" aria-pressed="false">Strict (−1)</button>
+        <button class="chip" type="button" data-fy="strict" aria-pressed="true">Strict (−1)</button>
+        <button class="chip" type="button" data-fy="score" aria-pressed="false">No penalty (0)</button>
         <button class="chip" type="button" data-fy="hardcore" aria-pressed="false">Hardest 11</button>
       </div>
       <div class="seg tight pillbar" id="fscale-seg" role="group" aria-label="X scale">
@@ -585,7 +585,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="breakdown">
   <div class="head">
     <h2>Scores by kind of question</h2>
-    <p>150 questions (v2.1). Click a column to sort.</p>
+    <p>Strict (−1 wrong) scores across 150 questions (v2.1). Click a column to sort.</p>
   </div>
   <div class="scroll"><table class="hm">
     <thead><tr>
@@ -621,11 +621,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="layers">
   <div class="head">
     <h2>What moves the score</h2>
-    <p>Same library, same 150 questions. Context-layer and model rows change one layer under a shared time limit; observed harness rows compare 60-minute API runs against 10-minute browser runs.</p>
+    <p>Strict (−1) scores on the same library and 150 questions. Context-layer and model rows share a time limit; observed harness rows compare 60-minute API runs against 10-minute browser runs.</p>
   </div>
   <div class="layers" id="layerchart"></div>
-  <ul class="takeaways" id="takeaways"></ul>
-  <p class="note">The benchmark does not estimate run-to-run variance. Treat a point or two as a tie. See <a href="#disclosure">funding and conflicts</a>.</p>
+  <p class="note">One run per question; see <a href="#disclosure">funding and conflicts</a>.</p>
 </section>
 
 <!-- TOKEN USAGE -->
@@ -835,10 +834,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="box">
       <h3>How answers are graded</h3>
       <div class="rubric">
-        <div><span class="grade g-correct">Correct</span><span class="pts">1</span><span>Every core and every required criterion met, and nothing that makes it wrong. Counts and totals within about 10% of an accepted figure are accepted.</span></div>
-        <div><span class="grade g-partial">Partial</span><span class="pts">0.5</span><span>At least half the core facts, but something required is missing or off.</span></div>
-        <div><span class="grade g-wrong">Wrong</span><span class="pts">0</span><span>States something that makes the answer wrong, or meets fewer than half of the core facts.</span></div>
+        <div><span class="grade g-correct">Correct</span><span class="pts">+1</span><span>Every core and every required criterion met, and nothing that makes it wrong. Counts and totals within about 10% of an accepted figure are accepted.</span></div>
+        <div><span class="grade g-partial">Partial</span><span class="pts">+0.5</span><span>At least half the core facts, but something required is missing or off.</span></div>
         <div><span class="grade g-none">No answer</span><span class="pts">0</span><span>Empty, timed out, or only says it could not find or do it, with no criterion met.</span></div>
+        <div><span class="grade g-wrong">Wrong</span><span class="pts">−1</span><span>States something that makes the answer wrong, or meets fewer than half of the core facts. Deducts one point on the primary strict score (0 under the no-penalty toggle).</span></div>
       </div>
       <p class="note">Each question has a rubric of atomic criteria: the core facts, what a complete answer must also contain, the statements that make it wrong, and what is explicitly not required. Three judges from three labs (Claude Opus 5.5, GPT 6.2 Sol and Gemini 4 Neon) check every criterion on every answer, and the majority verdict counts; no judge grades an answer overall. Numbers and list counts are checked in code against accepted ranges. A prompt-injection screen runs first and forces a grade only at medium or high risk. Grading the same 150 answers twice changed at most 1 final grade on each of three systems, with the judges unanimous on 98–99.8% of criteria. The rubrics, held-out gold answers and grader notes stay private; the protocol and the exact judge prompt are in <a href="https://github.com/baliseai/paper-trail/blob/main/GRADING.md">GRADING.md</a>. The <b>Strict</b> score also takes a point off for each wrong answer.</p>
     </div>
@@ -971,7 +970,6 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const errorText = errors ? ` · ${errors} provider error${errors === 1 ? '' : 's'}` : '';
     return `${run.timeouts}/${run.questions} timed out${errorText}`;
   }
-
   function completedAccuracy(s) {
     if (!s.timeouts || s.timeouts <= 0) return null;
     const finished = s.correct + s.partial + s.wrong + s.no_answer - s.timeouts;
@@ -979,12 +977,12 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     return ((s.correct + 0.5 * s.partial) / finished * 100).toFixed(1);
   }
 
-  /* ---------- WHAT MOVES THE SCORE (100% data-driven from 150-question systems) ---------- */
+  /* ---------- WHAT MOVES THE SCORE (100% data-driven from 150-question systems, Strict −1) ---------- */
   function renderLayers() {
     const sys = DATA.lb.systems;
     const f1 = v => v.toFixed(1);
     const find = (h, m, cl) => sys.find(s => agentOf(s) === h && (!m || s.model_label === m) && layerOf(s) === cl);
-    const pair = (a, b) => (a && b) ? [a.score, b.score] : null;
+    const pair = (a, b) => (a && b) ? [a.score_wrong_minus1, b.score_wrong_minus1] : null;
 
     const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia index', VX = 'Vertesia index';
     const CONTENT = [['Claude.ai', 'Claude.ai · Claude Opus 5.5: SharePoint search, then + Vertesia index'],
@@ -995,50 +993,45 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const hOpus = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Claude.ai', 'Claude Opus 5.5', SPX));
     const hGpt = pair(find('Vertesia agent', 'GPT 6.2 Sol', VX), find('ChatGPT', null, SPX));
     const best = {};
-    sys.filter(s => group(s) === 'agent').forEach(s => { best[s.model_label] = Math.max(best[s.model_label] ?? 0, s.score); });
+    sys.filter(s => group(s) === 'agent').forEach(s => { best[s.model_label] = Math.max(best[s.model_label] ?? -999, s.score_wrong_minus1); });
     const models = Object.values(best).sort((a, b) => a - b);
 
-    const dots = (vals, cls = '') => vals.map(v => `<i class="ldot ${cls}" style="left:${v}%"></i>`).join('');
-    const ends = (lo, hi) => `<span class="lval l" style="left:${lo}%">${f1(lo)}</span><span class="lval r" style="left:${hi}%">${f1(hi)}</span>`;
+    const allVals = [...CONTENT.flatMap(([p]) => p), ...models, ...(hOpus || []), ...(hGpt || [])];
+    const minAxis = Math.min(0, Math.floor(Math.min(...allVals) / 10) * 10);
+    const pos = v => Math.max(0, Math.min(100, ((v - minAxis) / (100 - minAxis)) * 100));
+    const dots = (vals, cls = '') => vals.map(v => `<i class="ldot ${cls}" style="left:${pos(v).toFixed(2)}%"></i>`).join('');
+    const ends = (lo, hi) => `<span class="lval l" style="left:${pos(lo).toFixed(2)}%">${f1(lo)}</span><span class="lval r" style="left:${pos(hi).toFixed(2)}%">${f1(hi)}</span>`;
     const row = (first, name, desc, vals, delta, cls = '') => {
       const lo = Math.min(...vals), hi = Math.max(...vals);
       return `<div class="lrow${first ? ' g' : ''}">
         <div class="llbl">${first ? `<b>${name}</b>` : ''}<span>${desc}</span></div>
-        <div class="ltrack"><i class="lspan" style="left:${lo}%;width:${hi - lo}%"></i>${dots(vals, cls)}${ends(lo, hi)}</div>
+        <div class="ltrack"><i class="lspan" style="left:${pos(lo).toFixed(2)}%;width:${(pos(hi) - pos(lo)).toFixed(2)}%"></i>${dots(vals, cls)}${ends(lo, hi)}</div>
         <div class="ldelta${cls === 'hollow' ? ' soft' : ''}">${delta}</div></div>`;
     };
     const diff = p => f1(Math.abs(p[1] - p[0]));
     let html = '';
     CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Context layer', d, p, `${p[1] >= p[0] ? '+' : '−'}${diff(p)}`); });
-    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and the Vertesia index (medium effort, 60 min cap)`, models, f1(models.at(-1) - models[0]), 'sm');
+    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and the Vertesia index (60 min cap)`, models, f1(models.at(-1) - models[0]), 'sm');
     if (hOpus) html += row(true, 'Observed difference', 'Claude Opus 5.5 on Vertesia index: Vertesia agent (60 min) vs. Claude.ai (10 min)', hOpus, diff(hOpus));
     if (hGpt) html += row(!hOpus, 'Observed difference', 'GPT 6.2 on Vertesia index: Vertesia agent (60 min) vs. ChatGPT (10 min)', hGpt, diff(hGpt));
-    html += `<div class="lrow laxis"><span></span><div class="ltrack">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}</span>`).join('')}</div><span></span></div>`;
+    const ticks = minAxis < 0 ? [minAxis, 0, 25, 50, 75, 100] : [0, 25, 50, 75, 100];
+    html += `<div class="lrow laxis"><span></span><div class="ltrack">${ticks.map(v => `<span style="left:${pos(v).toFixed(2)}%">${v}</span>`).join('')}</div><span></span></div>`;
     $('#layerchart').innerHTML = html.replace('lrow g', 'lrow');
-
-    const items = [];
-    if (CONTENT.length) {
-      const ds = CONTENT.map(([p]) => p[1] - p[0]).sort((a, b) => a - b);
-      items.push(CONTENT.length === 1
-        ? `Changing the context layer from SharePoint search to SharePoint search + Vertesia index moved the same assistant and model by ${f1(ds[0])} points under the same 10-minute cap.`
-        : `Changing the context layer from SharePoint search to SharePoint search + Vertesia index moved the same assistant and model by ${f1(ds[0])} to ${f1(ds.at(-1))} points across ${CONTENT.length} assistants under the same 10-minute cap.`);
-    }
-    if (models.length > 3) items.push(`Swapping the model on the Vertesia agent and index moved the score by ${f1(models.at(-1) - models[0])} points across ${models.length} models (${f1(models[0])} → ${f1(models.at(-1))}), and ${f1(models.at(-1) - models.at(-3))} across the top three.`);
-    if (hOpus) items.push(`Observed score difference between harnesses on the Vertesia index: Claude Opus 5.5 scored ${f1(hOpus[0])} on the Vertesia agent (60 min cap) vs. ${f1(hOpus[1])} on Claude.ai (10 min cap) — ${diff(hOpus)} points, combining harness and time-limit differences.`);
-    if (items.length) $('#takeaways').innerHTML = items.map(t => `<li>${t}</li>`).join('');
   }
 
   const fmtUsd = v => v == null ? '—' : v < 0.1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`;
 
   /* ---------- PARETO FRONTIER: SCORE AGAINST COST, TOKENS AND TIME ---------- */
-  const scatter = { x: 'cost', y: 'score', scale: 'log' };
+  const scatter = { x: 'cost', y: 'strict', scale: 'log' };
   function renderScatter() {
     const W = 920, H = 390, M = { t: 26, r: 34, b: 48, l: 56 };
     const pw = W - M.l - M.r, ph = H - M.t - M.b;
     const xVal = s => scatter.x === 'cost' ? s.cost_per_q_usd
       : scatter.x === 'tokens' ? (s.input_tokens_per_q ? s.input_tokens_per_q / 1000 : null)
       : scatter.x === 'latency' ? s.median_s : s.tool_calls_mean;
-    const yVal = s => scatter.y === 'score' ? s.score : scatter.y === 'strict' ? s.score_wrong_minus1 : s.hardcore;
+    const yVal = s => scatter.y === 'strict' ? s.score_wrong_minus1
+      : scatter.y === 'score' ? s.score
+      : (s.hardcore_strict ?? s.hardcore);
     const pts = DATA.lb.systems.filter(s => xVal(s) != null && xVal(s) > 0 && yVal(s) != null);
 
     const minX = Math.min(...pts.map(xVal)), maxX = Math.max(...pts.map(xVal));
@@ -1060,7 +1053,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       for (let i = 0; i <= 5; i++) xTicksVals.push(xMax * (i / 5));
     }
     const minY = Math.min(...pts.map(yVal));
-    const yMin = Math.max(0, Math.floor((minY - 5) / 10) * 10);
+    const yMin = minY < 0 ? Math.floor((minY - 5) / 10) * 10 : Math.max(0, Math.floor((minY - 5) / 10) * 10);
     const yMax = 100;
 
     const sx = v => useLog
@@ -1092,7 +1085,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const xTitle = scatter.x === 'cost' ? `Estimated cost per question in USD (lower is cheaper${scaleTag})`
       : scatter.x === 'tokens' ? `Mean input tokens per question${scaleTag}`
       : scatter.x === 'latency' ? `Median latency in seconds (lower is faster${scaleTag})` : `Mean tool calls per question${scaleTag}`;
-    const yTitle = scatter.y === 'score' ? 'Score' : scatter.y === 'strict' ? 'Strict score' : 'Hardest 11';
+    const yTitle = scatter.y === 'strict' ? 'Strict score (−1 wrong)' : scatter.y === 'score' ? 'No-penalty score (0 wrong)' : 'Hardest 11 (−1 wrong)';
     grid += `<text x="${M.l + pw / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted)" font-size="11.5">${xTitle}</text>`;
     grid += `<text x="14" y="${M.t + ph / 2}" text-anchor="middle" fill="var(--muted)" font-size="11.5" transform="rotate(-90 14 ${M.t + ph / 2})">${yTitle}</text>`;
 
@@ -1265,7 +1258,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   };
 
   /* ---------- LEADERBOARD ---------- */
-  let view = 'overall', metric = 'score', effortMode = 'collapsed', groupMode = 'none', activeSet = 'v2';
+  let view = 'overall', metric = 'strict', effortMode = 'collapsed', groupMode = 'none', activeSet = 'v2';
   const filt = { harness: 'all', model: 'all', cs: 'all' };
   const expanded = new Set();
   const EFF_ORD = { low: 0, medium: 1, high: 2 };
@@ -1306,9 +1299,12 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   }
 
   function scoreOf(s) {
-    if (view === 'hardcore') return s.hardcore;
-    if (view !== 'overall') return s.by_kind[view];
-    return metric === 'strict' ? s.score_wrong_minus1 : metric === 'held_out' ? s.held_out : s.score;
+    const useStrict = metric !== 'score';
+    if (view === 'hardcore') return useStrict ? (s.hardcore_strict ?? s.hardcore) : s.hardcore;
+    if (view !== 'overall') return useStrict ? ((s.by_kind_strict || s.by_kind)[view]) : s.by_kind[view];
+    return metric === 'strict' ? s.score_wrong_minus1
+      : metric === 'held_out' ? (s.held_out_strict ?? s.held_out)
+      : s.score;
   }
   function filterSystems(list) {
     return list.filter(s =>
@@ -1327,8 +1323,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const rows = base.sort((a, b) => scoreOf(b) - scoreOf(a) || b.correct - a.correct || a.wrong - b.wrong);
     const ranks = rows.map((s, i) => i);
     rows.forEach((s, i) => { if (i && scoreOf(s).toFixed(1) === scoreOf(rows[i - 1]).toFixed(1)) ranks[i] = ranks[i - 1]; });
-    const mLbl = metric === 'strict' ? 'Strict' : metric === 'held_out' ? 'Held-out' : 'Score';
-    $('#scorehead').textContent = view === 'overall' ? mLbl : view === 'hardcore' ? 'Score · hardest 11' : `Score · ${lb.kinds[view]}`;
+    const mLbl = metric === 'strict' ? 'Strict (−1)' : metric === 'held_out' ? 'Held-out (−1)' : 'No penalty (0)';
+    const suf = metric === 'score' ? ' (0)' : ' (−1)';
+    $('#scorehead').textContent = view === 'overall' ? mLbl : view === 'hardcore' ? `Hardest 11${suf}` : `${lb.kinds[view]}${suf}`;
     $('#cpwnhead').textContent = view === 'overall' ? 'C / P / W / N' : 'Overall C/P/W/N';
 
     if (!rows.length) {
@@ -1377,12 +1374,14 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       const toBadge = latest
         ? `<small>${esc(latest.label)} · ${esc(timeoutRerunText(latest))}</small>`
         : s.timeouts >= 4 ? `<span class="tag to" title="${s.timeouts} runs hit the ${fmtT(s.time_limit_s)} limit (${ca}% on ${n - s.timeouts} completed)">${s.timeouts} TO</span>` : '';
-      const bar = view === 'overall' && metric === 'score'
+      const bar = view === 'overall' && (metric === 'strict' || metric === 'score')
         ? `<i class="c-ok" style="width:${w(s.correct)}%"></i><i class="c-part" style="width:${w(s.partial)}%"></i><i class="c-bad" style="width:${w(s.wrong)}%"></i><i class="c-none" style="width:${w(s.no_answer)}%"></i>`
         : `<i class="c-ok" style="width:${Math.max(0, sc).toFixed(1)}%"></i>`;
+      const useStrict = metric !== 'score';
+      const hcVal = useStrict ? (s.hardcore_strict ?? s.hardcore) : s.hardcore;
       const meth = s.test_method || (s.input_tokens_per_q ? 'API' : 'Browser');
       const methBadge = `<span class="tag meth" title="Run via ${esc(meth)}">${esc(meth)}</span>`;
-      const paretoBadge = s.pareto_cost ? `<span class="tag pareto" title="Full stack on the Cost–Accuracy Pareto frontier: ${esc(agentOf(s))} · ${esc(modelOf(s))} · ${esc(layerOf(s))} (${fmtUsd(s.cost_per_q_usd)}/q)">★ Pareto</span>` : '';
+      const paretoBadge = s.pareto_cost ? `<span class="tag pareto" title="Full stack on the Cost–Strict Score Pareto frontier: ${esc(agentOf(s))} · ${esc(modelOf(s))} · ${esc(layerOf(s))} (${fmtUsd(s.cost_per_q_usd)}/q)">★ Pareto</span>` : '';
       const costCell = s.cost_per_q_usd != null
         ? `${fmtUsd(s.cost_per_q_usd)}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
         : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
@@ -1393,24 +1392,25 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <td class="layer">${layerTag(s)}</td>
         <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${latest ? '<small class="muted">First attempts</small>' : ''}</td>
         <td class="cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
-        <td class="r">${s.hardcore.toFixed(1)}</td>
+        <td class="r">${hcVal.toFixed(1)}</td>
         <td class="r">${fmtT(s.median_s)}</td>
         <td class="r">${costCell}</td>
       </tr>`;
       if (isOpen) {
+        const kMap = useStrict ? (s.by_kind_strict || s.by_kind) : s.by_kind;
         const kbars = Object.entries(lb.kinds).map(([k, name]) => {
-          const kv = s.by_kind[k];
-          return `<div class="kbar-row"><span>K${k} · ${esc(name)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${kv}%;background:${kv >= 90 ? 'var(--ok)' : kv >= 75 ? 'var(--part)' : 'var(--bad)'}"></div></div><b class="num r">${kv.toFixed(1)}</b></div>`;
+          const kv = kMap[k];
+          return `<div class="kbar-row"><span>K${k} · ${esc(name)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.max(0, kv)}%;background:${kv >= 90 ? 'var(--ok)' : kv >= 75 ? 'var(--part)' : 'var(--bad)'}"></div></div><b class="num r">${kv.toFixed(1)}</b></div>`;
         }).join('');
         const effSweep = siblings.length > 1 ? `<div style="margin-top:14px">
           <div class="eyebrow" style="margin-bottom:6px">Reasoning effort variants (same agent, model &amp; context layer)</div>
-          <table class="eff-tbl"><thead><tr><th>Effort</th><th class="r">Score</th><th class="r">Strict</th><th class="r">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Tokens / q</th><th class="r">Timeouts</th></tr></thead>
+          <table class="eff-tbl"><thead><tr><th>Effort</th><th class="r">Strict</th><th class="r">No penalty</th><th class="r">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Tokens / q</th><th class="r">Timeouts</th></tr></thead>
           <tbody>${siblings.map(x => `<tr class="${x.id === s.id ? 'cur' : ''}">
             <td>${esc(x.reasoning_effort || '—')}${x.id === s.id ? ' (shown)' : ''}</td>
-            <td class="r">${x.score.toFixed(1)}</td>
             <td class="r">${x.score_wrong_minus1.toFixed(1)}</td>
+            <td class="r">${x.score.toFixed(1)}</td>
             <td class="r cpwn">${x.correct}/${x.partial}/${x.wrong}/${x.no_answer}</td>
-            <td class="r">${x.hardcore.toFixed(1)}</td>
+            <td class="r">${(x.hardcore_strict ?? x.hardcore).toFixed(1)}</td>
             <td class="r">${fmtT(x.median_s)}</td>
             <td class="r">${kt(x.input_tokens_per_q)}</td>
             <td class="r">${x.timeouts ?? '—'}</td>
@@ -1420,16 +1420,16 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
             <div class="dstat"><span>Model</span><b style="font-family:var(--f-body)">${esc(modelOf(s))}</b><span>${esc(s.model_detail)}</span></div>
             <div class="dstat"><span>Context layer</span><b style="font-family:var(--f-body)">${esc(layerOf(s))}</b><span>${esc(s.retrieval)}</span></div>
           </div><div class="detail-grid">
-          <div><div class="eyebrow" style="margin-bottom:8px">Breakdown by question kind</div><div class="kbars">${kbars}</div></div>
+          <div><div class="eyebrow" style="margin-bottom:8px">Breakdown by question kind (${useStrict ? 'strict −1' : 'no penalty'})</div><div class="kbars">${kbars}</div></div>
           <div><div class="eyebrow" style="margin-bottom:8px">Run metrics</div><div class="dstats">
-            <div class="dstat"><span>Strict (−1 wrong)</span><b>${s.score_wrong_minus1.toFixed(1)}</b></div>
-            <div class="dstat"><span>Open / Held-out</span><b>${s.open_split.toFixed(1)} / ${s.held_out.toFixed(1)}</b></div>
+            <div class="dstat"><span>No-penalty score (0 wrong)</span><b>${s.score.toFixed(1)}</b></div>
+            <div class="dstat"><span>Open / Held-out (−1)</span><b>${(s.open_split_strict ?? s.open_split).toFixed(1)} / ${(s.held_out_strict ?? s.held_out).toFixed(1)}</b></div>
             <div class="dstat"><span>Latency p50 / p90</span><b>${fmtT(s.median_s)} / ${fmtT(s.p90_s)}</b></div>
             <div class="dstat"><span>Steps / Tool calls</span><b>${s.steps_mean ?? '—'} / ${s.tool_calls_mean ?? '—'}</b></div>
             <div class="dstat"><span>Cost / q (per correct)</span><b>${s.cost_per_q_usd != null ? `${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)})` : '—'}</b></div>
             <div class="dstat"><span>Test method / Output</span><b>${esc(meth)} · ${kt(s.output_tokens_per_q)}</b></div>
-            ${latest ? `<div class="dstat"><span>First attempts · ${fmtT(s.time_limit_s)} limit</span><b>${s.timeouts}/${n} timed out</b><span>${s.score.toFixed(1)}% overall · ranked</span></div>
-            ${reruns.map(r => `<div class="dstat"><span>${esc(r.label)}</span><b>${esc(timeoutRerunText(r))}</b><span>${r.overall_score.toFixed(1)}% overall · including reruns</span></div>`).join('')}` :
+            ${latest ? `<div class="dstat"><span>First attempts · ${fmtT(s.time_limit_s)} limit</span><b>${s.timeouts}/${n} timed out</b><span>${s.score_wrong_minus1.toFixed(1)} strict · ranked</span></div>
+            ${reruns.map(r => `<div class="dstat"><span>${esc(r.label)}</span><b>${esc(timeoutRerunText(r))}</b><span>${r.overall_score.toFixed(1)} no-penalty · incl. reruns</span></div>`).join('')}` :
             `<div class="dstat"><span>Time limit / stopped at it</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '—'}${ca ? ` (${ca}% finished)` : ''}</b></div>`}
             <div class="dstat"><span>Answers over 10 min</span><b>${s.over_600s ?? '—'}</b></div>
             <div class="dstat"><span>Judges unanimous</span><b>${s.criterion_unanimity_pct != null ? `${s.criterion_unanimity_pct}% of criteria` : '—'}</b></div>
@@ -1480,9 +1480,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     $('#views').onclick = e => {
       const b = e.target.closest('[data-v]'); if (!b) return;
       view = b.dataset.v;
-      if (view !== 'overall' && metric !== 'score') {
-        metric = 'score';
-        $('#metric-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === 'score'));
+      if (view !== 'overall' && metric === 'held_out') {
+        metric = 'strict';
+        $('#metric-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === 'strict'));
       }
       renderViews(); renderBoard();
     };
@@ -1497,8 +1497,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     return 'background:var(--bad-soft);color:var(--bad)';
   }
   function renderHeatmap() {
-    const val = (s, k) => k === 'score' ? s.score : k === 'hardcore' ? s.hardcore : s.by_kind[k];
-    const rows = [...DATA.lb.systems].sort((a, b) => val(b, hmSort) - val(a, hmSort) || b.score - a.score || b.correct - a.correct || a.wrong - b.wrong);
+    const val = (s, k) => k === 'score' ? s.score_wrong_minus1
+      : k === 'hardcore' ? (s.hardcore_strict ?? s.hardcore)
+      : (s.by_kind_strict || s.by_kind)[k];
+    const rows = [...DATA.lb.systems].sort((a, b) => val(b, hmSort) - val(a, hmSort) || b.score_wrong_minus1 - a.score_wrong_minus1 || b.correct - a.correct || a.wrong - b.wrong);
     $('#hmbody').innerHTML = rows.map(s => {
       const cells = ['score', '1', '2', '3', '4', '5', 'hardcore'].map(k => {
         const v = val(s, k);
@@ -1650,7 +1652,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     }
     if (!rows.length) { $('#costchart').innerHTML = '<p class="muted">No token records available.</p>'; return; }
     if (tokSort === 'tokens') rows.sort((a, b) => a.total - b.total);
-    else if (tokSort === 'score') rows.sort((a, b) => b.sys.score - a.sys.score || a.total - b.total);
+    else if (tokSort === 'score') rows.sort((a, b) => b.sys.score_wrong_minus1 - a.sys.score_wrong_minus1 || a.total - b.total);
     else rows.sort((a, b) => (a.sys.model_label || '').localeCompare(b.sys.model_label || '') || (effRank[a.sys.reasoning_effort] ?? 9) - (effRank[b.sys.reasoning_effort] ?? 9));
     const max = Math.max(...rows.map(r => r.total));
     const scale = Math.ceil(max / 200000) * 200000;
@@ -1658,7 +1660,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     for (const r of rows) {
       const seg = [[r.fresh, '--seg-new'], [r.read, '--seg-read']].map(([v, c]) => `<i style="width:${(100 * v / scale).toFixed(2)}%;background:var(${c})"></i>`).join('');
       const lbl = `${r.sys.model_label}${r.sys.reasoning_effort ? ', ' + r.sys.reasoning_effort : ''}`;
-      html += `<div class="crow"><div class="lbl">${esc(lbl)}<small>score ${r.sys.score.toFixed(1)} · ${r.steps} steps · ${kt(r.out)} output${r.n < 135 ? ` · n=${r.n}` : ''}</small></div>
+      html += `<div class="crow"><div class="lbl">${esc(lbl)}<small>strict ${r.sys.score_wrong_minus1.toFixed(1)} · ${r.steps} steps · ${kt(r.out)} output${r.n < 135 ? ` · n=${r.n}` : ''}</small></div>
         <div class="cbar">${seg}</div><div class="val">${kt(r.total)} input<small>${kt(r.total * r.n / r.correct)} per correct</small></div></div>`;
     }
     $('#costchart').innerHTML = html;
@@ -1738,7 +1740,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       DATA.qual = await load('qualification').catch(() => null);
       const hasMultiEff = [...groupByConfig(DATA.lb.systems).values()].some(arr => arr.length > 1);
       $('#effort-seg').hidden = !hasMultiEff;
-      $('#best').textContent = Math.max(...DATA.lb.systems.map(s => s.score)).toFixed(1);
+      $('#best').textContent = Math.max(...DATA.lb.systems.map(s => s.score_wrong_minus1)).toFixed(1);
       $('#nsys').textContent = DATA.lb.n_systems;
       $('#nsys-fact').textContent = DATA.lb.n_systems;
       document.querySelectorAll('.nsys').forEach(e => e.textContent = DATA.lb.n_systems);

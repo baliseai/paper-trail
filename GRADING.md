@@ -47,14 +47,14 @@ answer must lead with; it is checked as a required criterion.
    - `correct`: every core and every required criterion is met;
    - `partial`: everything else.
 
-| Grade | Standard points | Strict (−1) points |
+| Grade | Primary Strict (−1) points | No-penalty (0) points |
 |---|--:|--:|
-| `correct` | 1 | 1 |
-| `partial` | 0.5 | 0.5 |
-| `wrong` | 0 | −1 |
+| `correct` | +1 | +1 |
+| `partial` | +0.5 | +0.5 |
 | `no_answer` | 0 | 0 |
+| `wrong` | **−1** | 0 |
 
-The score is the points as a share of the questions, out of 100.
+The primary Paper Trail score is the **Strict (−1) score** (`score_wrong_minus1`): points as a share of the questions, on a scale from −100 to +100, deducting one full point for every wrong answer so honest abstention (`0`) beats confident error (`−1`). The **No-penalty (0)** score (`score`) is also published alongside it for reference.
 
 ## Measured stability
 

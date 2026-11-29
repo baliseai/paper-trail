@@ -376,17 +376,20 @@ def scan_public(text: str, where: str) -> None:
 def table(systems: list[dict]) -> str:
     def k(v):
         return "—" if v is None else f"{v / 1000:.0f}K" if v >= 10000 else f"{v / 1000:.1f}K"
-    lines = ["| # | Agent / harness | Model | Effort | Context layer | Score | Strict | Hardest 11 | Held-out 125 | "
+    lines = ["| # | Model | Agent / harness | Effort | Context layer | Strict (−1) | No penalty (0) | Hardest 11 (−1) | Held-out 125 (−1) | "
              "C / P / W / N | Median s | Input tokens / q | Output tokens / q |",
              "|--:|---|---|:-:|---|--:|--:|--:|--:|:-:|--:|--:|--:|"]
     rank, prev = 0, None
     for i, s in enumerate(systems, 1):
-        if f"{s['score']:.1f}" != prev:
-            rank, prev = i, f"{s['score']:.1f}"
+        sc_key = f"{s['score_wrong_minus1']:.1f}"
+        if sc_key != prev:
+            rank, prev = i, sc_key
+        h11 = s.get("hardcore_strict", s["hardcore"])
+        held = s.get("held_out_strict", s["held_out"])
         lines.append(
-            f"| {rank} | {s['harness_short']} | {s['model_label']} | {s['reasoning_effort'] or '—'} | "
-            f"{s['context_layer']} | {s['score']:.1f} | {s['score_wrong_minus1']:.1f} | {s['hardcore']:.1f} | "
-            f"{s['held_out']:.1f} | {s['correct']} / {s['partial']} / {s['wrong']} / {s['no_answer']} | "
+            f"| {rank} | {s['model_label']} | {s['harness_short']} | {s['reasoning_effort'] or '—'} | "
+            f"{s['context_layer']} | {s['score_wrong_minus1']:.1f} | {s['score']:.1f} | {h11:.1f} | "
+            f"{held:.1f} | {s['correct']} / {s['partial']} / {s['wrong']} / {s['no_answer']} | "
             f"{s['median_s'] if s['median_s'] is not None else '—'} | {k(s.get('input_tokens_per_q'))} | "
             f"{k(s.get('output_tokens_per_q'))} |")
     return "\n".join(lines)
@@ -472,6 +475,14 @@ def main() -> int:
                            and previous["criterion_unanimity_pct"] == summary.get("criterion_unanimity_pct"))
             if not same_result:
                 sys.exit(f"Cannot reconcile the partial checkpoint of {meta['run']} with its published result")
+            previous = dict(previous)
+            _spts = {"correct": 1.0, "partial": 0.5, "wrong": -1.0, "no_answer": 0.0}
+            _sp = lambda sub: round(100.0 * sum(_spts[g["grade"]] for g in sub) / len(sub), 1)
+            _glist = priv["grades"]
+            previous["by_kind_strict"] = {str(k): _sp([g for g in _glist if g["kind"] == k]) for k in range(1, 6)}
+            previous["hardcore_strict"] = _sp([g for g in _glist if g.get("hardcore")])
+            previous["open_split_strict"] = _sp([g for g in _glist if g.get("split") == "open"])
+            previous["held_out_strict"] = _sp([g for g in _glist if g.get("split") != "open"])
             systems.append(previous)
             per_q[meta["id"]] = grades_by_id
             print(f"kept {meta['id']}: full rubric grades and previously published run metrics")
@@ -482,6 +493,13 @@ def main() -> int:
         if meta["harness_label"] in ("Claude.ai", "ChatGPT") and metrics["reruns"] > MAX_RERUNS:
             warn(f"{meta['run']}: {metrics['reruns']} second attempts; the page says at most {MAX_RERUNS}")
         row = row_from(meta, pub["summary"], metrics, n_q)
+        _spts = {"correct": 1.0, "partial": 0.5, "wrong": -1.0, "no_answer": 0.0}
+        _sp = lambda sub: round(100.0 * sum(_spts[g["grade"]] for g in sub) / len(sub), 1)
+        _glist = priv["grades"]
+        row["by_kind_strict"] = {str(k): _sp([g for g in _glist if g["kind"] == k]) for k in range(1, 6)}
+        row["hardcore_strict"] = _sp([g for g in _glist if g.get("hardcore")])
+        row["open_split_strict"] = _sp([g for g in _glist if g.get("split") == "open"])
+        row["held_out_strict"] = _sp([g for g in _glist if g.get("split") != "open"])
         for key, want in (meta.get("expect") or {}).items():
             got = metrics.get(key, row.get(key))
             if got != want:
@@ -503,7 +521,8 @@ def main() -> int:
         if row["id"] == "gemini-drive":
             row["timeout_reruns"] = drive_timeout_reruns(row)
 
-    systems.sort(key=lambda s: (-s["score"], -s["correct"], s["wrong"]))
+    # Sort primary leaderboard by Strict (-1) score
+    systems.sort(key=lambda s: (-s["score_wrong_minus1"], -s["score"], -s["correct"], s["wrong"]))
     n_sys = len(systems)
     solved = {qid: sum(1 for g in per_q.values() if g.get(qid) == "correct") for qid in qids}
     hist = [0] * (n_sys + 1)
@@ -513,6 +532,7 @@ def main() -> int:
     lb = {
         "version": "v2.1",
         "grader": "rubric",
+        "primary_metric": "strict",
         "n_questions": n_q,
         "as_of": args.as_of,
         "n_systems": n_sys,
@@ -537,12 +557,12 @@ def main() -> int:
             q.pop("solved_by", None)
         new_q.append(q)
 
-    # Mark Cost-Accuracy Pareto frontier (minimize cost_per_q_usd, maximize score)
-    best_sc = -1.0
-    for s in sorted([x for x in systems if x.get("cost_per_q_usd") is not None], key=lambda x: (x["cost_per_q_usd"], -x["score"])):
-        if s["score"] > best_sc:
+    # Mark Cost-Strict Score Pareto frontier (minimize cost_per_q_usd, maximize score_wrong_minus1)
+    best_sc = -999.0
+    for s in sorted([x for x in systems if x.get("cost_per_q_usd") is not None], key=lambda x: (x["cost_per_q_usd"], -x["score_wrong_minus1"])):
+        if s["score_wrong_minus1"] > best_sc:
             s["pareto_cost"] = True
-            best_sc = s["score"]
+            best_sc = s["score_wrong_minus1"]
     lb["pricing_as_of"] = "2026-11-29"
     lb["pricing_source"] = PRICING_SOURCE
     lb["pricing_usd_per_1m"] = {k: {"input": v[0], "cache_read": v[1], "output": v[2]} for k, v in PRICING_USD_PER_1M.items()}

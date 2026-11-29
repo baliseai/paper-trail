@@ -62,14 +62,15 @@ def build_parquets() -> None:
     pq.write_table(pa.Table.from_pylist(q_rows), ROOT / "data" / "questions.parquet")
     print(f"Wrote data/questions.parquet ({len(q_rows)} rows; 25 open, {len(q_rows) - 25} held-out, 0 leaks)")
 
-    # 2. Write v2.1 data/leaderboard.parquet directly from docs/data/leaderboard.json
+    # 2. Write v2.1 data/leaderboard.parquet directly from docs/data/leaderboard.json (ranked by Strict -1)
     lb_rows = []
     rank, prev = 0, None
     for idx, s in enumerate(lb["systems"], 1):
-        sc_str = f"{s['score']:.1f}"
+        sc_str = f"{s['score_wrong_minus1']:.1f}"
         if sc_str != prev:
             rank, prev = idx, sc_str
         bk = s.get("by_kind") or {}
+        bks = s.get("by_kind_strict") or {}
         lb_rows.append({
             "rank": rank,
             "id": s["id"],
@@ -83,17 +84,25 @@ def build_parquets() -> None:
             "context_layer": s.get("context_layer") or s["content_system"],
             "retrieval": s.get("retrieval"),
             "n_questions": int(s.get("n_questions", lb.get("n_questions", 150))),
-            "score": float(s["score"]),
             "score_wrong_minus1": float(s["score_wrong_minus1"]),
+            "score": float(s["score"]),
             "correct": int(s["correct"]),
             "partial": int(s["partial"]),
             "wrong": int(s["wrong"]),
             "no_answer": int(s["no_answer"]),
+            "strict_kind1_find": float(bks["1"]) if "1" in bks else None,
+            "strict_kind2_clause": float(bks["2"]) if "2" in bks else None,
+            "strict_kind3_count": float(bks["3"]) if "3" in bks else None,
+            "strict_kind4_cross": float(bks["4"]) if "4" in bks else None,
+            "strict_kind5_act": float(bks["5"]) if "5" in bks else None,
             "score_kind1_find": float(bk["1"]) if "1" in bk else None,
             "score_kind2_clause": float(bk["2"]) if "2" in bk else None,
             "score_kind3_count": float(bk["3"]) if "3" in bk else None,
             "score_kind4_cross": float(bk["4"]) if "4" in bk else None,
             "score_kind5_act": float(bk["5"]) if "5" in bk else None,
+            "hardcore_strict": float(s["hardcore_strict"]) if s.get("hardcore_strict") is not None else None,
+            "open_split_strict": float(s["open_split_strict"]) if s.get("open_split_strict") is not None else None,
+            "held_out_strict": float(s["held_out_strict"]) if s.get("held_out_strict") is not None else None,
             "hardcore": float(s["hardcore"]),
             "open_split": float(s["open_split"]),
             "held_out": float(s["held_out"]),
