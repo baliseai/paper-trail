@@ -54,6 +54,7 @@ STUDIO_MODELS = [
     ("mistral-large-4.0", "Mistral Large 4.0"),
     ("kimi-k3", "Kimi K3"),
     ("qwen4-max", "Qwen 4 Max"),
+    ("glm-5.3", "GLM 5.3"),
     ("deepseek-v4.1-flash", "DeepSeek V4.1 Flash"),
 ]
 STUDIO_TIME_LIMIT_S = 3600
