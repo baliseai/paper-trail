@@ -214,23 +214,24 @@ Scores out of 100 on all 150 questions of v2.1, rubric grader. C / P / W / N = c
 | 6 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search + Vertesia index | 95.0 | 94.3 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
 | 7 | Vertesia agent | Qwen 4 Max | medium | Vertesia index | 94.0 | 91.3 | 72.7 | 93.6 | 136 / 10 / 4 / 0 | 164 | 854K | 14K |
 | 7 | Vertesia agent | Mistral Large 4.0 | medium | Vertesia index | 94.0 | 92.7 | 81.8 | 93.2 | 134 / 14 / 2 / 0 | 223 | 941K | 15K |
+| 9 | Vertesia agent | Kimi K3 | medium | Vertesia index | 93.7 | 92.3 | 68.2 | 92.8 | 135 / 11 / 2 / 2 | 128 | 972K | 14K |
 | 9 | Vertesia agent | Claude Sonnet 5.5 | medium | Vertesia index | 93.7 | 93.0 | 81.8 | 93.2 | 132 / 17 / 1 / 0 | 44 | 352K | 4.2K |
-| 10 | Vertesia agent | GPT 6.2 Astra | medium | Vertesia index | 93.3 | 89.3 | 81.8 | 93.2 | 136 / 8 / 6 / 0 | 68 | 291K | 2.0K |
-| 11 | Vertesia agent | Kimi K3 | medium | Vertesia index | 93.0 | 91.7 | 68.2 | 92.0 | 134 / 11 / 2 / 3 | 128 | 972K | 14K |
-| 11 | Vertesia agent | GPT 6.2 Sol | medium | Vertesia index | 93.0 | 90.3 | 77.3 | 92.8 | 133 / 13 / 4 / 0 | 88 | 437K | 3.4K |
-| 13 | Vertesia agent | DeepSeek V4.1 Flash | medium | Vertesia index | 92.0 | 90.7 | 59.1 | 92.0 | 130 / 16 / 2 / 2 | 105 | 930K | 19K |
+| 11 | Vertesia agent | GPT 6.2 Astra | medium | Vertesia index | 93.3 | 89.3 | 81.8 | 93.2 | 136 / 8 / 6 / 0 | 68 | 291K | 2.0K |
+| 12 | Vertesia agent | GPT 6.2 Sol | medium | Vertesia index | 93.0 | 90.3 | 77.3 | 92.8 | 133 / 13 / 4 / 0 | 88 | 437K | 3.4K |
+| 13 | Vertesia agent | DeepSeek V4.1 Flash | medium | Vertesia index | 92.7 | 91.3 | 68.2 | 92.8 | 131 / 16 / 2 / 1 | 105 | 929K | 19K |
 | 14 | Vertesia agent | Grok 4.7 | medium | Vertesia index | 91.7 | 87.0 | 63.6 | 91.2 | 132 / 11 / 7 / 0 | 111 | 804K | 5.5K |
 | 15 | Vertesia agent | GLM 5.3 | medium | Vertesia index | 90.0 | 86.0 | 68.2 | 90.4 | 129 / 12 / 6 / 3 | 161 | 1166K | 28K |
 | 16 | ChatGPT | GPT 6.2 | medium | SharePoint search + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
+| 17 | Vertesia agent | Muse Wonder 1.0 | — | Vertesia index | 87.0 | 84.3 | 81.8 | 87.2 | 125 / 11 / 4 / 10 | 260 | 663K | 7.4K |
 | 17 | Vertesia agent | GPT 5.6 Sol | medium | Vertesia index | 87.0 | 79.7 | 63.6 | 85.6 | 122 / 17 / 11 / 0 | 81 | 394K | 5.0K |
-| 18 | Copilot Cowork | Auto | — | SharePoint search + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
-| 19 | Vertesia agent | Muse Spark 1.3 | — | Vertesia index | 78.3 | 73.0 | 63.6 | 78.0 | 110 / 15 / 8 / 17 | 80 | 653K | 25K |
-| 20 | Copilot Chat | Auto | — | SharePoint search + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
-| 21 | Gemini Business | Gemini 4 Neon | — | Google Drive search | 71.0 | 65.0 | 54.5 | 68.8 | 99 / 15 / 9 / 27 | 212 | — | — |
-| 22 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
-| 23 | ChatGPT | GPT 6.2 | medium | SharePoint search | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
-| 24 | Copilot Chat | Auto | — | SharePoint search | 51.7 | 21.7 | 31.8 | 52.4 | 64 / 27 / 45 / 14 | 32 | — | — |
-| 25 | Copilot Cowork | Auto | — | SharePoint search | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
+| 19 | Vertesia agent | Muse Spark 1.3 | — | Vertesia index | 83.7 | 79.7 | 63.6 | 84.4 | 117 / 17 / 6 / 10 | 88 | 686K | 29K |
+| 20 | Copilot Cowork | Auto | — | SharePoint search + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
+| 21 | Copilot Chat | Auto | — | SharePoint search + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
+| 22 | Gemini Business | Gemini 4 Neon | — | Google Drive search | 71.0 | 65.0 | 54.5 | 68.8 | 99 / 15 / 9 / 27 | 212 | — | — |
+| 23 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search | 59.7 | 40.3 | 40.9 | 58.0 | 76 / 27 / 29 / 18 | 56 | — | — |
+| 24 | ChatGPT | GPT 6.2 | medium | SharePoint search | 56.7 | 30.7 | 45.5 | 56.4 | 70 / 30 / 39 / 11 | 35 | — | — |
+| 25 | Copilot Chat | Auto | — | SharePoint search | 51.7 | 21.7 | 31.8 | 52.4 | 64 / 27 / 45 / 14 | 32 | — | — |
+| 26 | Copilot Cowork | Auto | — | SharePoint search | 13.7 | -6.3 | 9.1 | 11.6 | 11 / 19 / 30 / 90 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
