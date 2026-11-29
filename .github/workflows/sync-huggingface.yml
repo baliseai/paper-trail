@@ -1,0 +1,55 @@
+name: Sync Hugging Face dataset
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "huggingface/**"
+      - "docs/data/leaderboard.json"
+      - "docs/data/questions.json"
+      - "docs/data/submission-template.json"
+      - "data/documents.parquet"
+      - "GRADING.md"
+      - "scripts/download_documents.py"
+      - "scripts/run_custom.py"
+      - "scripts/grade_open.py"
+      - "scripts/validate_submission.py"
+      - "scripts/RUNBOOK.md"
+      - "scripts/publish_hf_dataset.py"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-hf-paper-trail
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout paper-trail
+        uses: actions/checkout@v4
+
+      - name: Check HF_TOKEN secret
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::warning::HF_TOKEN secret is not set; skipping Hugging Face dataset sync."
+            exit 0
+          fi
+
+      - name: Set up Python
+        if: ${{ secrets.HF_TOKEN != '' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pyarrow and huggingface_hub
+        if: ${{ secrets.HF_TOKEN != '' }}
+        run: pip install --quiet pyarrow huggingface_hub
+
+      - name: Build Parquets and upload to baliseai/paper-trail
+        if: ${{ secrets.HF_TOKEN != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/publish_hf_dataset.py --push

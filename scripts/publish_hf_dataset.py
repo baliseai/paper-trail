@@ -16,10 +16,11 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_STAGE = Path("/private/var/folders/86/9w15zjh16c157wkcb8v6g72m0000gn/T/opencode/hf-paper-trail")
+DEFAULT_STAGE = Path(tempfile.gettempdir()) / "hf-paper-trail"
 
 
 def build_parquets() -> None:
