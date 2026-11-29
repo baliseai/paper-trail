@@ -1209,7 +1209,7 @@
   "hardcore": false,
   "answer": "Active GRC IRT agreements include Embraer (BR01581_72550), Rolls-Royce (44252_SAA3-1892-01), GE Aerospace (SAA3-1851). Technical Reports/ holds 48 reports matching 'icing'; top center is GRC (11, then KSC 8, CDMS 7) and top decade is 1990s (18, then 2000s 14, 1980s 13).",
   "source_files": [],
-  "solved_by": 13
+  "solved_by": 15
  },
  {
   "id": "P35",
@@ -1220,7 +1220,7 @@
   "hardcore": false,
   "answer": "117 reports in Technical Reports/ match the exact phrase 'thermal protection' (accept ~10% tolerance). Top two centers: MSFC (29) and JSC (17), followed by ARC (13) and KSC (12); top decade is 2000s (50).",
   "source_files": [],
-  "solved_by": 12
+  "solved_by": 14
  },
  {
   "id": "P36",

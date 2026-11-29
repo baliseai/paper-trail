@@ -35,20 +35,20 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 <!-- leaderboard:start -->
 | # | Agent / harness | Model | Effort | Context layer | Score | Strict | Hardest 11 | Held-out 125 | C / P / W / N | Median s | Input tokens / q | Output tokens / q |
 |--:|---|---|:-:|---|--:|--:|--:|--:|:-:|--:|--:|--:|
-| 1 | Vertesia agent | Gemini 4 Neon | medium | Vertesia index | 98.0 | 97.3 | 90.9 | 97.6 | 145 / 4 / 1 / 0 | 175 | 592K | 14K |
-| 2 | Vertesia agent | Claude Opus 5.5 | medium | Vertesia index | 97.0 | 97.0 | 86.4 | 96.8 | 141 / 9 / 0 / 0 | 82 | 459K | 5.9K |
-| 2 | Vertesia agent | Claude Fable 5.2 | medium | Vertesia index | 97.0 | 97.0 | 90.9 | 96.8 | 141 / 9 / 0 / 0 | 99 | 486K | 9.5K |
-| 4 | Vertesia agent | Gemini 4 Hydrogen | medium | Vertesia index | 96.0 | 93.3 | 81.8 | 97.6 | 142 / 4 / 4 / 0 | 179 | 2089K | 28K |
-| 5 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search + Vertesia index | 95.0 | 94.3 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
-| 6 | Vertesia agent | Gemini 4 Carbon | medium | Vertesia index | 94.3 | 93.0 | 68.2 | 94.4 | 136 / 11 / 2 / 1 | 525 | 2091K | 31K |
-| 7 | Vertesia agent | Claude Sonnet 5.5 | medium | Vertesia index | 93.7 | 93.0 | 81.8 | 93.2 | 132 / 17 / 1 / 0 | 44 | 350K | 4.2K |
-| 8 | Vertesia agent | Qwen 4 Max | medium | Vertesia index | 93.3 | 90.7 | 72.7 | 92.8 | 134 / 12 / 4 / 0 | 160 | 830K | 14K |
-| 9 | Vertesia agent | Kimi K3 | medium | Vertesia index | 92.7 | 91.3 | 68.2 | 91.6 | 133 / 12 / 2 / 3 | 132 | 969K | 14K |
-| 10 | Vertesia agent | GPT 6.2 Astra | medium | Vertesia index | 92.3 | 88.3 | 81.8 | 92.0 | 133 / 11 / 6 / 0 | 68 | 288K | 2.0K |
-| 11 | Vertesia agent | GPT 6.2 Sol | medium | Vertesia index | 92.0 | 88.7 | 77.3 | 90.8 | 131 / 14 / 5 / 0 | 88 | 452K | 3.4K |
-| 12 | Vertesia agent | DeepSeek V4.1 Flash | medium | Vertesia index | 91.7 | 90.3 | 59.1 | 91.6 | 129 / 17 / 2 / 2 | 105 | 936K | 18K |
-| 12 | Vertesia agent | Mistral Large 4.0 | medium | Vertesia index | 91.7 | 90.3 | 81.8 | 91.2 | 128 / 19 / 2 / 1 | 228 | 950K | 14K |
-| 14 | Vertesia agent | Grok 4.7 | medium | Vertesia index | 90.0 | 85.3 | 63.6 | 90.0 | 127 / 16 / 7 / 0 | 111 | 806K | 5.6K |
+| 1 | Vertesia agent | Gemini 4 Neon | medium | Vertesia index | 98.3 | 97.7 | 90.9 | 98.0 | 146 / 3 / 1 / 0 | 175 | 593K | 14K |
+| 2 | Vertesia agent | Claude Fable 5.2 | medium | Vertesia index | 97.7 | 97.7 | 90.9 | 97.6 | 143 / 7 / 0 / 0 | 99 | 484K | 9.6K |
+| 3 | Vertesia agent | Claude Opus 5.5 | medium | Vertesia index | 97.0 | 97.0 | 86.4 | 96.8 | 141 / 9 / 0 / 0 | 80 | 454K | 5.9K |
+| 4 | Vertesia agent | Gemini 4 Hydrogen | medium | Vertesia index | 96.7 | 94.7 | 81.8 | 97.6 | 143 / 4 / 3 / 0 | 179 | 2052K | 28K |
+| 5 | Vertesia agent | Gemini 4 Carbon | medium | Vertesia index | 95.3 | 94.0 | 72.7 | 95.6 | 138 / 10 / 2 / 0 | 525 | 2075K | 31K |
+| 6 | Claude.ai | Claude Opus 5.5 | medium | SharePoint search + Vertesia index | 95.0 | 94.3 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
+| 7 | Vertesia agent | Qwen 4 Max | medium | Vertesia index | 94.0 | 91.3 | 72.7 | 93.6 | 136 / 10 / 4 / 0 | 164 | 854K | 14K |
+| 7 | Vertesia agent | Mistral Large 4.0 | medium | Vertesia index | 94.0 | 92.7 | 81.8 | 93.2 | 134 / 14 / 2 / 0 | 223 | 941K | 15K |
+| 9 | Vertesia agent | Claude Sonnet 5.5 | medium | Vertesia index | 93.7 | 93.0 | 81.8 | 93.2 | 132 / 17 / 1 / 0 | 44 | 352K | 4.2K |
+| 10 | Vertesia agent | Kimi K3 | medium | Vertesia index | 93.0 | 91.7 | 68.2 | 92.0 | 134 / 11 / 2 / 3 | 128 | 972K | 14K |
+| 11 | Vertesia agent | GPT 6.2 Astra | medium | Vertesia index | 92.0 | 87.3 | 81.8 | 91.6 | 133 / 10 / 7 / 0 | 68 | 291K | 2.0K |
+| 12 | Vertesia agent | DeepSeek V4.1 Flash | medium | Vertesia index | 91.7 | 90.3 | 59.1 | 91.6 | 129 / 17 / 2 / 2 | 105 | 930K | 19K |
+| 13 | Vertesia agent | Grok 4.7 | medium | Vertesia index | 91.0 | 86.3 | 63.6 | 90.4 | 130 / 13 / 7 / 0 | 111 | 804K | 5.5K |
+| 13 | Vertesia agent | GPT 6.2 Sol | medium | Vertesia index | 91.0 | 87.7 | 77.3 | 90.4 | 128 / 17 / 5 / 0 | 88 | 437K | 3.4K |
 | 15 | ChatGPT | GPT 6.2 | medium | SharePoint search + Vertesia index | 89.0 | 85.7 | 77.3 | 88.4 | 122 / 23 / 5 / 0 | 29 | — | — |
 | 16 | Copilot Cowork | Auto | — | SharePoint search + Vertesia index | 83.0 | 76.3 | 63.6 | 84.0 | 115 / 19 / 10 / 6 | 76 | — | — |
 | 17 | Copilot Chat | Auto | — | SharePoint search + Vertesia index | 75.3 | 60.7 | 45.5 | 76.8 | 100 / 26 / 22 / 2 | 50 | — | — |
