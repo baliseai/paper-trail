@@ -268,6 +268,13 @@ td.r,th.r{text-align:right}
 .layerkey .tag{margin:4px 4px 0 0}
 .tl-note{font-size:12.5px;color:var(--muted);margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .tl-note b{color:var(--ink);font-weight:600}
+.cond-details{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 14px}
+.cond-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font:600 12.5px/1.35 var(--f-body);color:var(--evergreen)}
+.cond-details>summary::-webkit-details-marker{display:none}
+.cond-details>summary::before{content:"▸";font-size:11px;color:var(--muted);transition:transform .15s}
+.cond-details[open]>summary::before{transform:rotate(90deg)}
+.cond-details>summary .csub{font-weight:400;color:var(--muted);font-size:12px}
+.cond-details .rowdefs{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 @media (max-width:760px){.layerkey{grid-template-columns:minmax(0,1fr);gap:6px}.layerkey div{padding:8px 10px}}
 .eff-tbl{width:100%;border-collapse:collapse;margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);font-size:13px}
 .eff-tbl th{padding:7px 10px;font-size:10.5px;background:var(--soft)}
@@ -448,9 +455,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 
 <div class="bar"><div class="wrap"><nav aria-label="Sections">
   <a href="#leaderboard">Leaderboard</a>
+  <a href="#frontier">Pareto frontier</a>
   <a href="#breakdown">By question kind</a>
   <a href="#layers">What moves the score</a>
-  <a href="#frontier">Tokens and time</a>
+  <a href="#tokens">Tokens</a>
   <a href="#example">Examples</a>
   <a href="#questions">Questions</a>
   <a href="#library">Library</a>
@@ -464,7 +472,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="leaderboard">
   <div class="head">
     <h2><span id="nsys">—</span> configurations on 150 questions</h2>
-    <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader: three judges from three labs check each answer against a rubric, and the grade follows from a fixed rule. Browser timeouts qualify for one retry. Click any row for its full breakdown.</p>
+    <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader: three judges from three labs check each answer against a rubric, and the grade follows from a fixed rule. Uniform one-hour time limit per question for all systems (API and browser). Click any row for its full breakdown.</p>
   </div>
   <details class="layerkey-details" id="layerkey-details">
     <summary>How to read the three layers (Agent / harness · Model · Context layer)</summary>
@@ -499,7 +507,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     </div>
   </div>
   <div class="seg" id="views" role="group" aria-label="Rank by question kind"></div>
-  <div class="tl-note"><span><b>Time limits:</b> Published first attempts: Vertesia agent 60 min · browser assistants 10 min. Browser timeouts qualify for one retry.</span><a href="#conditions">Full run conditions</a></div>
+  <div class="tl-note"><span><b>Rule:</b> 1-hour limit per question for all systems (API and browser). Earlier browser runs finished naturally under 10 min except Gemini Business (71.0 first-attempt; 76.0 with retry).</span><a href="#conditions" onclick="const d=document.getElementById('conditions');if(d)d.open=true;">Full run conditions</a></div>
   <div class="scroll"><table class="lb">
     <thead><tr><th>#</th><th>Agent / harness</th><th>Model</th><th>Context layer</th><th id="scorehead">Score</th><th id="cpwnhead">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Cost / q</th></tr></thead>
     <tbody id="lbody"><tr><td colspan="9" class="muted">Loading results…</td></tr></tbody>
@@ -507,19 +515,22 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <div class="legend">
     <span style="--c:var(--ok)">Correct (1)</span><span style="--c:var(--part)">Partial (0.5)</span><span style="--c:var(--bad)">Wrong (0; −1 strict)</span><span style="--c:var(--none)">No answer (0)</span>
   </div>
-  <div class="rowdefs">
-    <p><span class="tag agent">Vertesia index</span> The Vertesia agent reads the library from Vertesia’s index of the files. Only the model changes between these rows, all at medium effort.</p>
-    <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
-    <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
-    <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
-  </div>
-  <div class="rowdefs" id="conditions">
-    <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
-    <p><b>Time limit.</b> The standard limit is one hour. The original browser runs used a 600-second cap. Gemini Business reached it on 24 first attempts. A browser assistant may retry once after a timeout, using a fresh chat and the same prompt, model, sources and deadline. Report first-attempt and retry-inclusive scores, recovered timeouts and elapsed time across both attempts.</p>
-    <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia index was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia index used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
-    <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
-    <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
-  </div>
+  <details class="cond-details" id="conditions">
+    <summary>Run conditions &amp; context-layer notes <span class="csub">(time limits, Gemini timeout retries, Copilot, second attempts, tokens)</span></summary>
+    <div class="rowdefs">
+      <p><span class="tag agent">Vertesia index</span> The Vertesia agent reads the library from Vertesia’s index of the files. Only the model changes between these rows, all at medium effort.</p>
+      <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
+      <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
+      <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
+    </div>
+    <div class="rowdefs">
+      <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
+      <p><b>Time limit (uniform 1-hour rule).</b> Every system—API and browser alike—gets up to <b>one hour (3,600 s) per question</b>. The earlier Claude.ai, ChatGPT, and Copilot browser runs used a 600-second watcher cap and never hit it (0 timeouts; their web UIs finished naturally in 23–180 s). Only Gemini Business hit 600 s (24 first-attempt timeouts; 71.0% first-attempt, 76.0% with one 600 s retry).</p>
+      <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia index was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia index used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
+      <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
+      <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
+    </div>
+  </details>
   <div class="qual-box" id="qualbox" hidden>
     <div class="qual-head">
       <div>
@@ -533,6 +544,40 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <tbody id="qualbody"></tbody>
     </table></div>
   </div>
+</section>
+
+<!-- PARETO FRONTIER (directly after Leaderboard) -->
+<section id="frontier">
+  <div class="head">
+    <h2>Pareto frontier: score against cost, tokens, and time</h2>
+    <p>Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace the Pareto-optimal combinations — highest score at each cost, token budget, or latency. Browser-run assistants do not report tokens, so all configurations compete on <b>Median latency</b> while API-instrumented stacks compete on <b>Cost</b>, <b>Tokens</b>, and <b>Tool calls</b>.</p>
+  </div>
+  <div class="controls">
+    <div class="seg tight pillbar" id="fx-seg" role="group" aria-label="X axis">
+      <button class="chip" type="button" data-fx="cost" aria-pressed="true">Cost / q ($)</button>
+      <button class="chip" type="button" data-fx="tokens" aria-pressed="false">Input tokens / q</button>
+      <button class="chip" type="button" data-fx="latency" aria-pressed="false">Median latency</button>
+      <button class="chip" type="button" data-fx="tools" aria-pressed="false">Tool calls / q</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <div class="seg tight pillbar" id="fy-seg" role="group" aria-label="Y axis">
+        <button class="chip" type="button" data-fy="score" aria-pressed="true">Score</button>
+        <button class="chip" type="button" data-fy="strict" aria-pressed="false">Strict (−1)</button>
+        <button class="chip" type="button" data-fy="hardcore" aria-pressed="false">Hardest 11</button>
+      </div>
+      <div class="seg tight pillbar" id="fscale-seg" role="group" aria-label="X scale">
+        <button class="chip" type="button" data-fscale="log" aria-pressed="true">Log X</button>
+        <button class="chip" type="button" data-fscale="linear" aria-pressed="false">Linear X</button>
+      </div>
+    </div>
+  </div>
+  <div class="svg-wrap" id="scatterwrap">
+    <div id="scattersvg"></div>
+    <div class="scatter-tip" id="scattertip" role="status" aria-live="polite"></div>
+    <div class="slegend" id="slegend"></div>
+    <div class="pareto-strip" id="paretostrip" aria-label="Pareto-optimal full stacks"></div>
+  </div>
+  <p class="note" style="margin-top:10px">Pareto optimality scores the full stack (agent / harness + model + context layer), not the model alone. Estimated cost per question uses measured fresh input, cached read, and output tokens at public API list prices (29 Nov 2026); external API-instrumented harnesses submitted to the benchmark enter the same frontier automatically.</p>
 </section>
 
 <!-- SCORES BY QUESTION KIND + DIFFICULTY HISTOGRAM -->
@@ -580,40 +625,6 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <div class="layers" id="layerchart"></div>
   <ul class="takeaways" id="takeaways"></ul>
   <p class="note">The benchmark does not estimate run-to-run variance. Treat a point or two as a tie. See <a href="#disclosure">funding and conflicts</a>.</p>
-</section>
-
-<!-- SCORE AGAINST TOKENS AND TIME -->
-<section id="frontier">
-  <div class="head">
-    <h2>Pareto frontier: score against cost, tokens, and time</h2>
-    <p>Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace the Pareto-optimal combinations — highest score at each cost, token budget, or latency. Browser-run assistants do not report tokens, so all configurations compete on <b>Median latency</b> while API-instrumented stacks compete on <b>Cost</b>, <b>Tokens</b>, and <b>Tool calls</b>.</p>
-  </div>
-  <div class="controls">
-    <div class="seg tight pillbar" id="fx-seg" role="group" aria-label="X axis">
-      <button class="chip" type="button" data-fx="cost" aria-pressed="true">Cost / q ($)</button>
-      <button class="chip" type="button" data-fx="tokens" aria-pressed="false">Input tokens / q</button>
-      <button class="chip" type="button" data-fx="latency" aria-pressed="false">Median latency</button>
-      <button class="chip" type="button" data-fx="tools" aria-pressed="false">Tool calls / q</button>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-      <div class="seg tight pillbar" id="fy-seg" role="group" aria-label="Y axis">
-        <button class="chip" type="button" data-fy="score" aria-pressed="true">Score</button>
-        <button class="chip" type="button" data-fy="strict" aria-pressed="false">Strict (−1)</button>
-        <button class="chip" type="button" data-fy="hardcore" aria-pressed="false">Hardest 11</button>
-      </div>
-      <div class="seg tight pillbar" id="fscale-seg" role="group" aria-label="X scale">
-        <button class="chip" type="button" data-fscale="log" aria-pressed="true">Log X</button>
-        <button class="chip" type="button" data-fscale="linear" aria-pressed="false">Linear X</button>
-      </div>
-    </div>
-  </div>
-  <div class="svg-wrap" id="scatterwrap">
-    <div id="scattersvg"></div>
-    <div class="scatter-tip" id="scattertip" role="status" aria-live="polite"></div>
-    <div class="slegend" id="slegend"></div>
-    <div class="pareto-strip" id="paretostrip" aria-label="Pareto-optimal full stacks"></div>
-  </div>
-  <p class="note" style="margin-top:10px">Pareto optimality scores the full stack (agent / harness + model + context layer), not the model alone. Estimated cost per question uses measured fresh input, cached read, and output tokens at public API list prices (29 Nov 2026); external API-instrumented harnesses submitted to the benchmark enter the same frontier automatically.</p>
 </section>
 
 <!-- TOKEN USAGE -->
@@ -813,10 +824,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <h3>How to run it</h3>
       <ol>
         <li>Load the 9,832 raw files in their folder tree with <code>scripts/download_documents.py</code>. Leave out nothing and add nothing.</li>
-        <li>Ask each question as written, typos included. Browser assistants may retry once after a timeout. Use the identical prompt and settings in a fresh chat, with no follow-up or human help.</li>
+        <li>Ask each question as written, typos included. One run per question, no follow-up or human help (if a browser assistant's own UI cuts off early, it may retry once within the one-hour total budget using the identical prompt in a fresh chat).</li>
         <li>Answer from the library. Web search and outside knowledge do not count.</li>
         <li>Treat today as <b>23 November 2026</b>.</li>
-        <li>The standard limit is <b>one hour</b>. Declare the browser deadline in advance. Count elapsed time across both attempts and record tokens when available. A second timeout earns no answer.</li>
+        <li><b>Time limit: one hour (3,600 s) per question for every system — both API and browser.</b> Record elapsed time and tokens when available.</li>
         <li>The system classifies, reads and indexes the files itself. A person may define document types and fields beforehand, but not from the questions, and may not tag or correct documents by hand, one at a time or in bulk.</li>
       </ol>
     </div>
