@@ -3,7 +3,7 @@
  "threshold_pct": 70.0,
  "n_questions": 25,
  "per_kind": 5,
- "note": "Screened on the 25 open questions with the Vertesia agent at medium effort. 70% qualifies for the full 150. GLM 5.3 and Inkling 2 Small were screened again on the current agent with the current rules (one hour per question, rubric grader); the other rows show their first screening (10-minute cap, earlier grader) and have since completed the full 150.",
+ "note": "Screened on the 25 open questions with the Vertesia agent at medium effort. 70% qualifies for the full 150. GLM 5.3 and Inkling 2 Small were screened again on the current agent with the current rules (one hour per question, rubric grader); the other rows show their first screening (10-minute cap, earlier grader). Every qualified model has completed the full 150.",
  "systems": [
   {
    "id": "qual-glm-5.3",
@@ -28,7 +28,7 @@
    "median_s": 99.2,
    "input_tokens_per_q": 931358,
    "status": "qualified",
-   "status_label": "Qualified · full 150 running"
+   "status_label": "Qualified · full 150 complete"
   },
   {
    "id": "qual-qwen4-max",
