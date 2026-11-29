@@ -35,12 +35,8 @@ configs:
         path: data/documents.parquet
   - config_name: leaderboard
     data_files:
-      - split: v1
+      - split: v2_1
         path: data/leaderboard.parquet
-  - config_name: results
-    data_files:
-      - split: v1
-        path: data/results.parquet
 ---
 
 # Paper Trail: Benchmarking Models, Harnesses, and Content Systems on Enterprise Documents
@@ -61,37 +57,37 @@ For the submission format and run rules, see
 - **Version:** v2.1 (150 questions over 9,832 public NASA documents).
 - **Changes in v2.1:** P48–P58 replace M2, M33, M37, M44, M52, M53, Q8, Q10, N3, N7, and P1.
   These prompts had answers in previously published material. The [eight former open examples](https://github.com/baliseai/paper-trail/blob/main/docs/data/archived-open-examples.json) remain available for practice.
-  Existing runs need fresh answers for P48–P58. The leaderboard below is on all 150 v2.1 questions; the `leaderboard`
-  and `results` configs hold the earlier 103-question baseline.
+  Existing runs need fresh answers for P48–P58. Both the leaderboard table below and the `leaderboard` Parquet config report all 22 systems graded on all 150 v2.1 questions with the rubric-v2 grader.
 - **Reference date:** questions use relative dates. **Treat today as 23 November 2026**: "next quarter" is
   January–March 2027, "this year" is 2026.
 - **Held-out set:** 25 open questions (5 per kind) publish their answer and source files; the other 125 keep their
   answers private so scores stay comparable. See [Submitting results](#submitting-results-for-the-held-out-set).
 - **Built by:** Balise, Inc., from an evaluation of assistants, agents, and content systems over this library.
+- **Interactive site & automated submission:** [baliseresearch.com/paper-trail](https://baliseresearch.com/paper-trail/) · [Submit & grade](https://baliseresearch.com/paper-trail/submit/) · [GitHub](https://github.com/baliseai/paper-trail).
 
 ## What is in this repository
 
 | Config | Split | Rows | What it holds |
 |---|---|--:|---|
-| `questions` (default) | `test` | 150 | Every question, its kind, open/held-out flag, difficulty, and the answer and source files for the 25 open ones |
+| `questions` (default) | `test` | 150 | Every v2.1 question, its kind, open/held-out flag, difficulty, and the answer and source files for the 25 open ones |
 | `documents` | `corpus` | 9,832 | Raw library manifest: path, folder, subfolder, title, source collection, nasa.gov source URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `leaderboard` | `v1` | 23 | One row per measured system (v1 103-question runs): scores overall, by kind, on the hardest 11 and on the held-out 83; times; tokens |
-| `results` | `v1` | 2,369 | One row per system and question (23 × 103 v1 runs): grade, points, time, input and output tokens |
+| `leaderboard` | `v2_1` | 22 | One row per measured v2.1 configuration (150 questions, rubric-v2 grader): agent/harness, model, context layer, test method, scores overall/strict/by kind/hardest 11/held-out 125, latency, tokens, and estimated public API cost/q |
 
 Other files:
 
 - `scripts/download_documents.py` rebuilds the library, file by file, from NASA's servers (see
   [The document files](#the-document-files)).
 - `scripts/run_custom.py` runs the questions through your own system and writes the submission file;
-  `scripts/grade_open.py` scores your 25 open answers against the published ones.
+  `scripts/grade_open.py` scores your 25 open answers against the published ones; `scripts/validate_submission.py` validates submission JSON before upload.
 - `submission-template.json` is the file to fill in to submit results.
+- `GRADING.md` publishes the exact v2.1 rubric grading protocol and judge prompts.
 
 ```python
 from datasets import load_dataset
 
 questions = load_dataset("baliseai/paper-trail", "questions", split="test")
 documents = load_dataset("baliseai/paper-trail", "documents", split="corpus")
-leaderboard = load_dataset("baliseai/paper-trail", "leaderboard", split="v1")
+leaderboard = load_dataset("baliseai/paper-trail", "leaderboard", split="v2_1")
 ```
 
 ## The library
@@ -255,54 +251,25 @@ Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: th
 file an earlier run left in the library, or stopped at a connector sign-in. A configuration is listed once all 150 of
 its answers are graded.
 
-**Tokens.** We report tokens, not prices: what a token costs depends on how each customer pays for it. Tokens are
-measured for the Vertesia agent from the platform's records of each run. Input tokens include the part read from the
-prompt cache (`cached_input_tokens_per_question`), which is most of it: the conversation so far is read again at
-each step. Output includes thinking. Small side calls to a lighter model (conversation notes, titles) are not counted.
-Claude.ai, ChatGPT and Copilot do not report token use, so their rows show none. Means are taken over the runs
-with a token record.
+**Tokens & estimated cost.** Tokens are measured for API-instrumented runs (`Vertesia agent`) from platform records of each run. Input tokens include cached prompt reads (`cached_input_per_q`), and output includes thinking tokens. Browser-run assistants (`Claude.ai`, `ChatGPT`, `Gemini Business`, `Copilot`) do not expose token counts. On [baliseresearch.com/paper-trail/#frontier](https://baliseresearch.com/paper-trail/#frontier), we also compute transparent per-question cost estimates from measured fresh input, cached read, and output tokens at public API list prices (as of 29 November 2026) and plot the full-stack Pareto frontier across cost, tokens, and latency.
 
-## Baseline files (v1)
+## Leaderboard Parquet schema (`v2_1`)
 
-The `leaderboard` and `results` configs hold the earlier 103-question baseline (v1): 23 systems, graded with the
-earlier holistic grader. They are not comparable with the v2.1 table above. Muse Wonder's provider slowed down when
-16 questions ran at once, so its questions that hit the 10-minute limit then were run again three at a time.
-
-`leaderboard` columns: `rank`, `system_id`, `name`, `harness`, `model`, `reasoning_effort`, `content_system` (the
-content system the harness read), `retrieval` (how it searched it), `score`,
-`score_wrong_minus1`, `correct`, `partial`, `wrong`, `no_answer`, `score_kind1_find` … `score_kind5_act`,
-`score_hardcore`, `score_open`, `score_held_out`, `median_seconds`, `p90_seconds`, `input_tokens_per_question`,
-`cached_input_tokens_per_question`, `output_tokens_per_question`, `input_tokens_median`, `token_runs`,
-`model_calls_mean`, `tool_calls_mean`, `time_limit_hits`.
-
-`results` columns: `system_id`, `harness`, `model`, `reasoning_effort`, `content_system`, `question_id`, `split`, `hardcore`, `kind`, `grade` (`correct`, `partial`, `wrong`,
-`no answer`), `points`, `seconds`, `hit_time_limit`, `input_tokens` (cached part included), `cached_input_tokens`,
-`output_tokens`, `model_calls`, `tool_calls`. Times are missing for Copilot, tokens for Copilot and Claude.ai, and
-tokens for a few Vertesia agent runs that failed before any model call. The grades are published; the answers the
-systems gave and the graders' reasons are not, because they would reveal the held-out answers.
+`leaderboard` columns: `rank`, `id`, `name`, `harness_label`, `harness_short`, `test_method` (`API` / `Browser`), `model_label`, `reasoning_effort`, `content_system`, `context_layer`, `retrieval`, `n_questions`, `score`, `score_wrong_minus1`, `correct`, `partial`, `wrong`, `no_answer`, `score_kind1_find` … `score_kind5_act`, `hardcore`, `open_split`, `held_out`, `criterion_unanimity_pct`, `median_s`, `p90_s`, `time_limit_s`, `timeouts`, `input_tokens_per_q`, `cached_input_per_q`, `output_tokens_per_q`, `steps_mean`, `tool_calls_mean`, `cost_per_q_usd`, `cost_per_correct_usd`, `pareto_cost`.
 
 ## Submitting results for the held-out set
 
-1. Build the library and run the 150 questions under the rules above. Check your setup on the 25 open questions
-   first.
-2. Fill in `submission-template.json`: one entry per question with your answer, the library paths you cited
-   (`sources`), the time taken in seconds and, if your system reports them, input and output tokens. Describe your
-   system in the `system` block (harness and version, exact model and effort setting, the content system and how
-   the harness searches it, run date),
-   and in `system.ingestion` how it ingested the library and whether any human categorization was used.
-3. Send the file to:
+1. Build the library and run the 150 questions under the rules above. Check your setup on the 25 open questions first (`scripts/grade_open.py` and `scripts/validate_submission.py`).
+2. Fill in `submission-template.json`: one entry per question with your answer, the library paths you cited (`sources`), the time taken in seconds and, if your system reports them, input/cached/output tokens. Describe your system in the `system` block (`harness`, `model`, `reasoning_effort`, `content_system`, `retrieval`, `run_date`) and attest zero manual document categorization in `system.ingestion`.
+3. Submit online or by email:
 
-   > **[benchmarks@baliseresearch.com](mailto:benchmarks@baliseresearch.com)**
+   - **Automated blind grader (recommended):** **[baliseresearch.com/paper-trail/submit/](https://baliseresearch.com/paper-trail/submit/)** — sign in with GitHub to upload in the browser or mint an Agent API token (`pt_tok_...`) to submit via `POST /api/paper-trail/submissions`. Runs the exact v2.1 rubric grader (Haiku 5.5 injection screen + 3 blind judges checking atomic criteria + deterministic rule).
+   - **Email:** **[benchmarks@baliseresearch.com](mailto:benchmarks@baliseresearch.com)**
 
-   Please do not open a pull request or an issue with your answers: they would make the held-out answers public.
-   Questions about the benchmark are welcome as GitHub issues.
+   Please do not open a pull request or an issue with your answers: posting answers publicly would reveal the held-out set. Questions about the benchmark are welcome as GitHub issues.
 
-We grade the held-out answers with the same rubric and graders' process, and add your system to the leaderboard with
-its scores for the same question-set version and its reported token use.
-
-Your answers stay private; only the grades are published. Code, website and the latest leaderboard:
-[github.com/baliseai/paper-trail](https://github.com/baliseai/paper-trail) and
-[baliseresearch.com/paper-trail](https://baliseresearch.com/paper-trail/).
+Your answers stay private; only aggregate held-out scores and open-split grades are returned. Interactive site and code:
+[baliseresearch.com/paper-trail](https://baliseresearch.com/paper-trail/) · [github.com/baliseai/paper-trail](https://github.com/baliseai/paper-trail) · [huggingface.co/datasets/baliseai/paper-trail](https://huggingface.co/datasets/baliseai/paper-trail).
 
 ```json
 {
@@ -353,28 +320,17 @@ otherwise the file name), `title_from`, `source`, `source_url`, `ntrs_id`, `byte
 
 ## Limitations
 
-- **One run per question.** No system was run twice, so run-to-run variation is not measured; read differences of a
-  point or two as ties (the two systems at 96.6 are tied).
-- **One library, one domain.** US government agreements, contracts, audits, directives and technical reports, in
-  English. Results may not transfer to other document collections or languages.
-- **Graded by people, with judgement.** "Within about 10%" and "partial" call for judgement; the blind second grade
-  and written adjudication reduce, but do not remove, grader variance. The held-out answers cannot be checked
-  publicly.
+- **One run per question.** No system was run twice on the full 150-question set, so run-to-run variance is not measured; treat differences of a point or two as ties.
+- **One library, one domain.** US government agreements, contracts, audits, directives and technical reports, in English. Results may not transfer to other document collections or languages.
+- **Automated rubric grading.** Three independent models from three labs check every atomic criterion and a fixed rule computes the grade (98–99.8% criterion unanimity; at most 1 grade flip across 150 questions on independent re-grading). Held-out rubrics and answers stay private so scores remain uncontaminated.
 - **Fixed date.** Answers about what is active, expiring or due depend on the reference date of 23 November 2026.
-- **Not every system is measured the same way.** Claude.ai's times come from its conversation records and Copilot's
-  are given only as a median and 90th percentile; neither reports tokens. The Vertesia agent's times and tokens come
-  from the platform's run records. Copilot and Claude.ai
-  were run through their consumer products, whose behaviour can change without notice.
-- **Conflict of interest.** Vertesia sells the index and the agent used in 21 of the 23 baseline rows, and the
-  benchmark's publisher ran every row. The questions, rubric and per-question grades are published so others can judge,
-  and outside submissions are graded the same way.
-- **Link rot.** Some source URLs may stop resolving over time (see above).
+- **Different time limits across test methods.** API runs (`Vertesia agent`) ran with a 60-minute limit per question, while browser-run assistants (`Claude.ai`, `ChatGPT`, `Gemini Business`, `Copilot`) ran with a 10-minute limit and do not expose token counts. Consumer assistant products can also change behaviour without notice.
+- **Conflict of interest.** Paper Trail is published by Balise, Inc.; Vertesia pays for its own runs and its index or agent appears in 17 of the 22 published rows. Every configuration is graded blind with the exact same rubric grader, and outside submissions follow the same protocol.
+- **Link rot.** Some nasa.gov source URLs may stop resolving over time (see above).
 
 ## Licence
 
-The question set, rubric, grades, leaderboard and this card are released under CC BY 4.0. The documents are public
-records published by NASA; see [The document files](#the-document-files) for their status. NASA does not endorse
-this benchmark, and the use of NASA documents here implies no endorsement by NASA of any system measured.
+The question set, rubric protocol, public grades, leaderboard and this card are released under CC BY 4.0; scripts are released under MIT. The documents are public records published by NASA; see [The document files](#the-document-files) for their status. NASA does not endorse this benchmark, and the use of NASA documents here implies no endorsement by NASA of any system measured.
 
 ## Citation
 
@@ -384,6 +340,6 @@ this benchmark, and the use of NASA documents here implies no endorsement by NAS
   author = {{Balise Research}},
   year   = {2026},
   note   = {v2.1, 150 questions over 9,832 public NASA documents},
-  url    = {https://github.com/baliseai/paper-trail}
+  url    = {https://baliseresearch.com/paper-trail/}
 }
 ```
