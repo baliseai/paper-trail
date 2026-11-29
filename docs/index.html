@@ -237,6 +237,11 @@ td.r,th.r{text-align:right}
 .tag.eff{background:var(--soft);color:var(--muted);margin-left:6px;font-weight:500}
 .tag.meth{background:var(--soft);color:var(--muted);font-family:var(--f-mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;margin-left:5px}
 .tag.pareto{background:var(--gold-soft);color:var(--evergreen);font-weight:700;font-size:10px;padding:2px 6px;margin-left:5px}
+.pareto-strip{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.pareto-strip .plbl{font:700 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--evergreen);margin-right:4px}
+.pchip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:12px;line-height:1.25}
+.pchip b{font-weight:600;color:var(--evergreen)}
+.pchip .pm{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
 .lb td.layer{min-width:0}
 .lb .layer .tag,.lb .layer-inline .tag{margin-right:0}
 .lb .layer-inline{display:none}
@@ -564,7 +569,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="frontier">
   <div class="head">
     <h2>Pareto frontier: score against cost, tokens, and time</h2>
-    <p>One point per configuration. The dashed curve and gold halos trace the Pareto-optimal frontier (highest score at each cost, token budget, or latency). Browser-run assistants do not report tokens, so they appear on the latency view only.</p>
+    <p>Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace the Pareto-optimal combinations — highest score at each cost, token budget, or latency. Browser-run assistants do not report tokens, so all configurations compete on <b>Median latency</b> while API-instrumented stacks compete on <b>Cost</b>, <b>Tokens</b>, and <b>Tool calls</b>.</p>
   </div>
   <div class="controls">
     <div class="seg tight pillbar" id="fx-seg" role="group" aria-label="X axis">
@@ -573,18 +578,25 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <button class="chip" type="button" data-fx="latency" aria-pressed="false">Median latency</button>
       <button class="chip" type="button" data-fx="tools" aria-pressed="false">Tool calls / q</button>
     </div>
-    <div class="seg tight pillbar" id="fy-seg" role="group" aria-label="Y axis">
-      <button class="chip" type="button" data-fy="score" aria-pressed="true">Score</button>
-      <button class="chip" type="button" data-fy="strict" aria-pressed="false">Strict (−1)</button>
-      <button class="chip" type="button" data-fy="hardcore" aria-pressed="false">Hardest 11</button>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <div class="seg tight pillbar" id="fy-seg" role="group" aria-label="Y axis">
+        <button class="chip" type="button" data-fy="score" aria-pressed="true">Score</button>
+        <button class="chip" type="button" data-fy="strict" aria-pressed="false">Strict (−1)</button>
+        <button class="chip" type="button" data-fy="hardcore" aria-pressed="false">Hardest 11</button>
+      </div>
+      <div class="seg tight pillbar" id="fscale-seg" role="group" aria-label="X scale">
+        <button class="chip" type="button" data-fscale="log" aria-pressed="true">Log X</button>
+        <button class="chip" type="button" data-fscale="linear" aria-pressed="false">Linear X</button>
+      </div>
     </div>
   </div>
   <div class="svg-wrap" id="scatterwrap">
     <div id="scattersvg"></div>
     <div class="scatter-tip" id="scattertip" role="status" aria-live="polite"></div>
     <div class="slegend" id="slegend"></div>
+    <div class="pareto-strip" id="paretostrip" aria-label="Pareto-optimal full stacks"></div>
   </div>
-  <p class="note" style="margin-top:10px">Estimated cost per question uses measured fresh input, cached read, and output tokens at public API list prices (29 Nov 2026). Browser-run assistants do not expose token counts.</p>
+  <p class="note" style="margin-top:10px">Pareto optimality scores the full stack (agent / harness + model + context layer), not the model alone. Estimated cost per question uses measured fresh input, cached read, and output tokens at public API list prices (29 Nov 2026); external API-instrumented harnesses submitted to the benchmark enter the same frontier automatically.</p>
 </section>
 
 <!-- TOKEN USAGE -->
@@ -976,25 +988,41 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   const fmtUsd = v => v == null ? '—' : v < 0.1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`;
 
   /* ---------- PARETO FRONTIER: SCORE AGAINST COST, TOKENS AND TIME ---------- */
-  const scatter = { x: 'cost', y: 'score' };
+  const scatter = { x: 'cost', y: 'score', scale: 'log' };
   function renderScatter() {
-    const W = 920, H = 370, M = { t: 22, r: 30, b: 48, l: 56 };
+    const W = 920, H = 390, M = { t: 26, r: 34, b: 48, l: 56 };
     const pw = W - M.l - M.r, ph = H - M.t - M.b;
     const xVal = s => scatter.x === 'cost' ? s.cost_per_q_usd
       : scatter.x === 'tokens' ? (s.input_tokens_per_q ? s.input_tokens_per_q / 1000 : null)
       : scatter.x === 'latency' ? s.median_s : s.tool_calls_mean;
     const yVal = s => scatter.y === 'score' ? s.score : scatter.y === 'strict' ? s.score_wrong_minus1 : s.hardcore;
-    const pts = DATA.lb.systems.filter(s => xVal(s) != null && yVal(s) != null);
+    const pts = DATA.lb.systems.filter(s => xVal(s) != null && xVal(s) > 0 && yVal(s) != null);
 
-    const maxX = Math.max(...pts.map(xVal));
-    const xMax = scatter.x === 'cost' ? Math.ceil(maxX / 0.25) * 0.25
-      : scatter.x === 'tokens' ? Math.ceil(maxX / 100) * 100
-      : scatter.x === 'latency' ? Math.ceil(maxX / 50) * 50 : Math.ceil(maxX / 5) * 5;
+    const minX = Math.min(...pts.map(xVal)), maxX = Math.max(...pts.map(xVal));
+    const useLog = scatter.scale === 'log';
+    let xMin = 0, xMax = 1, xTicksVals = [];
+    if (useLog) {
+      const cand = scatter.x === 'cost' ? [0.02, 0.03, 0.05, 0.1, 0.2, 0.5, 1, 2, 5]
+        : scatter.x === 'tokens' ? [200, 300, 500, 1000, 2000, 3000]
+        : scatter.x === 'latency' ? [15, 20, 30, 50, 100, 200, 300, 600]
+        : [5, 10, 15, 20, 30, 50, 100];
+      xMin = minX * 0.82;
+      xMax = maxX * 1.18;
+      xTicksVals = cand.filter(v => v >= xMin && v <= xMax);
+      if (xTicksVals.length < 3) xTicksVals = [minX, Math.sqrt(minX * maxX), maxX];
+    } else {
+      xMax = scatter.x === 'cost' ? Math.ceil(maxX / 0.25) * 0.25
+        : scatter.x === 'tokens' ? Math.ceil(maxX / 100) * 100
+        : scatter.x === 'latency' ? Math.ceil(maxX / 50) * 50 : Math.ceil(maxX / 5) * 5;
+      for (let i = 0; i <= 5; i++) xTicksVals.push(xMax * (i / 5));
+    }
     const minY = Math.min(...pts.map(yVal));
     const yMin = Math.max(0, Math.floor((minY - 5) / 10) * 10);
     const yMax = 100;
 
-    const sx = v => M.l + (v / xMax) * pw;
+    const sx = v => useLog
+      ? M.l + ((Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * pw
+      : M.l + (v / xMax) * pw;
     const sy = v => M.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
 
     // Grid lines
@@ -1006,19 +1034,21 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       grid += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="${i === 0 ? '' : '3 4'}"/>`;
       grid += `<text x="${M.l - 10}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="var(--f-mono)">${Math.round(val)}</text>`;
     }
-    const xTicks = 5;
-    for (let i = 0; i <= xTicks; i++) {
-      const val = xMax * (i / xTicks);
+    xTicksVals.forEach((val, i) => {
       const x = sx(val);
-      grid += `<line x1="${x}" x2="${x}" y1="${M.t}" y2="${M.t + ph}" stroke="var(--line)" stroke-dasharray="${i === 0 ? '' : '3 4'}"/>`;
-      const lbl = scatter.x === 'cost' ? `$${val.toFixed(2)}`
-        : scatter.x === 'tokens' ? `${Math.round(val)}K`
+      grid += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${M.t}" y2="${M.t + ph}" stroke="var(--line)" stroke-dasharray="${i === 0 && !useLog ? '' : '3 4'}"/>`;
+      const lbl = scatter.x === 'cost' ? (val < 0.1 ? `$${val.toFixed(2)}` : val >= 1 ? `$${val.toFixed(val % 1 ? 2 : 0)}` : `$${val.toFixed(2)}`)
+        : scatter.x === 'tokens' ? (val >= 1000 ? `${(val / 1000).toFixed(val % 1000 ? 1 : 0)}M` : `${Math.round(val)}K`)
         : scatter.x === 'latency' ? `${Math.round(val)}s` : `${Math.round(val)}`;
-      grid += `<text x="${x}" y="${H - 18}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--f-mono)">${lbl}</text>`;
+      grid += `<text x="${x.toFixed(1)}" y="${H - 18}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--f-mono)">${lbl}</text>`;
+    });
+    if (useLog) {
+      grid += `<line x1="${M.l}" x2="${M.l}" y1="${M.t}" y2="${M.t + ph}" stroke="var(--line)"/>`;
     }
-    const xTitle = scatter.x === 'cost' ? 'Estimated cost per question in USD (lower is cheaper · public API pricing)'
-      : scatter.x === 'tokens' ? 'Mean input tokens per question (thousands)'
-      : scatter.x === 'latency' ? 'Median latency in seconds (lower is faster)' : 'Mean tool calls per question';
+    const scaleTag = useLog ? ' · log scale' : '';
+    const xTitle = scatter.x === 'cost' ? `Estimated cost per question in USD (lower is cheaper${scaleTag})`
+      : scatter.x === 'tokens' ? `Mean input tokens per question${scaleTag}`
+      : scatter.x === 'latency' ? `Median latency in seconds (lower is faster${scaleTag})` : `Mean tool calls per question${scaleTag}`;
     const yTitle = scatter.y === 'score' ? 'Score' : scatter.y === 'strict' ? 'Strict score' : 'Hardest 11';
     grid += `<text x="${M.l + pw / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted)" font-size="11.5">${xTitle}</text>`;
     grid += `<text x="14" y="${M.t + ph / 2}" text-anchor="middle" fill="var(--muted)" font-size="11.5" transform="rotate(-90 14 ${M.t + ph / 2})">${yTitle}</text>`;
@@ -1060,31 +1090,62 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       labelSet.add([...pts].sort((a, b) => yVal(a) - yVal(b))[0].id);
     }
 
-    let dots = '';
-    const placed = [];
-    for (const s of pts) {
-      const cx = sx(xVal(s)), cy = sy(yVal(s)), col = familyColor(s);
-      const isFront = frontier.includes(s);
-      const r = isFront ? 6.5 : 5.2;
+    let dots = '', labelsSvg = '';
+    const dotCoords = pts.map(s => [sx(xVal(s)), sy(yVal(s)), s]);
+    for (const [cx, cy, s] of dotCoords) {
+      const col = familyColor(s), isFront = frontier.includes(s), r = isFront ? 6.5 : 5.2;
       if (isFront) {
         dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="10.5" fill="none" stroke="var(--gold)" stroke-width="2" pointer-events="none"/>`;
       }
       dots += `<circle class="sdot-pt" data-id="${esc(s.id)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${col}" stroke="var(--surface)" stroke-width="1.8" style="cursor:pointer" tabindex="0"/>`;
-      if (labelSet.has(s.id)) {
-        const short = group(s) === 'agent'
-          ? `${s.model_label} ${s.reasoning_effort || ''}`.trim()
-          : `${agentOf(s)} · ${group(s) === 'with' ? 'SharePoint + index' : s.content_system}`;
-        const rightSide = cx < W - 180;
-        let lx = cx + (rightSide ? 9 : -9), ly = cy - 9, anchor = rightSide ? 'start' : 'end';
-        if (placed.some(([px, py]) => Math.abs(px - cx) < 95 && Math.abs(py - ly) < 14)) ly = cy + 16;
-        placed.push([cx, ly]);
-        dots += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="var(--ink)" font-size="11" font-weight="${isFront ? 600 : 400}" pointer-events="none">${esc(short)}</text>`;
+    }
+
+    // Priority-ordered collision-free label placement (Pareto stacks first, then assistants, then extremes)
+    const labelOrder = [
+      ...frontier,
+      ...pts.filter(s => labelSet.has(s.id) && !frontier.includes(s))
+    ];
+    const boxes = [];
+    const hitBox = (x1, y1, x2, y2, selfId) => {
+      if (x1 < M.l + 2 || x2 > W - M.r - 2 || y1 < M.t - 8 || y2 > M.t + ph - 2) return true;
+      if (boxes.some(([ax1, ay1, ax2, ay2]) => !(x2 < ax1 - 3 || x1 > ax2 + 3 || y2 < ay1 - 2 || y1 > ay2 + 2))) return true;
+      if (dotCoords.some(([dx, dy, ds]) => ds.id !== selfId && dx >= x1 - 7 && dx <= x2 + 7 && dy >= y1 - 7 && dy <= y2 + 7)) return true;
+      return false;
+    };
+    const offsets = [
+      [11, -9, 'start'], [11, 14, 'start'], [-11, -9, 'end'], [-11, 14, 'end'],
+      [13, 4, 'start'], [-13, 4, 'end'],
+      [14, -22, 'start'], [14, 27, 'start'], [-14, -22, 'end'], [-14, 27, 'end'],
+      [0, -16, 'middle'], [0, 24, 'middle'],
+      [24, -34, 'start'], [24, 38, 'start'], [-24, -34, 'end'], [-24, 38, 'end'],
+      [40, -18, 'start'], [40, 26, 'start'], [58, 4, 'start']
+    ];
+    for (const s of labelOrder) {
+      const cx = sx(xVal(s)), cy = sy(yVal(s)), isFront = frontier.includes(s);
+      const short = group(s) === 'agent'
+        ? `Vertesia · ${s.model_label}`
+        : `${agentOf(s)}${modelOf(s) !== 'Auto' ? ` · ${modelOf(s)}` : ''} · ${group(s) === 'with' ? 'SP+Idx' : s.content_system}`;
+      const tw = short.length * 6.1 + 6, th = 13;
+      let chosen = null;
+      for (const [dx, dy, anchor] of offsets) {
+        const lx = cx + dx, ly = cy + dy;
+        const x1 = anchor === 'start' ? lx : anchor === 'end' ? lx - tw : lx - tw / 2;
+        const x2 = x1 + tw, y1 = ly - th + 2, y2 = ly + 2;
+        if (!hitBox(x1, y1, x2, y2, s.id)) { chosen = { lx, ly, anchor, x1, y1, x2, y2, dist: Math.hypot(dx, dy) }; break; }
       }
+      if (!chosen) continue;
+      boxes.push([chosen.x1, chosen.y1, chosen.x2, chosen.y2]);
+      if (chosen.dist > 19) {
+        const tx = chosen.anchor === 'start' ? chosen.lx - 2 : chosen.anchor === 'end' ? chosen.lx + 2 : chosen.lx;
+        const ty = chosen.ly - 3;
+        labelsSvg += `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="var(--line)" stroke-width="1" pointer-events="none"/>`;
+      }
+      labelsSvg += `<text x="${chosen.lx.toFixed(1)}" y="${chosen.ly.toFixed(1)}" text-anchor="${chosen.anchor}" fill="var(--ink)" font-size="11" font-weight="${isFront ? 600 : 400}" pointer-events="none">${esc(short)}</text>`;
     }
 
     $('#scattersvg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pareto scatter plot of ${yTitle} against ${xTitle}">
       <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,1 L7,4 L0,7 z" fill="var(--muted)" opacity=".7"/></marker></defs>
-      ${grid}${frontierPath}${arrows}${dots}
+      ${grid}${frontierPath}${arrows}${labelsSvg}${dots}
     </svg>`;
 
     // Dynamic legend from actual plotted systems
@@ -1095,15 +1156,24 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const dot = fm => `<span><i class="sdot" style="--c:${fm.color}"></i>${esc(fm.label)}</span>`;
     $('#slegend').innerHTML = (fams.length ? `<span class="muted">Vertesia agent · Vertesia index, by model:</span>${fams.map(dot).join('')}` : '')
       + asst.map(dot).join('')
-      + '<span><i class="sdot" style="background:transparent;border:2px solid var(--gold)"></i>Pareto frontier</span>'
+      + '<span><i class="sdot" style="background:transparent;border:2px solid var(--gold)"></i>Pareto frontier (full stack)</span>'
       + (hasArrows ? '<span class="muted">Dashed arrows: low → medium → high effort</span>' : '');
+
+    const fmtX = s => scatter.x === 'cost' ? fmtUsd(s.cost_per_q_usd)
+      : scatter.x === 'tokens' ? kt(s.input_tokens_per_q)
+      : scatter.x === 'latency' ? fmtT(s.median_s) : `${s.tool_calls_mean} tools`;
+    const shortLayer = s => group(s) === 'agent' ? 'Vertesia index' : group(s) === 'with' ? 'SP + Vertesia' : layerOf(s);
+    const frontIds = new Set(frontier.map(p => p.id));
+    $('#paretostrip').innerHTML = `<span class="plbl">★ Pareto stacks (${frontier.length} of ${pts.length})</span>`
+      + frontier.map(s => `<span class="pchip"><i class="sdot" style="--c:${familyColor(s)}"></i><b>${esc(agentOf(s))} · ${esc(modelOf(s))}</b> <span class="muted">${esc(shortLayer(s))}</span> <span class="pm">${fmtX(s)} · ${yVal(s).toFixed(1)}</span></span>`).join('');
 
     const tip = $('#scattertip'), wrap = $('#scatterwrap');
     const showTip = (el, ev) => {
       const s = DATA.lb.systems.find(x => x.id === el.dataset.id);
       if (!s) return;
       const ca = completedAccuracy(s);
-      tip.innerHTML = `<b>${esc(agentOf(s))} · ${esc(modelOf(s))}${s.reasoning_effort ? ` ${esc(s.reasoning_effort)}` : ''}</b>
+      const pTag = frontIds.has(s.id) ? '<span class="tag pareto" style="margin-left:6px">★ Pareto</span>' : '';
+      tip.innerHTML = `<b>${esc(agentOf(s))} · ${esc(modelOf(s))}${s.reasoning_effort ? ` ${esc(s.reasoning_effort)}` : ''}${pTag}</b>
         <div class="trow"><span>Agent / harness</span><span>${esc(agentOf(s))}</span></div>
         <div class="trow"><span>Model</span><span>${esc(modelOf(s))}</span></div>
         <div class="trow"><span>Context layer</span><span>${esc(layerOf(s))}</span></div>
@@ -1140,6 +1210,12 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const b = e.target.closest('[data-fy]'); if (!b) return;
     scatter.y = b.dataset.fy;
     $('#fy-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderScatter();
+  };
+  $('#fscale-seg').onclick = e => {
+    const b = e.target.closest('[data-fscale]'); if (!b) return;
+    scatter.scale = b.dataset.fscale;
+    $('#fscale-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     renderScatter();
   };
 
@@ -1257,14 +1333,14 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         : `<i class="c-ok" style="width:${Math.max(0, sc).toFixed(1)}%"></i>`;
       const meth = s.test_method || (s.input_tokens_per_q ? 'API' : 'Browser');
       const methBadge = `<span class="tag meth" title="Run via ${esc(meth)}">${esc(meth)}</span>`;
-      const paretoBadge = s.pareto_cost ? `<span class="tag pareto" title="On the Cost–Accuracy Pareto frontier (${fmtUsd(s.cost_per_q_usd)}/q)">★ Pareto</span>` : '';
+      const paretoBadge = s.pareto_cost ? `<span class="tag pareto" title="Full stack on the Cost–Accuracy Pareto frontier: ${esc(agentOf(s))} · ${esc(modelOf(s))} · ${esc(layerOf(s))} (${fmtUsd(s.cost_per_q_usd)}/q)">★ Pareto</span>` : '';
       const costCell = s.cost_per_q_usd != null
-        ? `${fmtUsd(s.cost_per_q_usd)}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
+        ? `${fmtUsd(s.cost_per_q_usd)}${paretoBadge}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
         : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
       let html = `${head}<tr class="main-row${isOpen ? ' open' : ''}" data-sys="${esc(s.id)}">
         <td class="rank"><span class="caret">▸</span>${ranks[i] + 1}${tied ? '=' : ''}</td>
         <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
-        <td class="sys n"><b>${esc(modelOf(s))}</b>${paretoBadge}${effBadge}<small>${esc(s.model_detail)}</small></td>
+        <td class="sys n"><b>${esc(modelOf(s))}</b>${effBadge}<small>${esc(s.model_detail)}</small></td>
         <td class="layer">${layerTag(s)}</td>
         <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div></td>
         <td class="cpwn">${s.correct} / ${s.partial} / ${s.wrong} / ${s.no_answer}</td>
