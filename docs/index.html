@@ -215,10 +215,12 @@ th{font:600 11px/1.3 var(--f-body);letter-spacing:.04em;text-transform:uppercase
 td{padding:8.5px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right}
-.lb td{font-variant-numeric:tabular-nums;padding:8px 7px}
-.lb th{padding:8px 7px}
+.lb td{font-variant-numeric:tabular-nums;padding:8px 5px}
+.lb th{padding:8px 5px}
 .lb td.r{white-space:nowrap}
-.lb .score{grid-template-columns:42px 64px;min-width:110px;gap:6px}
+.lb .score{grid-template-columns:36px 48px;min-width:88px;gap:5px}
+.lb .sys.hc{min-width:112px}
+.lb .sys.n{min-width:110px}
 .lb tbody tr.main-row{cursor:pointer}
 .lb tbody tr.main-row:hover{background:var(--soft)}
 .lb tbody tr.detail-row td{background:var(--bg);padding:14px 18px}
@@ -254,10 +256,17 @@ td.r,th.r{text-align:right}
 .grp-row .grp b{font:600 14.5px/1.3 var(--f-display);color:var(--evergreen)}
 .grp-row .grp span{font-size:12.5px;color:var(--muted)}
 .grp-row .grp .gd{font:600 12.5px var(--f-mono);color:var(--ok);margin-left:auto;white-space:nowrap}
-.layerkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.layerkey-details{margin:0 0 12px}
+.layerkey-details>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font:600 12px/1.3 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:4px 0}
+.layerkey-details>summary::-webkit-details-marker{display:none}
+.layerkey-details>summary::before{content:"▸";font-size:11px;transition:transform .15s}
+.layerkey-details[open]>summary::before{transform:rotate(90deg)}
+.layerkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 4px}
 .layerkey div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--muted)}
 .layerkey b{display:block;font:600 11px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--ink);margin-bottom:3px}
 .layerkey .tag{margin:4px 4px 0 0}
+.tl-note{font-size:12.5px;color:var(--muted);margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.tl-note b{color:var(--ink);font-weight:600}
 @media (max-width:760px){.layerkey{grid-template-columns:minmax(0,1fr);gap:6px}.layerkey div{padding:8px 10px}}
 .eff-tbl{width:100%;border-collapse:collapse;margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);font-size:13px}
 .eff-tbl th{padding:7px 10px;font-size:10.5px;background:var(--soft)}
@@ -454,11 +463,14 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <h2><span id="nsys">—</span> configurations on 150 questions</h2>
     <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader: three judges from three labs check each answer against a rubric, and the grade follows from a fixed rule. One run per question. Click any row for its full breakdown.</p>
   </div>
-  <div class="layerkey" aria-label="The three layers of each row">
-    <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
-    <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-    <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia index</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia index</span></div>
-  </div>
+  <details class="layerkey-details" id="layerkey-details">
+    <summary>How to read the three layers (Agent / harness · Model · Context layer)</summary>
+    <div class="layerkey" aria-label="The three layers of each row">
+      <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
+      <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
+      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia index</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia index</span></div>
+    </div>
+  </details>
   <div class="controls">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <div class="seg tight pillbar" id="metric-seg" role="group" aria-label="Score metric">
@@ -484,6 +496,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     </div>
   </div>
   <div class="seg" id="views" role="group" aria-label="Rank by question kind"></div>
+  <div class="tl-note"><span><b>Time limits:</b> Vertesia agent 60 min · browser assistants 10 min · one run per question.</span><a href="#conditions">Full run conditions</a></div>
   <div class="scroll"><table class="lb">
     <thead><tr><th>#</th><th>Agent / harness</th><th>Model</th><th>Context layer</th><th id="scorehead">Score</th><th id="cpwnhead">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Cost / q</th></tr></thead>
     <tbody id="lbody"><tr><td colspan="9" class="muted">Loading results…</td></tr></tbody>
@@ -554,11 +567,11 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   </div>
 </section>
 
-<!-- WHAT MOVES THE SCORE (controlled 3-layer attribution, after the raw Leaderboard & Heatmap) -->
+<!-- WHAT MOVES THE SCORE -->
 <section id="layers">
   <div class="head">
     <h2>What moves the score</h2>
-    <p>Same library, same 150 questions, one layer changed at a time.</p>
+    <p>Same library, same 150 questions. Context-layer and model rows change one layer under a shared time limit; observed harness rows compare 60-minute API runs against 10-minute browser runs.</p>
   </div>
   <div class="layers" id="layerchart"></div>
   <ul class="takeaways" id="takeaways"></ul>
@@ -967,9 +980,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const diff = p => f1(Math.abs(p[1] - p[0]));
     let html = '';
     CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Context layer', d, p, `${p[1] >= p[0] ? '+' : '−'}${diff(p)}`); });
-    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and the Vertesia index (medium effort)`, models, f1(models.at(-1) - models[0]), 'sm');
-    if (hOpus) html += row(true, 'Agent / harness', 'Claude Opus 5.5 on the Vertesia index: Vertesia agent vs. Claude.ai', hOpus, diff(hOpus));
-    if (hGpt) html += row(!hOpus, 'Agent / harness', 'GPT 6.2 on the Vertesia index: Vertesia agent vs. ChatGPT', hGpt, diff(hGpt));
+    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and the Vertesia index (medium effort, 60 min cap)`, models, f1(models.at(-1) - models[0]), 'sm');
+    if (hOpus) html += row(true, 'Observed difference', 'Claude Opus 5.5 on Vertesia index: Vertesia agent (60 min) vs. Claude.ai (10 min)', hOpus, diff(hOpus));
+    if (hGpt) html += row(!hOpus, 'Observed difference', 'GPT 6.2 on Vertesia index: Vertesia agent (60 min) vs. ChatGPT (10 min)', hGpt, diff(hGpt));
     html += `<div class="lrow laxis"><span></span><div class="ltrack">${[0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}</span>`).join('')}</div><span></span></div>`;
     $('#layerchart').innerHTML = html.replace('lrow g', 'lrow');
 
@@ -977,11 +990,11 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     if (CONTENT.length) {
       const ds = CONTENT.map(([p]) => p[1] - p[0]).sort((a, b) => a - b);
       items.push(CONTENT.length === 1
-        ? `Changing the context layer from SharePoint search to SharePoint search + Vertesia index moved the same assistant and model by ${f1(ds[0])} points.`
-        : `Changing the context layer from SharePoint search to SharePoint search + Vertesia index moved the same assistant and model by ${f1(ds[0])} to ${f1(ds.at(-1))} points across ${CONTENT.length} assistants.`);
+        ? `Changing the context layer from SharePoint search to SharePoint search + Vertesia index moved the same assistant and model by ${f1(ds[0])} points under the same 10-minute cap.`
+        : `Changing the context layer from SharePoint search to SharePoint search + Vertesia index moved the same assistant and model by ${f1(ds[0])} to ${f1(ds.at(-1))} points across ${CONTENT.length} assistants under the same 10-minute cap.`);
     }
     if (models.length > 3) items.push(`Swapping the model on the Vertesia agent and index moved the score by ${f1(models.at(-1) - models[0])} points across ${models.length} models (${f1(models[0])} → ${f1(models.at(-1))}), and ${f1(models.at(-1) - models.at(-3))} across the top three.`);
-    if (hOpus) items.push(`Swapping the agent / harness moved Claude Opus 5.5 medium by ${diff(hOpus)} points on the Vertesia index (Vertesia agent ${f1(hOpus[0])}, Claude.ai ${f1(hOpus[1])}).`);
+    if (hOpus) items.push(`Observed score difference between harnesses on the Vertesia index: Claude Opus 5.5 scored ${f1(hOpus[0])} on the Vertesia agent (60 min cap) vs. ${f1(hOpus[1])} on Claude.ai (10 min cap) — ${diff(hOpus)} points, combining harness and time-limit differences.`);
     if (items.length) $('#takeaways').innerHTML = items.map(t => `<li>${t}</li>`).join('');
   }
 
@@ -1335,15 +1348,15 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       const methBadge = `<span class="tag meth" title="Run via ${esc(meth)}">${esc(meth)}</span>`;
       const paretoBadge = s.pareto_cost ? `<span class="tag pareto" title="Full stack on the Cost–Accuracy Pareto frontier: ${esc(agentOf(s))} · ${esc(modelOf(s))} · ${esc(layerOf(s))} (${fmtUsd(s.cost_per_q_usd)}/q)">★ Pareto</span>` : '';
       const costCell = s.cost_per_q_usd != null
-        ? `${fmtUsd(s.cost_per_q_usd)}${paretoBadge}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
+        ? `${fmtUsd(s.cost_per_q_usd)}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
         : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
       let html = `${head}<tr class="main-row${isOpen ? ' open' : ''}" data-sys="${esc(s.id)}">
         <td class="rank"><span class="caret">▸</span>${ranks[i] + 1}${tied ? '=' : ''}</td>
-        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
+        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${paretoBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
         <td class="sys n"><b>${esc(modelOf(s))}</b>${effBadge}<small>${esc(s.model_detail)}</small></td>
         <td class="layer">${layerTag(s)}</td>
         <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div></td>
-        <td class="cpwn">${s.correct} / ${s.partial} / ${s.wrong} / ${s.no_answer}</td>
+        <td class="cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
         <td class="r">${s.hardcore.toFixed(1)}</td>
         <td class="r">${fmtT(s.median_s)}</td>
         <td class="r">${costCell}</td>
@@ -1426,7 +1439,15 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const opts = [['overall', 'Overall', totalQ], ['hardcore', `Hardest ${lb.hardcore_ids.length}`, lb.hardcore_ids.length],
       ...Object.entries(lb.kinds).map(([k, v]) => [k, v, counts[k] || 0])];
     $('#views').innerHTML = opts.map(([k, l, n]) => `<button class="chip" type="button" data-v="${k}" aria-pressed="${k === view}">${esc(l)}<span class="n">${n}</span></button>`).join('');
-    $('#views').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; renderViews(); renderBoard(); };
+    $('#views').onclick = e => {
+      const b = e.target.closest('[data-v]'); if (!b) return;
+      view = b.dataset.v;
+      if (view !== 'overall' && metric !== 'score') {
+        metric = 'score';
+        $('#metric-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === 'score'));
+      }
+      renderViews(); renderBoard();
+    };
   }
 
   /* ---------- HEATMAP & DIFFICULTY HISTOGRAM ---------- */
@@ -1677,6 +1698,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       document.querySelectorAll('.nsys').forEach(e => e.textContent = DATA.lb.n_systems);
       $('#nvert').textContent = DATA.lb.systems.filter(s => ['agent', 'with'].includes(group(s))).length;
       if (DATA.lb.as_of) $('#asof').textContent = new Date(`${DATA.lb.as_of}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      if (window.matchMedia('(min-width: 761px)').matches) {
+        const lk = $('#layerkey-details'); if (lk) lk.open = true;
+      }
       populateAxisFilters(); renderViews(); renderBoard(); renderQual(); renderHeatmap(); renderHistogram(); renderLayers(); renderScatter(); renderGrid(); renderQFilters(); renderQuestions(); renderTokens();
     } catch (err) {
       $('#lbody').innerHTML = `<tr><td colspan="9">The results could not be loaded. Reload the page.</td></tr>`;
