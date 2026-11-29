@@ -1365,6 +1365,7 @@
      "label": "10-minute retry",
      "questions": 24,
      "timeouts": 11,
+     "strict_score": 66.7,
      "overall_score": 76.0
     },
     {
@@ -1372,6 +1373,7 @@
      "questions": 11,
      "timeouts": 0,
      "provider_errors": 1,
+     "strict_score": 65.3,
      "overall_score": 78.0
     }
    ]

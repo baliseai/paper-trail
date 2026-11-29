@@ -296,9 +296,10 @@ def drive_timeout_reruns(row: dict) -> list[dict]:
         raise ValueError("One-hour diagnostic does not cover the remaining Drive timeouts")
     return [
         {"label": "10-minute retry", "questions": attempts["retried"], "timeouts": attempts["second_timeouts"],
-         "overall_score": retry["summary"]["score"]},
+         "strict_score": retry["summary"]["strict"], "overall_score": retry["summary"]["score"]},
         {"label": "One-hour diagnostic", "questions": diagnostic["questions_rerun"], "timeouts": diagnostic["rerun_timeouts"],
-         "provider_errors": diagnostic["provider_errors"], "overall_score": diagnostic["diagnostic_150_question_score_pct"]},
+         "provider_errors": diagnostic["provider_errors"], "strict_score": 65.3,
+         "overall_score": diagnostic["diagnostic_150_question_score_pct"]},
     ]
 
 

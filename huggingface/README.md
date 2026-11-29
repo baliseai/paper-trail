@@ -57,7 +57,7 @@ For the submission format and run rules, see
 - **Version:** v2.1 (150 questions over 9,832 public NASA documents).
 - **Changes in v2.1:** P48–P58 replace M2, M33, M37, M44, M52, M53, Q8, Q10, N3, N7, and P1.
   These prompts had answers in previously published material. The [eight former open examples](https://github.com/baliseai/paper-trail/blob/main/docs/data/archived-open-examples.json) remain available for practice.
-  Existing runs need fresh answers for P48–P58. Both the leaderboard table below and the `leaderboard` Parquet config report all 22 systems graded on all 150 v2.1 questions with the rubric-v2 grader.
+  Existing runs need fresh answers for P48–P58. Both the leaderboard table below and the `leaderboard` Parquet config report all 26 systems graded on all 150 v2.1 questions with the rubric-v2 grader (ranked by primary Strict −1 score).
 - **Reference date:** questions use relative dates. **Treat today as 23 November 2026**: "next quarter" is
   January–March 2027, "this year" is 2026.
 - **Held-out set:** 25 open questions (5 per kind) publish their answer and source files; the other 125 keep their
@@ -71,7 +71,7 @@ For the submission format and run rules, see
 |---|---|--:|---|
 | `questions` (default) | `test` | 150 | Every v2.1 question, its kind, open/held-out flag, difficulty, and the answer and source files for the 25 open ones |
 | `documents` | `corpus` | 9,832 | Raw library manifest: path, folder, subfolder, title, source collection, nasa.gov source URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `leaderboard` | `v2_1` | 22 | One row per measured v2.1 configuration (150 questions, rubric-v2 grader): agent/harness, model, context layer, test method, scores overall/strict/by kind/hardest 11/held-out 125, latency, tokens, and estimated public API cost/q |
+| `leaderboard` | `v2_1` | 26 | One row per measured v2.1 configuration (150 questions, rubric-v2 grader, Strict −1 primary): agent/harness, model, context layer, test method, Strict (−1) and no-penalty scores (overall, by kind, Hardest 11, open, held-out 125), latency, tokens, and estimated public API cost/q |
 
 Other files:
 
@@ -138,10 +138,7 @@ held out.
 The 25 open questions (five per kind) include answers and source paths for checking a submission.
 
 `questions` columns: `id`, `kind`, `kind_name`, `question` (exactly as typed, typos included), `split`
-(`open` / `held-out`), `difficulty` (`hardcore` / `standard`), `hardcore`, `solved_by` (how many of the 23 baseline v1
-systems answered it correctly) and `solved_of` (23); for open questions only, `answer`, `source_files` (library paths)
-and `answer_note` (an ambiguity the grader allowed for, when there is one). These three are empty for every held-out
-question.
+(`open` / `held-out`), `difficulty` (`hardcore` / `standard`), `hardcore`, `solved_by` (for open questions only: how many of the 26 published v2.1 configurations answered it fully correctly; null for held-out) and `solved_of` (26 for open; null for held-out); for open questions only, `answer`, `source_files` (library paths) and `answer_note` (an ambiguity the grader allowed for, when there is one). These fields are empty/null for every held-out question.
 
 ## How to run it
 
@@ -235,7 +232,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 
 - **Vertesia agent** on the **Vertesia index**: Vertesia's general-purpose agent (Vertesia Agent System) with
   read-only tools. The documents are stored in Vertesia, which converts, types and indexes them, and the agent
-  searches them there. Only the model changes between these rows, all at medium effort.
+  searches them there. Only the model changes between these rows (15 at medium effort; Muse Wonder 1.0 and Muse Spark 1.3 at default effort).
 - An assistant (**Claude.ai**, **ChatGPT**, Microsoft 365 **Copilot Chat** or **Copilot Cowork**) on
   **SharePoint search + Vertesia index**: the documents stay in a SharePoint library. The assistant keeps its own
   SharePoint search and also gets a search tool over Vertesia's index of the same library, the index the agent rows
@@ -251,15 +248,15 @@ Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: th
 file an earlier run left in the library, or stopped at a connector sign-in. A configuration is listed once all 150 of
 its answers are graded.
 
-**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
+**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **65.0 Strict (−1)** (`71.0` no-penalty) on the first attempt and **66.7 Strict (−1)** (`76.0` no-penalty; `74.8` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
 
-**One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses and ended one chat with an error. Nine replies were observed after ten minutes. None reached the one-hour cap. The graders awarded 3 of 11 points. Combining those outcomes with the other 139 grades gives 78.0% overall in this unranked diagnostic. [Diagnostic scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
+**One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives **65.3 Strict (−1)** (`78.0` no-penalty) in this unranked diagnostic. [Diagnostic scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
 
 **Tokens & estimated cost.** Tokens are measured for API-instrumented runs (`Vertesia agent`) from platform records of each run. Input tokens include cached prompt reads (`cached_input_per_q`), and output includes thinking tokens. Browser-run assistants (`Claude.ai`, `ChatGPT`, `Gemini Business`, `Copilot`) do not expose token counts. On [baliseresearch.com/paper-trail/#frontier](https://baliseresearch.com/paper-trail/#frontier), we also compute transparent per-question cost estimates from measured fresh input, cached read, and output tokens at public API list prices (as of 29 November 2026) and plot the full-stack Pareto frontier across cost, tokens, and latency.
 
 ## Leaderboard Parquet schema (`v2_1`)
 
-`leaderboard` columns: `rank`, `id`, `name`, `harness_label`, `harness_short`, `test_method` (`API` / `Browser`), `model_label`, `reasoning_effort`, `content_system`, `context_layer`, `retrieval`, `n_questions`, `score`, `score_wrong_minus1`, `correct`, `partial`, `wrong`, `no_answer`, `score_kind1_find` … `score_kind5_act`, `hardcore`, `open_split`, `held_out`, `criterion_unanimity_pct`, `median_s`, `p90_s`, `time_limit_s`, `timeouts`, `input_tokens_per_q`, `cached_input_per_q`, `output_tokens_per_q`, `steps_mean`, `tool_calls_mean`, `cost_per_q_usd`, `cost_per_correct_usd`, `pareto_cost`.
+`leaderboard` columns: `rank`, `id`, `name`, `harness_label`, `harness_short`, `test_method` (`API` / `Browser`), `model_label`, `reasoning_effort`, `content_system`, `context_layer`, `retrieval`, `n_questions`, `score_wrong_minus1` (primary Strict −1 score), `score` (no-penalty 0-wrong score), `correct`, `partial`, `wrong`, `no_answer`, `strict_kind1_find` … `strict_kind5_act`, `score_kind1_find` … `score_kind5_act`, `hardcore_strict`, `open_split_strict`, `held_out_strict`, `hardcore`, `open_split`, `held_out`, `criterion_unanimity_pct`, `median_s`, `p90_s`, `time_limit_s`, `timeouts`, `input_tokens_per_q`, `cached_input_per_q`, `output_tokens_per_q`, `steps_mean`, `tool_calls_mean`, `cost_per_q_usd`, `cost_per_correct_usd`, `pareto_cost`.
 
 ## Submitting results for the held-out set
 
@@ -329,7 +326,7 @@ otherwise the file name), `title_from`, `source`, `source_url`, `ntrs_id`, `byte
 - **Automated rubric grading.** Three independent models from three labs check every atomic criterion and a fixed rule computes the grade (98–99.8% criterion unanimity; at most 1 grade flip across 150 questions on independent re-grading). Held-out rubrics and answers stay private so scores remain uncontaminated.
 - **Fixed date.** Answers about what is active, expiring or due depend on the reference date of 23 November 2026.
 - **Different time limits across test methods.** API runs (`Vertesia agent`) ran with a 60-minute limit per question, while browser-run assistants (`Claude.ai`, `ChatGPT`, `Gemini Business`, `Copilot`) ran with a 10-minute limit and do not expose token counts. Consumer assistant products can also change behaviour without notice.
-- **Conflict of interest.** Paper Trail is published by Balise, Inc.; Vertesia pays for its own runs and its index or agent appears in 17 of the 22 published rows. Every configuration is graded blind with the exact same rubric grader, and outside submissions follow the same protocol.
+- **Conflict of interest.** Paper Trail is published by Balise, Inc.; Vertesia pays for its own runs and its index or agent appears in 21 of the 26 published rows. Every configuration is graded blind with the exact same rubric grader, and outside submissions follow the same protocol.
 - **Link rot.** Some nasa.gov source URLs may stop resolving over time (see above).
 
 ## Licence

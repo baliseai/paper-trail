@@ -216,12 +216,14 @@ th{font:600 11px/1.3 var(--f-body);letter-spacing:.04em;text-transform:uppercase
 td{padding:8.5px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right}
-.lb td{font-variant-numeric:tabular-nums;padding:8px 5px}
-.lb th{padding:8px 5px}
+.lb td{font-variant-numeric:tabular-nums;padding:7px 4px;font-size:13.5px}
+.lb th{padding:7px 4px}
 .lb td.r{white-space:nowrap}
-.lb .score{grid-template-columns:36px 48px;min-width:88px;gap:5px}
-.lb .sys.hc{min-width:112px}
-.lb .sys.n{min-width:110px}
+.lb .score{grid-template-columns:44px 44px;min-width:92px;gap:5px}
+.lb .sys.hc{min-width:104px;max-width:160px;white-space:normal}
+.lb .sys.n{min-width:106px;max-width:165px;white-space:normal}
+.lb td.layer .tag{white-space:normal;line-height:1.2;max-width:140px}
+.lb td.cpwn{font-size:12.5px}
 .lb tbody tr.main-row{cursor:pointer}
 .lb tbody tr.main-row:hover{background:var(--soft)}
 .lb tbody tr.detail-row td{background:var(--bg);padding:14px 18px}
@@ -518,15 +520,15 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <details class="cond-details" id="conditions">
     <summary>Run conditions &amp; context-layer notes <span class="csub">(time limits, Gemini timeout retries, Copilot, second attempts, tokens)</span></summary>
     <div class="rowdefs">
-      <p><span class="tag agent">Vertesia index</span> The Vertesia agent reads the library from Vertesia’s index of the files. Only the model changes between these rows, all at medium effort.</p>
+      <p><span class="tag agent">Vertesia index</span> The Vertesia agent reads the library from Vertesia’s index of the files. Only the model changes between these rows (15 at medium effort; Muse Wonder 1.0 and Muse Spark 1.3 at default effort).</p>
       <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
       <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
       <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
     </div>
     <div class="rowdefs">
-      <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
-      <p><b>One-hour Drive diagnostic.</b> All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses and ended one chat with an error. Nine replies were observed after ten minutes. None reached the one-hour cap. The graders awarded 3 of 11 points. Combining those outcomes with the other 139 grades gives 78.0% overall in this unranked diagnostic. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json">Diagnostic scorecard</a></p>
-      <p><b>Time limit (uniform 1-hour rule).</b> Every system—API and browser alike—gets up to <b>one hour (3,600 s) per question</b>. The earlier Claude.ai, ChatGPT, and Copilot browser runs used a 600-second watcher cap and never hit it (0 timeouts; their web UIs finished naturally in 23–180 s). Only Gemini Business hit 600 s (24 first-attempt timeouts; 71.0% first-attempt, 76.0% with one 600 s retry).</p>
+      <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored <b>65.0 Strict (−1)</b> (71.0 no-penalty) on the first attempt and <b>66.7 Strict (−1)</b> (76.0 no-penalty; 74.8 no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
+      <p><b>One-hour Drive diagnostic.</b> All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives <b>65.3 Strict (−1)</b> (78.0 no-penalty) in this unranked diagnostic. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json">Diagnostic scorecard</a></p>
+      <p><b>Time limit (uniform 1-hour rule).</b> Every system—API and browser alike—gets up to <b>one hour (3,600 s) per question</b>. The earlier Claude.ai, ChatGPT, and Copilot browser runs used a 600-second watcher cap and never hit it (0 timeouts; medians 23–76 s, p90 63–180 s; Copilot Cowork alone kept two runs at 724 s and 858 s). Only Gemini Business hit 600 s (24 first-attempt timeouts).</p>
       <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia index was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia index used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
       <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
       <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
@@ -839,7 +841,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <div><span class="grade g-none">No answer</span><span class="pts">0</span><span>Empty, timed out, or only says it could not find or do it, with no criterion met.</span></div>
         <div><span class="grade g-wrong">Wrong</span><span class="pts">−1</span><span>States something that makes the answer wrong, or meets fewer than half of the core facts. Deducts one point on the primary strict score (0 under the no-penalty toggle).</span></div>
       </div>
-      <p class="note">Each question has a rubric of atomic criteria: the core facts, what a complete answer must also contain, the statements that make it wrong, and what is explicitly not required. Three judges from three labs (Claude Opus 5.5, GPT 6.2 Sol and Gemini 4 Neon) check every criterion on every answer, and the majority verdict counts; no judge grades an answer overall. Numbers and list counts are checked in code against accepted ranges. A prompt-injection screen runs first and forces a grade only at medium or high risk. Grading the same 150 answers twice changed at most 1 final grade on each of three systems, with the judges unanimous on 98–99.8% of criteria. The rubrics, held-out gold answers and grader notes stay private; the protocol and the exact judge prompt are in <a href="https://github.com/baliseai/paper-trail/blob/main/GRADING.md">GRADING.md</a>. The <b>Strict</b> score also takes a point off for each wrong answer.</p>
+      <p class="note">Each question has a rubric of atomic criteria: the core facts, what a complete answer must also contain, the statements that make it wrong, and what is explicitly not required. Three judges from three labs (Claude Opus 5.5, GPT 6.2 Sol and Gemini 4 Neon) check every criterion on every answer, and the majority verdict counts; no judge grades an answer overall. Numbers and list counts are checked in code against accepted ranges. A prompt-injection screen runs first and forces a grade only at medium or high risk. Grading the same 150 answers twice changed at most 1 final grade on each of three systems (98–99.8% unanimity on that check; 95.7–99.2% across all 26 leaderboard rows). The rubrics, held-out gold answers and grader notes stay private; the protocol and the exact judge prompt are in <a href="https://github.com/baliseai/paper-trail/blob/main/GRADING.md">GRADING.md</a>.</p>
     </div>
   </div>
 </section>
@@ -974,15 +976,19 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     if (!s.timeouts || s.timeouts <= 0) return null;
     const finished = s.correct + s.partial + s.wrong + s.no_answer - s.timeouts;
     if (finished <= 0) return null;
-    return ((s.correct + 0.5 * s.partial) / finished * 100).toFixed(1);
+    return ((s.correct + 0.5 * s.partial - s.wrong) / finished * 100).toFixed(1);
   }
+  const exactStrict = s => {
+    const n = s.correct + s.partial + s.wrong + s.no_answer;
+    return n ? 100 * (s.correct + 0.5 * s.partial - s.wrong) / n : s.score_wrong_minus1;
+  };
 
   /* ---------- WHAT MOVES THE SCORE (100% data-driven from 150-question systems, Strict −1) ---------- */
   function renderLayers() {
     const sys = DATA.lb.systems;
     const f1 = v => v.toFixed(1);
     const find = (h, m, cl) => sys.find(s => agentOf(s) === h && (!m || s.model_label === m) && layerOf(s) === cl);
-    const pair = (a, b) => (a && b) ? [a.score_wrong_minus1, b.score_wrong_minus1] : null;
+    const pair = (a, b) => (a && b) ? [exactStrict(a), exactStrict(b)] : null;
 
     const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia index', VX = 'Vertesia index';
     const CONTENT = [['Claude.ai', 'Claude.ai · Claude Opus 5.5: SharePoint search, then + Vertesia index'],
@@ -993,7 +999,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const hOpus = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Claude.ai', 'Claude Opus 5.5', SPX));
     const hGpt = pair(find('Vertesia agent', 'GPT 6.2 Sol', VX), find('ChatGPT', null, SPX));
     const best = {};
-    sys.filter(s => group(s) === 'agent').forEach(s => { best[s.model_label] = Math.max(best[s.model_label] ?? -999, s.score_wrong_minus1); });
+    sys.filter(s => group(s) === 'agent').forEach(s => { best[s.model_label] = Math.max(best[s.model_label] ?? -999, exactStrict(s)); });
     const models = Object.values(best).sort((a, b) => a - b);
 
     const allVals = [...CONTENT.flatMap(([p]) => p), ...models, ...(hOpus || []), ...(hGpt || [])];
@@ -1053,7 +1059,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       for (let i = 0; i <= 5; i++) xTicksVals.push(xMax * (i / 5));
     }
     const minY = Math.min(...pts.map(yVal));
-    const yMin = minY < 0 ? Math.floor((minY - 5) / 10) * 10 : Math.max(0, Math.floor((minY - 5) / 10) * 10);
+    const yStep = minY < 0 ? 20 : (minY >= 70 ? 5 : 10);
+    const yMin = minY < 0 ? Math.floor((minY - 5) / yStep) * yStep : Math.max(0, Math.floor((minY - 4) / yStep) * yStep);
     const yMax = 100;
 
     const sx = v => useLog
@@ -1063,12 +1070,14 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 
     // Grid lines
     let grid = '';
-    const yTicks = 5;
-    for (let i = 0; i <= yTicks; i++) {
-      const val = yMin + (yMax - yMin) * (i / yTicks);
+    const yTickVals = [];
+    for (let v = yMin; v <= yMax; v += yStep) yTickVals.push(v);
+    if (yTickVals[yTickVals.length - 1] !== yMax) yTickVals.push(yMax);
+    for (const val of yTickVals) {
       const y = sy(val);
-      grid += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="${i === 0 ? '' : '3 4'}"/>`;
-      grid += `<text x="${M.l - 10}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="var(--f-mono)">${Math.round(val)}</text>`;
+      const isZero = val === 0 && yMin < 0;
+      grid += `<line x1="${M.l}" x2="${W - M.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${isZero ? 'var(--muted)' : 'var(--line)'}" stroke-width="${isZero ? '1.1' : '1'}" stroke-dasharray="${val === yMin || isZero ? '' : '3 4'}"/>`;
+      grid += `<text x="${M.l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="var(--f-mono)">${Math.round(val)}</text>`;
     }
     xTicksVals.forEach((val, i) => {
       const x = sx(val);
@@ -1213,8 +1222,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <div class="trow"><span>Agent / harness</span><span>${esc(agentOf(s))}</span></div>
         <div class="trow"><span>Model</span><span>${esc(modelOf(s))}</span></div>
         <div class="trow"><span>Context layer</span><span>${esc(layerOf(s))}</span></div>
-        <div class="trow"><span>Score / Strict</span><span>${s.score.toFixed(1)} / ${s.score_wrong_minus1.toFixed(1)}</span></div>
-        <div class="trow"><span>Hardest 11</span><span>${s.hardcore.toFixed(1)}</span></div>
+        <div class="trow"><span>Strict (−1) / No penalty</span><span>${s.score_wrong_minus1.toFixed(1)} / ${s.score.toFixed(1)}</span></div>
+        <div class="trow"><span>Hardest 11 (−1)</span><span>${(s.hardcore_strict ?? s.hardcore).toFixed(1)}</span></div>
         <div class="trow"><span>Latency (p50 / p90)</span><span>${fmtT(s.median_s)} / ${fmtT(s.p90_s)}</span></div>
         <div class="trow"><span>Test method</span><span>${esc(s.test_method || (s.input_tokens_per_q ? 'API' : 'Browser'))}</span></div>
         ${s.cost_per_q_usd != null ? `<div class="trow"><span>Cost / q (est.)</span><span>${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)} / correct)</span></div>` : ''}
@@ -1352,7 +1361,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         const mods = [...new Set(members.map(modelOf))];
         sub = `${mods.join(', ')} · ${[...new Set(members.map(layerOf))].join(' / ')}`;
         const a = members.find(s => group(s) === 'alone'), w = members.find(s => group(s) === 'with');
-        if (a && w) { const d = scoreOf(w) - scoreOf(a); delta = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} with the Vertesia index`; }
+        if (a && w) {
+          const d = (view === 'overall' && metric === 'strict') ? (exactStrict(w) - exactStrict(a)) : (scoreOf(w) - scoreOf(a));
+          delta = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} with the Vertesia index`;
+        }
       }
       return `<tr class="grp-row"><td colspan="9"><div class="grp"><b>${esc(title)}</b><span>${esc(sub)} · ${members.length} row${members.length > 1 ? 's' : ''}</span>${delta ? `<span class="gd">${esc(delta)}</span>` : ''}</div></td></tr>`;
     };
@@ -1376,7 +1388,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         : s.timeouts >= 4 ? `<span class="tag to" title="${s.timeouts} runs hit the ${fmtT(s.time_limit_s)} limit (${ca}% on ${n - s.timeouts} completed)">${s.timeouts} TO</span>` : '';
       const bar = view === 'overall' && (metric === 'strict' || metric === 'score')
         ? `<i class="c-ok" style="width:${w(s.correct)}%"></i><i class="c-part" style="width:${w(s.partial)}%"></i><i class="c-bad" style="width:${w(s.wrong)}%"></i><i class="c-none" style="width:${w(s.no_answer)}%"></i>`
-        : `<i class="c-ok" style="width:${Math.max(0, sc).toFixed(1)}%"></i>`;
+        : sc < 0
+          ? `<i class="c-bad" style="width:${Math.min(100, Math.abs(sc)).toFixed(1)}%"></i>`
+          : `<i class="c-ok" style="width:${Math.max(0, sc).toFixed(1)}%"></i>`;
       const useStrict = metric !== 'score';
       const hcVal = useStrict ? (s.hardcore_strict ?? s.hardcore) : s.hardcore;
       const meth = s.test_method || (s.input_tokens_per_q ? 'API' : 'Browser');
@@ -1400,7 +1414,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         const kMap = useStrict ? (s.by_kind_strict || s.by_kind) : s.by_kind;
         const kbars = Object.entries(lb.kinds).map(([k, name]) => {
           const kv = kMap[k];
-          return `<div class="kbar-row"><span>K${k} · ${esc(name)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.max(0, kv)}%;background:${kv >= 90 ? 'var(--ok)' : kv >= 75 ? 'var(--part)' : 'var(--bad)'}"></div></div><b class="num r">${kv.toFixed(1)}</b></div>`;
+          return `<div class="kbar-row"><span>K${k} · ${esc(name)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.min(100, Math.abs(kv))}%;background:${kv < 0 ? 'var(--bad)' : kv >= 90 ? 'var(--ok)' : kv >= 75 ? 'var(--part)' : 'var(--bad)'}"></div></div><b class="num r">${kv.toFixed(1)}</b></div>`;
         }).join('');
         const effSweep = siblings.length > 1 ? `<div style="margin-top:14px">
           <div class="eyebrow" style="margin-bottom:6px">Reasoning effort variants (same agent, model &amp; context layer)</div>
@@ -1422,15 +1436,15 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
           </div><div class="detail-grid">
           <div><div class="eyebrow" style="margin-bottom:8px">Breakdown by question kind (${useStrict ? 'strict −1' : 'no penalty'})</div><div class="kbars">${kbars}</div></div>
           <div><div class="eyebrow" style="margin-bottom:8px">Run metrics</div><div class="dstats">
-            <div class="dstat"><span>No-penalty score (0 wrong)</span><b>${s.score.toFixed(1)}</b></div>
-            <div class="dstat"><span>Open / Held-out (−1)</span><b>${(s.open_split_strict ?? s.open_split).toFixed(1)} / ${(s.held_out_strict ?? s.held_out).toFixed(1)}</b></div>
+            <div class="dstat"><span>${useStrict ? 'No-penalty score (0 wrong)' : 'Strict score (−1 wrong)'}</span><b>${(useStrict ? s.score : s.score_wrong_minus1).toFixed(1)}</b></div>
+            <div class="dstat"><span>Open / Held-out (${useStrict ? '−1' : '0'})</span><b>${(useStrict ? (s.open_split_strict ?? s.open_split) : s.open_split).toFixed(1)} / ${(useStrict ? (s.held_out_strict ?? s.held_out) : s.held_out).toFixed(1)}</b></div>
             <div class="dstat"><span>Latency p50 / p90</span><b>${fmtT(s.median_s)} / ${fmtT(s.p90_s)}</b></div>
             <div class="dstat"><span>Steps / Tool calls</span><b>${s.steps_mean ?? '—'} / ${s.tool_calls_mean ?? '—'}</b></div>
             <div class="dstat"><span>Cost / q (per correct)</span><b>${s.cost_per_q_usd != null ? `${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)})` : '—'}</b></div>
             <div class="dstat"><span>Test method / Output</span><b>${esc(meth)} · ${kt(s.output_tokens_per_q)}</b></div>
-            ${latest ? `<div class="dstat"><span>First attempts · ${fmtT(s.time_limit_s)} limit</span><b>${s.timeouts}/${n} timed out</b><span>${s.score_wrong_minus1.toFixed(1)} strict · ranked</span></div>
-            ${reruns.map(r => `<div class="dstat"><span>${esc(r.label)}</span><b>${esc(timeoutRerunText(r))}</b><span>${r.overall_score.toFixed(1)} no-penalty · incl. reruns</span></div>`).join('')}` :
-            `<div class="dstat"><span>Time limit / stopped at it</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '—'}${ca ? ` (${ca}% finished)` : ''}</b></div>`}
+            ${latest ? `<div class="dstat"><span>First attempts · ${fmtT(s.time_limit_s)} limit</span><b>${s.timeouts}/${n} timed out</b><span>${s.score_wrong_minus1.toFixed(1)} strict · ${s.score.toFixed(1)} no-pen</span></div>
+            ${reruns.map(r => `<div class="dstat"><span>${esc(r.label)}</span><b>${esc(timeoutRerunText(r))}</b><span>${r.strict_score != null ? `${r.strict_score.toFixed(1)} strict · ` : ''}${r.overall_score.toFixed(1)} no-pen</span></div>`).join('')}` :
+            `<div class="dstat"><span>Time limit / stopped at it</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '—'}${ca ? ` (${ca} strict finished)` : ''}</b></div>`}
             <div class="dstat"><span>Answers over 10 min</span><b>${s.over_600s ?? '—'}</b></div>
             <div class="dstat"><span>Judges unanimous</span><b>${s.criterion_unanimity_pct != null ? `${s.criterion_unanimity_pct}% of criteria` : '—'}</b></div>
           </div></div>

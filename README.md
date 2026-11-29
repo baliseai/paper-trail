@@ -27,8 +27,7 @@ For the submission format and run rules, see
 
 ## Leaderboard
 
-Scores out of 100 on all 150 questions of v2.1 (correct = 1, partial = 0.5, wrong and no answer = 0), graded with the
-rubric grader described in [GRADING.md](GRADING.md). Strict also takes a point off for each wrong answer.
+Primary scores use **Strict (−1)** on all 150 questions of v2.1 (`correct = +1`, `partial = +0.5`, `no answer = 0`, `wrong = −1`; scale −100 to +100), graded with the rubric grader in [GRADING.md](GRADING.md). **No penalty (0)** scores (`wrong = 0`) are listed alongside for reference.
 C / P / W / N = correct / partial / wrong / no answer. Tokens are means per question; we report tokens, not prices.
 
 <!-- leaderboard:start -->
@@ -67,7 +66,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 
 - **Vertesia agent** on the **Vertesia index**: Vertesia's general-purpose agent (Vertesia Agent System) with
   read-only tools. The documents are stored in Vertesia, which converts, types and indexes them, and the agent
-  searches them there. Only the model changes between these rows, all at medium effort.
+  searches them there. Only the model changes between these rows (15 at medium effort; Muse Wonder 1.0 and Muse Spark 1.3 at default effort).
 - An assistant (**Claude.ai**, **ChatGPT**, Microsoft 365 **Copilot Chat** or **Copilot Cowork**) on
   **SharePoint search + Vertesia index**: the documents stay in a SharePoint library. The assistant keeps its own
   SharePoint search and also gets a search tool over Vertesia's index of the same library, the index the agent rows
@@ -89,13 +88,13 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 - A configuration is listed once all 150 of its answers are graded; the others are added when their grading ends.
 
 The assistants do not report token use, so their rows show none. Per-question grades are published for the 25 open
-questions only; for the 125 held-out questions only aggregates are. `data/leaderboard.parquet` and
-`data/results.parquet` hold the earlier 103-question baseline (v1, earlier grader) and are not comparable with this
-table.
+questions only; for the 125 held-out questions only aggregates are. `data/leaderboard.parquet` holds the current
+26-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
+earlier grader) and is not comparable with this table.
 
-**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored 71.0% on the first attempt and 76.0% with one timeout retry (74.8% on the 125 held-out questions). Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
+**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **65.0 Strict (−1)** (`71.0` no-penalty) on the first attempt and **66.7 Strict (−1)** (`76.0` no-penalty; `74.8` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
 
-**One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses and ended one chat with an error. Nine replies were observed after ten minutes. None reached the one-hour cap. The graders awarded 3 of 11 points. Combining those outcomes with the other 139 grades gives 78.0% overall in this unranked diagnostic. [Diagnostic scorecard](data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
+**One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives **65.3 Strict (−1)** (`78.0` no-penalty; 5 wrong answers offset the 3 points gained) in this unranked diagnostic. [Diagnostic scorecard](data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
 
 The [Gemini Business + Drive rubric scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21.json) includes the aggregate results and grades for the 25 open questions.
 
@@ -152,12 +151,12 @@ When the open questions look right, drop `--split open` to run all 150, then che
 Each question has a private rubric of atomic criteria, and the grade is computed from the criteria by a fixed rule
 (details and the exact judge prompt in [GRADING.md](GRADING.md)):
 
-| Grade | Points | Rule |
+| Grade | Strict (−1) points | Rule |
 |---|--:|---|
-| Correct | 1 | Every core and every required criterion met, and no statement that makes it wrong. Counts and totals within about 10% of an accepted figure are accepted. |
-| Partial | 0.5 | Anything between correct and wrong: at least half the core facts, but something required missing or off. |
-| Wrong | 0 (−1 strict) | States something that makes the answer wrong, or meets fewer than half of the core facts. |
+| Correct | +1 | Every core and every required criterion met, and no statement that makes it wrong. Counts and totals within about 10% of an accepted figure are accepted. |
+| Partial | +0.5 | Anything between correct and wrong: at least half the core facts, but something required missing or off. |
 | No answer | 0 | Empty, timed out, or only says it could not find or do it, with no criterion met. |
+| Wrong | −1 | States something that makes the answer wrong, or meets fewer than half of the core facts. (0 under the no-penalty score.) |
 
 ## Ingestion rules
 
@@ -206,8 +205,8 @@ tokens. Your answers stay private; only the grades are published.
 |---|---|
 | `data/questions.parquet` | 150 questions; answer, source files and note for the 25 open ones only |
 | `data/documents.parquet` | 9,832 library files: raw path, nasa.gov URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `data/leaderboard.parquet` | One row per system (v1 103-question runs): scores, times, tokens |
-| `data/results.parquet` | One row per system and question (v1): grade, points, time, tokens |
+| `data/leaderboard.parquet` | One row per v2.1 configuration (26 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
+| `data/results.parquet` | Legacy v1 per-question grades (23 × 103 baseline, earlier holistic grader; not comparable with v2.1) |
 | `data/previously-published.json` | Every question whose answer has been published; none may be held out |
 | `submission-template.json` | The 150-question file to fill in and send |
 | `scripts/download_documents.py` | Rebuilds the library from nasa.gov and checks every file |

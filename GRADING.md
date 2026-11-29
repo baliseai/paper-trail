@@ -60,7 +60,7 @@ The primary Paper Trail score is the **Strict (−1) score** (`score_wrong_minus
 
 Grading the same 150 answers twice, independently and with nothing cached between the two gradings, changed at most
 1 final grade on each of the three systems tested (where the three judges were unanimous on 98% to 99.8% of criteria).
-Across all 22 published v2.1 leaderboard configurations, criterion unanimity ranges from 95.7% to 99.2% (median 98.1%).
+Across all 26 published v2.1 leaderboard configurations, criterion unanimity ranges from 95.7% to 99.2% (median 98.1%).
 Each system's share of unanimous criteria is published with its scores.
 
 ## Exact prompts

@@ -173,18 +173,18 @@ def fig_deadline():
         ax.text(full + 1.2, yi, f"{full:.1f}  ({over} >10m)", ha="left", va="center", fontsize=7.4, color="#333333")
 
     ax.axvline(94.3333, color=C_GOLD, ls=":", lw=1.4, zorder=1)
-    ax.text(93.8, 0.25, "Claude.ai + index (10m): 94.3", ha="right", va="bottom",
-            fontsize=7.4, color="#9a5c0a", fontweight="bold")
+    ax.text(93.6, 0.25, "Claude.ai + index (10m): 94.3", ha="right", va="bottom",
+            fontsize=7.3, color="#9a5c0a", fontweight="bold")
 
     ax.set_yticks(y)
     ax.set_yticklabels([s["model_label"] for s in api], fontsize=8.0)
-    ax.set_xlim(51, 112)
+    ax.set_xlim(51, 114)
     ax.set_xticks([55, 65, 75, 85, 95, 100])
     ax.set_xlabel("Paper Trail v2.1 Strict Score (−1 wrong)", fontsize=8.7)
     ax.grid(axis="y", visible=False)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="lower left", fontsize=7.8, frameon=True, facecolor="#ffffff", edgecolor="#dcd8cd")
+    ax.legend(loc="upper left", fontsize=7.8, frameon=True, facecolor="#ffffff", edgecolor="#dcd8cd")
     ax.set_title("Retrospective 10-Minute Censoring Sensitivity Across All 17 API Models (Strict −1)",
                  fontsize=10.0, fontweight="bold", pad=10, color=C_EVERGREEN)
     fig.tight_layout()
@@ -214,25 +214,26 @@ def fig_kinds():
     fig, ax = plt.subplots(figsize=(8.2, 4.3))
     x = np.arange(len(kinds))
     ax.axhline(0, color="#c9c4b8", lw=0.9, zorder=1)
+    offsets_map = {
+        "Vertesia index": [5.0, 5.0, 5.2, 5.2, 5.2],
+        "SharePoint search + Vertesia index": [-5.2, -5.8, -5.8, -6.2, -5.8],
+        "Google Drive search": [-11.5, -11.5, 5.5, -5.8, -6.2],
+        "SharePoint search": [-5.8, -5.8, 6.0, -5.8, -5.8],
+    }
     for label, cl, col, mk, ls in layers:
         means = exact_means[cl]
         ax.plot(x, means, label=label, color=col, marker=mk, ls=ls, lw=2.1, markersize=6.5)
-        for xi, m in zip(x, means):
-            off = 4.5 if cl == "Vertesia index" else -5.8
-            if cl == "Google Drive search":
-                off = -5.8 if xi in (0, 1) else (5.0 if xi in (2, 3) else -5.8)
-            if cl == "SharePoint search + Vertesia index" and xi == 1:
-                off = -6.2
+        for xi, m, off in zip(x, means, offsets_map[cl]):
             ax.text(xi, m + off, f"{m:.1f}", ha="center", va="center", fontsize=7.4, color=col, fontweight="bold")
 
     ax.axvspan(1.68, 2.32, color="#f4ece4", alpha=0.55, zorder=0)
-    ax.text(2.0, -35.0, "K3 strict cliff: Drive −59.8 vs K2 (13/40 TO);\nSP goes negative (−19.7 → +70.0 with index)",
-            ha="center", va="bottom", fontsize=7.3, color=C_CLAY, style="italic",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#ffffff", edgecolor="#e6d9cc", alpha=0.94))
+    ax.text(2.0, -45.5, "K3 strict cliff: Drive −59.8 vs K2 (13/40 TO); SP goes negative (−19.7 → +70.0 with index)",
+            ha="center", va="bottom", fontsize=7.2, color=C_CLAY, style="italic",
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#ffffff", edgecolor="#e6d9cc", alpha=0.95))
 
     ax.set_xticks(x)
     ax.set_xticklabels(kind_labels, fontsize=8.3)
-    ax.set_ylim(-38, 110)
+    ax.set_ylim(-48, 112)
     ax.set_ylabel("Mean Strict Score (−1 wrong)", fontsize=8.7)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -273,28 +274,28 @@ def fig_pareto():
 
     cost_labels = {
         "studio-deepseek-v4.1-flash-medium": ("DeepSeek V4.1 Flash\n($0.032)", (8, 5), "left"),
-        "studio-mistral-large-4.0-medium": ("Mistral 4.0\n($0.18)", (-7, 8), "right"),
-        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5\n($0.23)", (7, -9), "left"),
-        "studio-claude-opus-5.5-medium": ("Opus 5.5\n($0.54)", (-7, 6), "right"),
-        "studio-gemini-4-neon-medium": ("Gemini 4 Neon\n($0.63)", (7, 2), "left"),
-        "studio-claude-fable-5.2-medium": ("Fable 5.2\n($1.45)", (-6, -12), "right"),
+        "studio-mistral-large-4.0-medium": ("Mistral 4.0\n($0.18)", (-7, 9), "right"),
+        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5\n($0.23)", (8, 6), "left"),
+        "studio-claude-opus-5.5-medium": ("Opus 5.5\n($0.54)", (-7, 4), "right"),
+        "studio-gemini-4-neon-medium": ("Gemini 4 Neon\n($0.63)", (7, 5), "left"),
+        "studio-claude-fable-5.2-medium": ("Fable 5.2\n($1.45)", (-2, -16), "center"),
         "studio-grok-4.7-medium": ("Grok 4.7", (6, -4), "left"),
-        "studio-gpt-6.2-astra-medium": ("GPT 6.2 Astra", (-6, -9), "right"),
+        "studio-gpt-6.2-astra-medium": ("GPT 6.2 Astra", (-6, -8), "right"),
     }
     for s in api:
         if s["id"] in cost_labels:
             txt, (dx, dy), ha = cost_labels[s["id"]]
             ax1.annotate(txt, (s["cost_per_q_usd"], exact_strict(s)), xytext=(dx, dy),
                          textcoords="offset points", ha=ha, va="center",
-                         fontsize=7.1, fontweight="bold" if s["id"] in fc_ids else "normal",
+                         fontsize=7.0, fontweight="bold" if s["id"] in fc_ids else "normal",
                          color=C_EVERGREEN if s["id"] in fc_ids else "#444444")
 
     ax1.set_xscale("log")
     ax1.xaxis.set_minor_formatter(NullFormatter())
-    ax1.set_xlim(0.024, 1.95)
+    ax1.set_xlim(0.024, 2.3)
     ax1.set_xticks([0.03, 0.05, 0.1, 0.2, 0.5, 1.0])
     ax1.set_xticklabels(["$0.03", "$0.05", "$0.10", "$0.20", "$0.50", "$1.00"], fontsize=7.6)
-    ax1.set_ylim(85.5, 99.6)
+    ax1.set_ylim(85.5, 100.4)
     ax1.set_xlabel("Est. Marginal Inference Cost / Question (USD, log)", fontsize=8.2)
     ax1.set_ylabel("Paper Trail v2.1 Strict Score (−1)", fontsize=8.3)
     ax1.set_title("(a) Cost–Strict Score Frontier (13 Priced API Stacks)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
@@ -333,12 +334,13 @@ def fig_pareto():
                     color=col, edgecolors="#ffffff", lw=0.8, zorder=4)
 
     lat_labels = {
-        "chatgpt-vertesia": ("ChatGPT + Idx (29s)", (7, -10), "left"),
-        "studio-claude-sonnet-5.5-medium": ("Vertesia · Sonnet (44s)", (-4, 11), "right"),
-        "claude-vertesia": ("Claude.ai + Idx (68s)", (6, -15), "left"),
-        "studio-claude-fable-5.2-medium": ("Vertesia · Fable (99s)", (4, 11), "center"),
-        "studio-gemini-4-neon-medium": ("Vertesia · Neon (175s)", (7, 4), "left"),
-        "studio-gemini-4-carbon-medium": ("Carbon (525s)", (-5, -12), "right"),
+        "chatgpt-vertesia": ("ChatGPT + Idx (29s)", (4, -18), "left"),
+        "studio-claude-sonnet-5.5-medium": ("Sonnet (44s)", (-4, 17), "center"),
+        "claude-vertesia": ("Claude.ai + Idx (68s)", (-10, -28), "right"),
+        "studio-claude-opus-5.5-medium": ("Opus (80s)", (0, 21), "center"),
+        "studio-claude-fable-5.2-medium": ("Fable (99s)", (10, 11), "left"),
+        "studio-gemini-4-neon-medium": ("Neon (175s)", (8, 3), "left"),
+        "studio-gemini-4-carbon-medium": ("Carbon (525s)", (-5, -13), "right"),
         "gemini-drive": ("Gemini Biz · Drive (212s)", (-6, -12), "right"),
         "claude-alone": ("Claude.ai · SP", (6, 2), "left"),
         "chatgpt-alone": ("ChatGPT · SP", (6, -4), "left"),
@@ -347,17 +349,26 @@ def fig_pareto():
     for s in lat:
         if s["id"] in lat_labels:
             txt, (dx, dy), ha = lat_labels[s["id"]]
-            ax2.annotate(txt, (s["median_s"], exact_strict(s)), xytext=(dx, dy),
-                         textcoords="offset points", ha=ha, va="center",
-                         fontsize=6.8, fontweight="bold" if s["id"] in fl_ids else "normal",
-                         color="#1a2622" if s["id"] in fl_ids else "#444444")
+            use_arrow = abs(dx) + abs(dy) >= 22
+            ax2.annotate(
+                txt,
+                (s["median_s"], exact_strict(s)),
+                xytext=(dx, dy),
+                textcoords="offset points",
+                ha=ha,
+                va="center",
+                fontsize=6.7,
+                fontweight="bold" if s["id"] in fl_ids else "normal",
+                color="#1a2622" if s["id"] in fl_ids else "#444444",
+                arrowprops=dict(arrowstyle="-", color="#9aa19d", lw=0.65, shrinkA=1, shrinkB=4) if use_arrow else None,
+            )
 
     ax2.set_xscale("log")
     ax2.xaxis.set_minor_formatter(NullFormatter())
     ax2.set_xlim(18, 660)
     ax2.set_xticks([20, 30, 50, 100, 200, 500])
     ax2.set_xticklabels(["20s", "30s", "50s", "100s", "200s", "500s"], fontsize=7.6)
-    ax2.set_ylim(-15, 110)
+    ax2.set_ylim(-15, 118)
     ax2.set_xlabel("Median Latency / Question (seconds, log)", fontsize=8.2)
     ax2.set_title("(b) Latency–Strict Score Frontier (All 26 Stacks)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
     ax2.spines["top"].set_visible(False)
