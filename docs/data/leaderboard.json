@@ -109,7 +109,11 @@
    "tool_calls_mean": 30.5,
    "steps_mean": 11.9,
    "input_tokens_median": 389128,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.6251,
+   "cost_per_correct_usd": 0.6422,
+   "pareto_cost": true
   },
   {
    "id": "studio-claude-fable-5.2-medium",
@@ -157,7 +161,11 @@
    "tool_calls_mean": 22.1,
    "steps_mean": 9.2,
    "input_tokens_median": 358246,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 1.4498,
+   "cost_per_correct_usd": 1.5208,
+   "pareto_cost": false
   },
   {
    "id": "studio-claude-opus-5.5-medium",
@@ -205,7 +213,11 @@
    "tool_calls_mean": 14.9,
    "steps_mean": 10.6,
    "input_tokens_median": 373866,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.5417,
+   "cost_per_correct_usd": 0.5763,
+   "pareto_cost": true
   },
   {
    "id": "studio-gemini-4-hydrogen-medium",
@@ -253,7 +265,11 @@
    "tool_calls_mean": 69.2,
    "steps_mean": 19.6,
    "input_tokens_median": 1033058,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.6692,
+   "cost_per_correct_usd": 0.702,
+   "pareto_cost": false
   },
   {
    "id": "studio-gemini-4-carbon-medium",
@@ -301,7 +317,11 @@
    "tool_calls_mean": 64.2,
    "steps_mean": 19.6,
    "input_tokens_median": 1331224,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 1.0303,
+   "cost_per_correct_usd": 1.1199,
+   "pareto_cost": false
   },
   {
    "id": "claude-vertesia",
@@ -348,7 +368,11 @@
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
    "steps_mean": null,
-   "conditions": "9 of the 150 answers are second attempts: the first had read an output file an earlier run left in the library, or stopped at a connector sign-in."
+   "conditions": "9 of the 150 answers are second attempts: the first had read an output file an earlier run left in the library, or stopped at a connector sign-in.",
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   },
   {
    "id": "studio-qwen4-max-medium",
@@ -396,7 +420,11 @@
    "tool_calls_mean": 31.1,
    "steps_mean": 16.0,
    "input_tokens_median": 431520,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.2208,
+   "cost_per_correct_usd": 0.2435,
+   "pareto_cost": false
   },
   {
    "id": "studio-mistral-large-4.0-medium",
@@ -444,7 +472,11 @@
    "tool_calls_mean": 35.3,
    "steps_mean": 17.9,
    "input_tokens_median": 558999,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.1792,
+   "cost_per_correct_usd": 0.2006,
+   "pareto_cost": true
   },
   {
    "id": "studio-claude-sonnet-5.5-medium",
@@ -492,7 +524,11 @@
    "tool_calls_mean": 12.1,
    "steps_mean": 9.1,
    "input_tokens_median": 254750,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.2303,
+   "cost_per_correct_usd": 0.2617,
+   "pareto_cost": false
   },
   {
    "id": "studio-kimi-k3-medium",
@@ -540,7 +576,11 @@
    "tool_calls_mean": 31.6,
    "steps_mean": 17.5,
    "input_tokens_median": 353725,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.407,
+   "cost_per_correct_usd": 0.4556,
+   "pareto_cost": false
   },
   {
    "id": "studio-gpt-6.2-astra-medium",
@@ -588,7 +628,11 @@
    "tool_calls_mean": 16.7,
    "steps_mean": 11.6,
    "input_tokens_median": 183074,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 1.3682,
+   "cost_per_correct_usd": 1.5431,
+   "pareto_cost": false
   },
   {
    "id": "studio-deepseek-v4.1-flash-medium",
@@ -636,7 +680,11 @@
    "tool_calls_mean": 26.1,
    "steps_mean": 16.2,
    "input_tokens_median": 528262,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.0315,
+   "cost_per_correct_usd": 0.0366,
+   "pareto_cost": true
   },
   {
    "id": "studio-grok-4.7-medium",
@@ -684,7 +732,11 @@
    "tool_calls_mean": 34.2,
    "steps_mean": 15.5,
    "input_tokens_median": 492853,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.8375,
+   "cost_per_correct_usd": 0.9663,
+   "pareto_cost": false
   },
   {
    "id": "studio-gpt-6.2-sol-medium",
@@ -732,7 +784,11 @@
    "tool_calls_mean": 27.5,
    "steps_mean": 14.0,
    "input_tokens_median": 332260,
-   "token_records": 150
+   "token_records": 150,
+   "test_method": "API",
+   "cost_per_q_usd": 0.5887,
+   "cost_per_correct_usd": 0.6899,
+   "pareto_cost": false
   },
   {
    "id": "chatgpt-vertesia",
@@ -779,7 +835,11 @@
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
    "steps_mean": null,
-   "conditions": "9 of the 150 answers are second attempts: the first had read an output file an earlier run left in the library, or stopped at a connector sign-in."
+   "conditions": "9 of the 150 answers are second attempts: the first had read an output file an earlier run left in the library, or stopped at a connector sign-in.",
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   },
   {
    "id": "copilot-cowork-vertesia",
@@ -826,7 +886,11 @@
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
    "steps_mean": null,
-   "conditions": "Copilot used Vertesia in 140 of the 150 answers."
+   "conditions": "Copilot used Vertesia in 140 of the 150 answers.",
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   },
   {
    "id": "copilot-chat-vertesia",
@@ -873,7 +937,11 @@
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
    "steps_mean": null,
-   "conditions": "The Vertesia search skill was attached by hand in every chat; without it Copilot did not call Vertesia. Copilot used Vertesia in 133 of the 150 answers."
+   "conditions": "The Vertesia search skill was attached by hand in every chat; without it Copilot did not call Vertesia. Copilot used Vertesia in 133 of the 150 answers.",
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   },
   {
    "id": "claude-alone",
@@ -920,7 +988,11 @@
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
    "steps_mean": null,
-   "conditions": "9 of the 150 answers are second attempts: the first had read an output file an earlier run left in the library, or stopped at a connector sign-in."
+   "conditions": "9 of the 150 answers are second attempts: the first had read an output file an earlier run left in the library, or stopped at a connector sign-in.",
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   },
   {
    "id": "chatgpt-alone",
@@ -966,7 +1038,11 @@
    "cached_input_per_q": null,
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
-   "steps_mean": null
+   "steps_mean": null,
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   },
   {
    "id": "copilot-chat-alone",
@@ -1012,7 +1088,11 @@
    "cached_input_per_q": null,
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
-   "steps_mean": null
+   "steps_mean": null,
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   },
   {
    "id": "copilot-cowork-alone",
@@ -1059,7 +1139,11 @@
    "output_tokens_per_q": null,
    "tool_calls_mean": null,
    "steps_mean": null,
-   "conditions": "Its file search found nothing on 112 of the 150 questions, and it gave no answer to them. The rubric counts 90 of them as no answer: an answer that also states something the rubric checks (for example that a document does not exist) is graded on that. Two answers ran past 600 seconds (724 and 858) and were kept."
+   "conditions": "Its file search found nothing on 112 of the 150 questions, and it gave no answer to them. The rubric counts 90 of them as no answer: an answer that also states something the rubric checks (for example that a document does not exist) is graded on that. Two answers ran past 600 seconds (724 and 858) and were kept.",
+   "test_method": "Browser",
+   "cost_per_q_usd": null,
+   "cost_per_correct_usd": null,
+   "pareto_cost": false
   }
  ],
  "difficulty_histogram": [
@@ -1085,5 +1169,79 @@
   16,
   36,
   2
- ]
+ ],
+ "pricing_as_of": "2026-11-29",
+ "pricing_source": "Public API list prices (USD per 1M tokens: fresh input / cached read / output)",
+ "pricing_usd_per_1m": {
+  "Claude Fable 5.2": {
+   "input": 8.0,
+   "cache_read": 0.2,
+   "output": 40.0
+  },
+  "Claude Opus 5.5": {
+   "input": 4.0,
+   "cache_read": 0.2,
+   "output": 20.0
+  },
+  "Claude Sonnet 5.5": {
+   "input": 2.0,
+   "cache_read": 0.1,
+   "output": 10.0
+  },
+  "Gemini 4 Neon": {
+   "input": 3.0,
+   "cache_read": 0.15,
+   "output": 15.0
+  },
+  "Gemini 4 Carbon": {
+   "input": 2.0,
+   "cache_read": 0.1,
+   "output": 10.0
+  },
+  "Gemini 4 Hydrogen": {
+   "input": 1.5,
+   "cache_read": 0.075,
+   "output": 7.5
+  },
+  "Gemini 4 Argon": {
+   "input": 2.0,
+   "cache_read": 0.1,
+   "output": 10.0
+  },
+  "GPT 6.2 Astra": {
+   "input": 8.0,
+   "cache_read": 0.4,
+   "output": 40.0
+  },
+  "GPT 6.2 Sol": {
+   "input": 2.0,
+   "cache_read": 0.1,
+   "output": 10.0
+  },
+  "Grok 4.7": {
+   "input": 2.0,
+   "cache_read": 0.5,
+   "output": 6.0
+  },
+  "Qwen 4 Max": {
+   "input": 1.42,
+   "cache_read": 0.071,
+   "output": 4.27
+  },
+  "Mistral Large 4.0": {
+   "input": 0.7,
+   "cache_read": 0.07,
+   "output": 2.1
+  },
+  "Kimi K3": {
+   "input": 0.19,
+   "cache_read": 0.182,
+   "output": 16.0
+  },
+  "DeepSeek V4.1 Flash": {
+   "input": 0.05,
+   "cache_read": 0.018,
+   "output": 0.57
+  }
+ }
 }

@@ -248,8 +248,38 @@ def load_grades(private: Path, run_id: str, n_run: int) -> tuple[dict, dict] | N
     return pub, priv
 
 
+# Public API list prices (USD per 1M tokens: fresh_input, cached_input_read, output; as of 2026-11-29)
+PRICING_USD_PER_1M = {
+    "Claude Fable 5.2": (8.00, 0.20, 40.00),
+    "Claude Opus 5.5": (4.00, 0.20, 20.00),
+    "Claude Sonnet 5.5": (2.00, 0.10, 10.00),
+    "Gemini 4 Neon": (3.00, 0.15, 15.00),
+    "Gemini 4 Carbon": (2.00, 0.10, 10.00),
+    "Gemini 4 Hydrogen": (1.50, 0.075, 7.50),
+    "Gemini 4 Argon": (2.00, 0.10, 10.00),
+    "GPT 6.2 Astra": (8.00, 0.40, 40.00),
+    "GPT 6.2 Sol": (2.00, 0.10, 10.00),
+    "Grok 4.7": (2.00, 0.50, 6.00),
+    "Qwen 4 Max": (1.42, 0.071, 4.27),
+    "Mistral Large 4.0": (0.70, 0.07, 2.10),
+    "Kimi K3": (0.19, 0.182, 16.00),
+    "DeepSeek V4.1 Flash": (0.05, 0.018, 0.57),
+}
+
+
 def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
     eff = meta.get("reasoning_effort")
+    is_api = meta["id"].startswith("studio-") or metrics.get("input_tokens_per_q") is not None
+    ml = meta["model_label"]
+    inp = metrics.get("input_tokens_per_q")
+    cost_q = cost_ok = None
+    if inp is not None and ml in PRICING_USD_PER_1M:
+        ip, cp, op = PRICING_USD_PER_1M[ml]
+        cached = min(inp, metrics.get("cached_input_per_q") or 0)
+        fresh = max(0, inp - cached)
+        out = metrics.get("output_tokens_per_q") or 0
+        cost_q = round((fresh * ip + cached * cp + out * op) / 1_000_000.0, 4)
+        cost_ok = round(cost_q * n_questions / max(1, int(s["correct"])), 4)
     row = {
         "id": meta["id"],
         "name": meta["name"],
@@ -258,6 +288,7 @@ def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
         "harness_label": meta["harness_label"],
         "harness_detail": meta["harness_detail"],
         "harness_short": HARNESS_SHORT[meta["harness_label"]],
+        "test_method": "API" if is_api else "Browser",
         "content_system": meta["content_system"],
         "context_layer": CONTEXT_LAYER[meta["content_system"]],
         "retrieval": meta["retrieval"],
@@ -277,6 +308,9 @@ def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
         "held_out": round(float(s["held_out_score"]), 1),
         "criterion_unanimity_pct": round(float(s["criterion_unanimity_pct"]), 1)
         if s.get("criterion_unanimity_pct") is not None else None,
+        "cost_per_q_usd": cost_q,
+        "cost_per_correct_usd": cost_ok,
+        "pareto_cost": False,
         **{k: v for k, v in metrics.items() if k not in ("token_records", "over_limit")},
     }
     notes = []
@@ -431,6 +465,16 @@ def main() -> int:
         else:
             q.pop("solved_by", None)
         new_q.append(q)
+
+    # Mark Cost-Accuracy Pareto frontier (minimize cost_per_q_usd, maximize score)
+    best_sc = -1.0
+    for s in sorted([x for x in systems if x.get("cost_per_q_usd") is not None], key=lambda x: (x["cost_per_q_usd"], -x["score"])):
+        if s["score"] > best_sc:
+            s["pareto_cost"] = True
+            best_sc = s["score"]
+    lb["pricing_as_of"] = "2026-11-29"
+    lb["pricing_source"] = "Public API list prices (USD per 1M tokens: fresh input / cached read / output)"
+    lb["pricing_usd_per_1m"] = {k: {"input": v[0], "cache_read": v[1], "output": v[2]} for k, v in PRICING_USD_PER_1M.items()}
 
     lb_text, tok_text, tbl = json.dumps(lb, indent=1), json.dumps(tok_out, indent=1), table(systems)
     scan_public(lb_text, "leaderboard.json")
