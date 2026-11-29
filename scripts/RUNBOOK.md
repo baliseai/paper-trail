@@ -13,7 +13,7 @@ Use this runbook from any fresh terminal or OpenCode session in this repository 
 - **Reference date:** `Treat today as 23 November 2026.`
 - **Standard effort:** **`medium`** across all models/harnesses for apples-to-apples comparison.
 - **Web search:** **OFF** everywhere. Answer strictly from the 9,832-file library.
-- **Hard timeout:** **3,600 seconds (one hour)** per question. One shot, no follow-up.
+- **Time limit.** The standard limit is 3,600 seconds. Declare the browser per-attempt deadline before starting. Browser timeouts qualify for one retry under the Track B and C procedure below.
 - **Ingestion rules:** Defining/editing document schemas ahead of evaluation (without tuning on questions/answers) is **allowed** (`schema_mode: "auto" | "human_authored"`). Setting/editing per-document metadata or manually categorizing/retyping documents by hand or in bulk is **not allowed** (`no_human_categorization: true`).
 
 ---
@@ -77,6 +77,13 @@ python3 scripts/run_vertesia.py \
 ## 3. Track B & C · Web Assistants (Browser Automation)
 
 Always isolate each run in a **dedicated Project folder** (or `Temporary chat` in Copilot Chat) so all 150 chats can be archived or deleted in one click.
+
+### One retry after a browser timeout
+
+1. Start the timer at submission. If a tab stalls, reopen the same conversation before the deadline to check for a saved reply. This is still the first attempt.
+2. Keep any answer observed within the deadline, including a wrong or partial answer. Only a question recorded as a timeout is eligible for another attempt. Preserve the first attempt and any late reply for audit.
+3. Retry the identical prompt once in a fresh chat with the same model, effort, connector settings, corpus and per-attempt deadline. Never choose between answers by grade. A second timeout scores as no answer.
+4. Record each attempt's chat reference, elapsed seconds, timeout flag, answer and citations. Publish the first-attempt and retry-inclusive results, the number retried and recovered, and the sum of both attempts' elapsed times per question. Use the same retry policy and deadline for both sides of a comparison.
 
 Standard project instructions for ChatGPT & Claude.ai:
 

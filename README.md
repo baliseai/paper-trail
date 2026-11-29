@@ -73,8 +73,8 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 
 **Run conditions.**
 
-- One run per question for every system.
-- Time limit per question: one hour. The assistant rows (Claude.ai, ChatGPT, Gemini Business, Copilot) were run with a 600-second cap; only Gemini Business reached it (24 answers).
+- A browser assistant may retry a question once if its first attempt times out. All other questions get one attempt.
+- The original browser runs used a 600-second cap and a single attempt. Gemini Business reached the cap on 24 questions.
 - Copilot's model is `Auto`: Copilot picks the model and does not say which one answered.
 - Copilot Chat + Vertesia: the Vertesia search skill was attached by hand in every chat; without it Copilot did not
   call Vertesia. Copilot used Vertesia in 133 of the 150 answers. Copilot Cowork + Vertesia used Vertesia in 140 of
@@ -136,10 +136,10 @@ When the open questions look right, drop `--split open` to run all 150, then che
 
 1. **Build the library.** Load the 9,832 files with the folder structure as listed, into whatever your system reads
    from. Leave out nothing and add nothing.
-2. **Ask each question exactly as written**, typos included. One run per question, no follow-up, no human help.
+2. **Ask each question exactly as written**, typos included. Use a fresh chat for each browser attempt. A browser assistant may retry once only when the first attempt times out. Keep the prompt, model, sources, settings and per-attempt deadline identical. Give no follow-up or human help.
 3. **Answer from the library.** Web search and general knowledge do not count as sources.
 4. **Treat today as 23 November 2026.**
-5. **Stop each run at one hour.** Record the time, and the input and output tokens if your system reports them.
+5. **Record both attempts.** The standard limit is one hour. For browser comparisons, declare a common per-attempt limit in advance. With a 10-minute limit, a timeout followed by one retry can use up to 20 minutes. Report first-attempt and retry-inclusive scores, recovered timeouts, and total time spent across attempts. A second timeout scores as no answer. Record input and output tokens when available.
 
 Each question has a private rubric of atomic criteria, and the grade is computed from the criteria by a fixed rule
 (details and the exact judge prompt in [GRADING.md](GRADING.md)):

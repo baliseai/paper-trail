@@ -147,10 +147,10 @@ question.
 
 1. **Build the library.** Load the 9,832 files with the folder structure as listed. Leave out nothing and add
    nothing.
-2. **Ask each question exactly as written**, typos included. One run per question, no follow-up, no human help.
+2. **Ask each question exactly as written**, typos included. Use a fresh chat for each browser attempt. A browser assistant may retry once only when the first attempt times out. Keep the prompt, model, sources, settings and per-attempt deadline identical. Give no follow-up or human help.
 3. **Answer from the library.** Web search and general knowledge do not count as sources.
 4. **Treat today as 23 November 2026.**
-5. **Stop each run at one hour.** Record the time, and the input and output tokens if your system reports them.
+5. **Record both attempts.** The standard limit is one hour. For browser comparisons, declare a common per-attempt limit in advance. With a 10-minute limit, a timeout followed by one retry can use up to 20 minutes. Report first-attempt and retry-inclusive scores, recovered timeouts, and total time spent across attempts. A second timeout scores as no answer. Record input and output tokens when available.
 
 ## Ingestion rules
 
@@ -243,7 +243,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 - The same assistants on **SharePoint search** alone: only their own SharePoint search.
 - **Gemini Business** used Gemini 4 Neon and native **Google Drive search** in a fresh chat per question. The shared drive held all 9,832 release files. Web search and the Vertesia connector were off.
 
-**Run conditions.** One run per question for every system. Time limit per question: one hour. The assistant rows (Claude.ai, ChatGPT, Gemini Business, Copilot) were run with a 600-second cap; only Gemini Business reached it (24 answers). Copilot's model is `Auto`: Copilot picks it and does not say which one answered. Copilot Chat +
+**Run conditions.** A browser assistant may retry a question once if its first attempt times out. All other questions get one attempt. The original browser runs used a 600-second cap and a single attempt. Gemini Business reached the cap on 24 questions. Copilot's model is `Auto`: Copilot picks it and does not say which one answered. Copilot Chat +
 Vertesia was run with the Vertesia search skill attached by hand in every chat (without it Copilot did not call
 Vertesia), and Copilot used Vertesia in 133 of the 150 answers; Copilot Cowork + Vertesia used it in 140 of the 150.
 Copilot Cowork alone gave no answer on 112 of the 150 questions because its file search found nothing. In the
@@ -320,7 +320,7 @@ otherwise the file name), `title_from`, `source`, `source_url`, `ntrs_id`, `byte
 
 ## Limitations
 
-- **One run per question.** No system was run twice on the full 150-question set, so run-to-run variance is not measured; treat differences of a point or two as ties.
+- **Run-to-run variance.** No system was run twice on the full 150-question set, so run-to-run variance is not measured; treat differences of a point or two as ties.
 - **One library, one domain.** US government agreements, contracts, audits, directives and technical reports, in English. Results may not transfer to other document collections or languages.
 - **Automated rubric grading.** Three independent models from three labs check every atomic criterion and a fixed rule computes the grade (98–99.8% criterion unanimity; at most 1 grade flip across 150 questions on independent re-grading). Held-out rubrics and answers stay private so scores remain uncontaminated.
 - **Fixed date.** Answers about what is active, expiring or due depend on the reference date of 23 November 2026.

@@ -463,7 +463,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="leaderboard">
   <div class="head">
     <h2><span id="nsys">—</span> configurations on 150 questions</h2>
-    <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader: three judges from three labs check each answer against a rubric, and the grade follows from a fixed rule. One run per question. Click any row for its full breakdown.</p>
+    <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader: three judges from three labs check each answer against a rubric, and the grade follows from a fixed rule. Browser timeouts qualify for one retry. Click any row for its full breakdown.</p>
   </div>
   <details class="layerkey-details" id="layerkey-details">
     <summary>How to read the three layers (Agent / harness · Model · Context layer)</summary>
@@ -498,7 +498,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     </div>
   </div>
   <div class="seg" id="views" role="group" aria-label="Rank by question kind"></div>
-  <div class="tl-note"><span><b>Time limits:</b> Vertesia agent 60 min · browser assistants 10 min · one run per question.</span><a href="#conditions">Full run conditions</a></div>
+  <div class="tl-note"><span><b>Time limits:</b> Published first attempts: Vertesia agent 60 min · browser assistants 10 min. Browser timeouts qualify for one retry.</span><a href="#conditions">Full run conditions</a></div>
   <div class="scroll"><table class="lb">
     <thead><tr><th>#</th><th>Agent / harness</th><th>Model</th><th>Context layer</th><th id="scorehead">Score</th><th id="cpwnhead">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Cost / q</th></tr></thead>
     <tbody id="lbody"><tr><td colspan="9" class="muted">Loading results…</td></tr></tbody>
@@ -513,7 +513,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
   </div>
   <div class="rowdefs" id="conditions">
-    <p><b>Time limit.</b> One hour per question, one run per question for every row. The assistant rows (Claude.ai, ChatGPT, Gemini Business, Copilot) were run with a 600-second cap; only Gemini Business reached it (24 answers).</p>
+    <p><b>Time limit.</b> The standard limit is one hour. The original browser runs used a 600-second cap and a single attempt. Gemini Business reached the cap on 24 questions. A browser assistant may retry once after a timeout, using a fresh chat and the same prompt, model, sources and deadline. Report first-attempt and retry-inclusive scores, recovered timeouts and elapsed time across both attempts.</p>
     <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia index was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia index used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
     <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
     <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
@@ -577,7 +577,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   </div>
   <div class="layers" id="layerchart"></div>
   <ul class="takeaways" id="takeaways"></ul>
-  <p class="note">One run per question, so a point or two is a tie. See <a href="#disclosure">funding and conflicts</a>.</p>
+  <p class="note">The benchmark does not estimate run-to-run variance. Treat a point or two as a tie. See <a href="#disclosure">funding and conflicts</a>.</p>
 </section>
 
 <!-- SCORE AGAINST TOKENS AND TIME -->
@@ -811,10 +811,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <h3>How to run it</h3>
       <ol>
         <li>Load the 9,832 raw files in their folder tree with <code>scripts/download_documents.py</code>. Leave out nothing and add nothing.</li>
-        <li>Ask each question as written, typos included. One run, no follow-up, no human help.</li>
+        <li>Ask each question as written, typos included. Browser assistants may retry once after a timeout. Use the identical prompt and settings in a fresh chat, with no follow-up or human help.</li>
         <li>Answer from the library. Web search and outside knowledge do not count.</li>
         <li>Treat today as <b>23 November 2026</b>.</li>
-        <li>Stop each run at <b>one hour</b>. Record the time, and tokens if your system reports them.</li>
+        <li>The standard limit is <b>one hour</b>. Declare the browser deadline in advance. Count elapsed time across both attempts and record tokens when available. A second timeout earns no answer.</li>
         <li>The system classifies, reads and indexes the files itself. A person may define document types and fields beforehand, but not from the questions, and may not tag or correct documents by hand, one at a time or in bulk.</li>
       </ol>
     </div>
