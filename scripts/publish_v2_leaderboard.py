@@ -75,8 +75,8 @@ STUDIO_HARNESS = "Vertesia Agent System"
 HARNESS_SHORT = {"Gemini Business": "Gemini Business", STUDIO_HARNESS: "Vertesia agent", "Claude.ai": "Claude.ai", "ChatGPT": "ChatGPT",
                  "Microsoft 365 Copilot Chat": "Copilot Chat", "Microsoft 365 Copilot Cowork": "Copilot Cowork",
                  "OpenAI Responses API": "OpenAI Responses API", "Claude Code": "Claude Code"}
-CONTEXT_LAYER = {"Google Drive": "Google Drive search", "Vertesia": "Vertesia index", ALONE_SP: "SharePoint search",
-                 WITH_IDX: "SharePoint search + Vertesia index",
+CONTEXT_LAYER = {"Google Drive": "Google Drive search", "Vertesia": "Vertesia context layer", ALONE_SP: "SharePoint search",
+                 WITH_IDX: "SharePoint search + Vertesia context layer",
                  "OpenAI Vector Store": "OpenAI Vector Store",
                  "Amazon Bedrock Knowledge Base": "Bedrock Knowledge Base",
                  "Amazon S3": "Amazon S3 (raw files)"}
@@ -600,9 +600,9 @@ def main() -> int:
             q.pop("solved_by", None)
         new_q.append(q)
 
-    # Mark Cost-Strict Score Pareto frontier (minimize cost_per_q_usd, maximize score_wrong_minus1)
+    # Mark Cost-Strict Score Pareto frontier (minimize cost_per_q_usd, maximize score_wrong_minus1; require >= 70 Strict)
     best_sc = -999.0
-    for s in sorted([x for x in systems if x.get("cost_per_q_usd") is not None], key=lambda x: (x["cost_per_q_usd"], -x["score_wrong_minus1"])):
+    for s in sorted([x for x in systems if x.get("cost_per_q_usd") is not None and x["score_wrong_minus1"] >= 70.0], key=lambda x: (x["cost_per_q_usd"], -x["score_wrong_minus1"])):
         if s["score_wrong_minus1"] > best_sc:
             s["pareto_cost"] = True
             best_sc = s["score_wrong_minus1"]

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paper Trail: Benchmarking Models, Harnesses, and Content Systems on Enterprise Documents</title>
-<meta name="description" content="Paper Trail asks 150 work questions over 9,832 enterprise documents (agreements, contracts, audits, policies, reports, scans) and scores the whole stack that answers them: content system, harness and model.">
+<title>Paper Trail: A Benchmark for Context Layers, Content Systems, and Enterprise Agents</title>
+<meta name="description" content="Paper Trail benchmarks context layers, content systems, RAG pipelines, agent harnesses, and models on 150 real-world knowledge questions and tasks over 9,832 enterprise documents.">
 <link rel="canonical" href="https://baliseresearch.com/paper-trail/">
-<meta property="og:title" content="Paper Trail: Benchmarking Models, Harnesses, and Content Systems on Enterprise Documents">
-<meta property="og:description" content="150 work questions over 9,832 agreements, contracts, audits, policies and reports. Scores the whole stack that answers them: content system, harness and model.">
+<meta property="og:title" content="Paper Trail: A Benchmark for Context Layers, Content Systems, and Enterprise Agents">
+<meta property="og:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world knowledge questions and tasks over 9,832 documents.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://baliseresearch.com/paper-trail/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Paper Trail: Benchmarking Models, Harnesses, and Content Systems on Enterprise Documents">
-<meta name="twitter:description" content="150 work questions over 9,832 agreements, contracts, audits, policies and reports. Scores the whole stack that answers them: content system, harness and model.">
+<meta name="twitter:title" content="Paper Trail: A Benchmark for Context Layers, Content Systems, and Enterprise Agents">
+<meta name="twitter:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world knowledge questions and tasks over 9,832 documents.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='28' fill='%230f3128'/><path d='M28 41.5 C50 40.6 74 39.6 100 38.5 L99.5 57 C74 58.1 50 59.1 28.5 60 Z' fill='%23f8f5ec' stroke='%23f8f5ec' stroke-width='3' stroke-linejoin='round'/><path d='M28 70 C52 69.2 76 68.3 100.5 67 L100 85.5 C76 86.8 52 87.7 28.5 88.5 Z' fill='%23eea23f' stroke='%23eea23f' stroke-width='3' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -429,11 +429,11 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <header class="hero">
     <div class="hero-top">
       <div class="hero-copy">
-        <p class="eyebrow">Balise Research · Question set v2.1</p>
+        <p class="eyebrow">Balise Research · Context Layer Benchmark · v2.1</p>
         <h1>Paper Trail</h1>
-        <p class="lede-lead"><b>150 work questions over 9,832 enterprise documents</b>: agreements, contracts, audits, policies, technical reports and scans.</p>
-        <p class="lede">Most document benchmarks hand the model a few clean passages. “List every agreement up for renewal next quarter” needs every matching file out of thousands, scans and misfiled copies included.</p>
-        <p class="lede">Paper Trail scores the whole stack that answers it and names each part: the agent or harness, the model, and the context layer it reads the documents from.</p>
+        <p class="lede-lead"><b>A benchmark for context layers, content systems, and enterprise agents</b> – 150 real-world knowledge questions and tasks over 9,832 enterprise documents.</p>
+        <p class="lede">Most AI benchmarks hand a model a few clean passages. Real enterprise knowledge work – “list every agreement up for renewal next quarter” – requires finding and checking every matching file across thousands of agreements, contracts, audits, policies, reports, and scans.</p>
+        <p class="lede">Paper Trail scores the whole stack from raw files to verified answers and names every layer: the context layer, the agent or harness, and the model.</p>
         <div class="links">
           <a class="btn primary" href="#leaderboard">Leaderboard</a>
           <a class="btn" href="paper-trail-v2.1.pdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Paper (PDF)</a>
@@ -459,7 +459,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <a href="#leaderboard">Leaderboard</a>
   <a href="#frontier">Pareto frontier</a>
   <a href="#breakdown">By question kind</a>
-  <a href="#layers">What moves the score</a>
+  <a href="#layers">Controlled comparisons</a>
   <a href="#tokens">Tokens</a>
   <a href="#example">Examples</a>
   <a href="#questions">Questions</a>
@@ -481,7 +481,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="layerkey" aria-label="The three layers of each row">
       <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
       <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia index</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia index</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span></div>
+      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia context layer</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia context layer</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span></div>
     </div>
   </details>
   <div class="controls">
@@ -520,10 +520,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <details class="cond-details" id="conditions">
     <summary>Run conditions &amp; context-layer notes <span class="csub">(time limits, Gemini timeout retries, Copilot, second attempts, tokens)</span></summary>
     <div class="rowdefs">
-      <p><span class="tag agent">Vertesia index</span> The Vertesia agent reads the library from Vertesia’s index of the files. Only the model changes between these rows (15 at medium effort; Muse Wonder 1.0 and Muse Spark 1.3 at default effort).</p>
+      <p><span class="tag agent">Vertesia context layer</span> The Vertesia agent reads the library through Vertesia’s context layer. Only the model changes between these rows (15 at medium effort; Muse Wonder 1.0 and Muse Spark 1.3 at default effort).</p>
       <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
       <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
-      <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
+      <p><span class="tag with">SharePoint search + Vertesia context layer</span> Same library and assistant, plus a search tool over Vertesia’s context layer, through a connector, app or plugin.</p>
       <p><span class="tag ext">OpenAI Vector Store</span> Raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML; 168 .jpg/.tif scans skipped as unsupported) queried via OpenAI Responses API <code>file_search</code> (<code>max_num_results=50</code>, default chunking, web search off).</p>
       <p><span class="tag ext">Bedrock Knowledge Base</span> Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced over the raw 9,832-file S3 bucket (8,976 indexed; 856 ignored natively as unsupported images or image-only PDFs), queried via Claude Code connected exclusively to AWS’s official Bedrock KB Retrieval MCP Server.</p>
     </div>
@@ -531,7 +531,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored <b>65.0 Strict (−1)</b> (71.0 no-penalty) on the first attempt and <b>66.7 Strict (−1)</b> (76.0 no-penalty; 74.8 no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
       <p><b>One-hour Drive diagnostic.</b> All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives <b>65.3 Strict (−1)</b> (78.0 no-penalty) in this unranked diagnostic. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json">Diagnostic scorecard</a></p>
       <p><b>Time limit (uniform 1-hour rule).</b> Every system—API and browser alike—gets up to <b>one hour (3,600 s) per question</b>. The earlier Claude.ai, ChatGPT, and Copilot browser runs used a 600-second watcher cap and never hit it (0 timeouts; medians 23–76 s, p90 63–180 s; Copilot Cowork alone kept two runs at 724 s and 858 s). Only Gemini Business hit 600 s (24 first-attempt timeouts).</p>
-      <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia index was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia index used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
+      <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia context layer was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia context layer used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
       <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
       <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
     </div>
@@ -555,7 +555,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="frontier">
   <div class="head">
     <h2>Pareto frontier: score against cost, tokens, and time</h2>
-    <p>Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace the Pareto-optimal combinations — highest score at each cost, token budget, or latency. Browser-run assistants do not report tokens, so all configurations compete on <b>Median latency</b> while API-instrumented stacks compete on <b>Cost</b>, <b>Tokens</b>, and <b>Tool calls</b>.</p>
+    <p>Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace the Pareto-optimal combinations — highest score at each cost, token budget, or latency. Stacks below <b>70 Strict</b> are excluded from the frontier so fast-failing baselines cannot claim optimality. Browser-run assistants do not report tokens, so all configurations compete on <b>Median latency</b> while API-instrumented stacks compete on <b>Cost</b>, <b>Tokens</b>, and <b>Tool calls</b>.</p>
   </div>
   <div class="controls">
     <div class="seg tight pillbar" id="fx-seg" role="group" aria-label="X axis">
@@ -621,11 +621,11 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   </div>
 </section>
 
-<!-- WHAT MOVES THE SCORE -->
+<!-- CONTROLLED COMPARISONS -->
 <section id="layers">
   <div class="head">
-    <h2>What moves the score</h2>
-    <p>Strict (−1) scores on the same library and 150 questions. Context-layer and model rows share a time limit; observed harness rows compare 60-minute API runs against 10-minute browser runs.</p>
+    <h2>Controlled comparisons</h2>
+    <p>Hold two layers fixed and vary one – context layer, model, or harness. Strict (−1) scores on the same library and 150 questions. Context-layer and model rows share a time limit; observed harness rows compare 60-minute API runs against 10-minute browser runs.</p>
   </div>
   <div class="layers" id="layerchart"></div>
   <p class="note">One run per question; see <a href="#disclosure">funding and conflicts</a>.</p>
@@ -702,10 +702,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <article class="ans"><header><b>Claude.ai · SharePoint search · 82 s</b><span class="grade g-partial">Partial</span></header>
         <p>Opened files one by one over 20 SharePoint calls. Found the umbrella and three annexes, could not read the scanned annexes, and missed the Glenn battery agreement.</p>
         <p class="verdict">Partial: everything stated is right, one of five agreements missing.</p></article>
-      <article class="ans"><header><b>Copilot · SharePoint search + Vertesia index</b><span class="grade g-correct">Correct</span></header>
+      <article class="ans"><header><b>Copilot · SharePoint search + Vertesia context layer</b><span class="grade g-correct">Correct</span></header>
         <p>Four index calls, then a five-row table with each file linked, annexes marked, and the backup scan excluded.</p>
         <p class="verdict">Correct: all five agreements, purposes, and annex status right.</p></article>
-      <article class="ans"><header><b>Claude.ai · SharePoint search + Vertesia index · 46 s</b><span class="grade g-correct">Correct</span></header>
+      <article class="ans"><header><b>Claude.ai · SharePoint search + Vertesia context layer · 46 s</b><span class="grade g-correct">Correct</span></header>
         <p>The same five-row table, with the Glenn agreement marked standalone and all five noted as non-reimbursable.</p>
         <p class="verdict">Correct.</p></article>
     </div>
@@ -912,7 +912,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="disclosure">
   <div class="head">
     <h2>Funding and conflicts</h2>
-    <p>Paper Trail is built and published by Balise, Inc. Vertesia’s index or agent appears in <span id="nvert">—</span> of the <span class="nsys">—</span> rows, and Vertesia pays for its own evaluations. All configurations are graded blind with the same rubric grader. Outside submissions follow the exact same rules.</p>
+    <p>Paper Trail is built and published by Balise, Inc. Vertesia’s context layer or agent appears in <span id="nvert">—</span> of the <span class="nsys">—</span> rows, and Vertesia pays for its own evaluations. All configurations are graded blind with the same rubric grader. Outside submissions follow the exact same rules.</p>
   </div>
   <details class="cond-details" id="changelog" style="margin-top:14px">
     <summary>Version history &amp; changelog <span class="csub">(grouped by version: v2.1 current · v1.0 baseline)</span></summary>
@@ -954,12 +954,12 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     return 'ext';
   }
   // The three layers of a row, as the page names them (older data files lack harness_short / context_layer).
-  const LAYER_OF = { Vertesia: 'Vertesia index', SharePoint: 'SharePoint search', 'SharePoint + Vertesia index': 'SharePoint search + Vertesia index' };
+  const LAYER_OF = { Vertesia: 'Vertesia context layer', 'Vertesia index': 'Vertesia context layer', SharePoint: 'SharePoint search', 'SharePoint + Vertesia index': 'SharePoint search + Vertesia context layer', 'SharePoint search + Vertesia index': 'SharePoint search + Vertesia context layer', 'SharePoint + Vertesia context layer': 'SharePoint search + Vertesia context layer' };
   const agentOf = s => s.harness_short || String(s.harness_label || '').replace('Vertesia Agent System', 'Vertesia agent').replace('Microsoft 365 ', '');
-  const layerOf = s => s.context_layer || LAYER_OF[s.content_system] || s.content_system;
+  const layerOf = s => LAYER_OF[s.context_layer] || s.context_layer || LAYER_OF[s.content_system] || s.content_system;
   const modelOf = s => s.model_label === 'Not disclosed' ? 'Auto' : s.model_label;
   const layerTag = s => `<span class="tag ${group(s)}" title="${esc(s.retrieval)}">${esc(layerOf(s))}</span>`;
-  const LAYER_ORDER = ['Vertesia index', 'SharePoint search + Vertesia index', 'SharePoint search', 'Google Drive search', 'Amazon S3 (raw files)', 'Bedrock Knowledge Base', 'OpenAI Vector Store'];
+  const LAYER_ORDER = ['Vertesia context layer', 'SharePoint search + Vertesia context layer', 'SharePoint search', 'Google Drive search', 'Amazon S3 (raw files)', 'Bedrock Knowledge Base', 'OpenAI Vector Store'];
   const FAM_PALETTE = ['#2a6f97', '#a25236', '#1b6e53', '#7b4b94', '#c97b2b', '#4d6b53', '#8c4a6b', '#3a7d8c'];
   function familyMeta(s) {
     const g = group(s);
@@ -1000,11 +1000,11 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const find = (h, m, cl) => sys.find(s => agentOf(s) === h && (!m || s.model_label === m) && layerOf(s) === cl);
     const pair = (a, b) => (a && b) ? [exactStrict(a), exactStrict(b)] : null;
 
-    const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia index', VX = 'Vertesia index';
-    const CONTENT = [['Claude.ai', 'Claude.ai · Claude Opus 5.5: SharePoint search, then + Vertesia index'],
-      ['ChatGPT', 'ChatGPT · GPT 6.2: SharePoint search, then + Vertesia index'],
-      ['Copilot Chat', 'Copilot Chat · Auto: SharePoint search, then + Vertesia index'],
-      ['Copilot Cowork', 'Copilot Cowork · Auto: SharePoint search, then + Vertesia index']]
+    const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia context layer', VX = 'Vertesia context layer';
+    const CONTENT = [['Claude.ai', 'Claude.ai · Claude Opus 5.5: SharePoint search, then + Vertesia context layer'],
+      ['ChatGPT', 'ChatGPT · GPT 6.2: SharePoint search, then + Vertesia context layer'],
+      ['Copilot Chat', 'Copilot Chat · Auto: SharePoint search, then + Vertesia context layer'],
+      ['Copilot Cowork', 'Copilot Cowork · Auto: SharePoint search, then + Vertesia context layer']]
       .map(([h, d]) => [pair(find(h, null, SP), find(h, null, SPX)), d]).filter(([p]) => p);
     const hOpus = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Claude.ai', 'Claude Opus 5.5', SPX));
     const hGpt = pair(find('Vertesia agent', 'GPT 6.2 Sol', VX), find('ChatGPT', null, SPX));
@@ -1027,9 +1027,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const diff = p => f1(Math.abs(p[1] - p[0]));
     let html = '';
     CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Context layer', d, p, `${p[1] >= p[0] ? '+' : '−'}${diff(p)}`); });
-    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and the Vertesia index (60 min cap)`, models, f1(models.at(-1) - models[0]), 'sm');
-    if (hOpus) html += row(true, 'Observed difference', 'Claude Opus 5.5 on Vertesia index: Vertesia agent (60 min) vs. Claude.ai (10 min)', hOpus, diff(hOpus));
-    if (hGpt) html += row(!hOpus, 'Observed difference', 'GPT 6.2 on Vertesia index: Vertesia agent (60 min) vs. ChatGPT (10 min)', hGpt, diff(hGpt));
+    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and the Vertesia context layer (60 min cap)`, models, f1(models.at(-1) - models[0]), 'sm');
+    if (hOpus) html += row(true, 'Observed difference', 'Claude Opus 5.5 on Vertesia context layer: Vertesia agent (60 min) vs. Claude.ai (10 min)', hOpus, diff(hOpus));
+    if (hGpt) html += row(!hOpus, 'Observed difference', 'GPT 6.2 on Vertesia context layer: Vertesia agent (60 min) vs. ChatGPT (10 min)', hGpt, diff(hGpt));
     const ticks = minAxis < 0 ? [minAxis, 0, 25, 50, 75, 100] : [0, 25, 50, 75, 100];
     html += `<div class="lrow laxis"><span></span><div class="ltrack">${ticks.map(v => `<span style="left:${pos(v).toFixed(2)}%">${v}</span>`).join('')}</div><span></span></div>`;
     $('#layerchart').innerHTML = html.replace('lrow g', 'lrow');
@@ -1108,8 +1108,11 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     grid += `<text x="${M.l + pw / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted)" font-size="11.5">${xTitle}</text>`;
     grid += `<text x="14" y="${M.t + ph / 2}" text-anchor="middle" fill="var(--muted)" font-size="11.5" transform="rotate(-90 14 ${M.t + ph / 2})">${yTitle}</text>`;
 
-    // Pareto frontier (minimize X, maximize Y)
-    const sorted = [...pts].sort((a, b) => xVal(a) - xVal(b) || yVal(b) - yVal(a));
+    // Pareto frontier (minimize X, maximize Y; exclude stacks below 70 Strict so fast-failing baselines cannot claim optimality)
+    const PARETO_MIN_STRICT = 70;
+    const sorted = [...pts]
+      .filter(p => (p.score_wrong_minus1 ?? yVal(p)) >= PARETO_MIN_STRICT)
+      .sort((a, b) => xVal(a) - xVal(b) || yVal(b) - yVal(a));
     const frontier = [];
     let bestY = -Infinity;
     for (const p of sorted) {
@@ -1179,7 +1182,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       const cx = sx(xVal(s)), cy = sy(yVal(s)), isFront = frontier.includes(s);
       const short = group(s) === 'agent'
         ? `Vertesia · ${s.model_label}`
-        : `${agentOf(s)}${modelOf(s) !== 'Auto' ? ` · ${modelOf(s)}` : ''} · ${group(s) === 'with' ? 'SP+Idx' : s.content_system}`;
+        : `${agentOf(s)}${modelOf(s) !== 'Auto' ? ` · ${modelOf(s)}` : ''} · ${group(s) === 'with' ? 'SP+Vertesia' : s.content_system}`;
       const tw = short.length * 6.1 + 6, th = 13;
       let chosen = null;
       for (const [dx, dy, anchor] of offsets) {
@@ -1209,7 +1212,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const fams = [...seen.values()].filter(fm => !fm.assistant);
     const asst = [...seen.values()].filter(fm => fm.assistant);
     const dot = fm => `<span><i class="sdot" style="--c:${fm.color}"></i>${esc(fm.label)}</span>`;
-    $('#slegend').innerHTML = (fams.length ? `<span class="muted">Vertesia agent · Vertesia index, by model:</span>${fams.map(dot).join('')}` : '')
+    $('#slegend').innerHTML = (fams.length ? `<span class="muted">Vertesia agent · Vertesia context layer, by model:</span>${fams.map(dot).join('')}` : '')
       + asst.map(dot).join('')
       + '<span><i class="sdot" style="background:transparent;border:2px solid var(--gold)"></i>Pareto frontier (full stack)</span>'
       + (hasArrows ? '<span class="muted">Dashed arrows: low → medium → high effort</span>' : '');
@@ -1217,7 +1220,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const fmtX = s => scatter.x === 'cost' ? fmtUsd(s.cost_per_q_usd)
       : scatter.x === 'tokens' ? kt(s.input_tokens_per_q)
       : scatter.x === 'latency' ? fmtT(s.median_s) : `${s.tool_calls_mean} tools`;
-    const shortLayer = s => group(s) === 'agent' ? 'Vertesia index' : group(s) === 'with' ? 'SP + Vertesia' : layerOf(s);
+    const shortLayer = s => group(s) === 'agent' ? 'Vertesia context layer' : group(s) === 'with' ? 'SP + Vertesia' : layerOf(s);
     const frontIds = new Set(frontier.map(p => p.id));
     $('#paretostrip').innerHTML = `<span class="plbl">★ Pareto stacks (${frontier.length} of ${pts.length})</span>`
       + frontier.map(s => `<span class="pchip"><i class="sdot" style="--c:${familyColor(s)}"></i><b>${esc(agentOf(s))} · ${esc(modelOf(s))}</b> <span class="muted">${esc(shortLayer(s))}</span> <span class="pm">${fmtX(s)} · ${yVal(s).toFixed(1)}</span></span>`).join('');
@@ -1364,16 +1367,16 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       let title = k, sub = '', delta = '';
       if (groupMode === 'layer') {
         const agents = [...new Set(members.map(agentOf))];
-        sub = k === 'Vertesia index' ? 'Vertesia agent; only the model changes' : agents.join(', ');
+        sub = k === 'Vertesia context layer' ? 'Vertesia agent; only the model changes' : agents.join(', ');
       } else if (k === 'Vertesia agent') {
-        sub = `on the Vertesia index · ${new Set(members.map(s => s.model_label)).size} models, only the model changes`;
+        sub = `on the Vertesia context layer · ${new Set(members.map(s => s.model_label)).size} models, only the model changes`;
       } else {
         const mods = [...new Set(members.map(modelOf))];
         sub = `${mods.join(', ')} · ${[...new Set(members.map(layerOf))].join(' / ')}`;
         const a = members.find(s => group(s) === 'alone'), w = members.find(s => group(s) === 'with');
         if (a && w) {
           const d = (view === 'overall' && metric === 'strict') ? (exactStrict(w) - exactStrict(a)) : (scoreOf(w) - scoreOf(a));
-          delta = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} with the Vertesia index`;
+          delta = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} with the Vertesia context layer`;
         }
       }
       return `<tr class="grp-row"><td colspan="9"><div class="grp"><b>${esc(title)}</b><span>${esc(sub)} · ${members.length} row${members.length > 1 ? 's' : ''}</span>${delta ? `<span class="gd">${esc(delta)}</span>` : ''}</div></td></tr>`;
