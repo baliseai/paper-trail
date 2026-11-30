@@ -288,11 +288,13 @@ def main():
         questions = [q for q in questions if q["id"] in wanted]
 
     done_by_key = {}
+    kept_outside = {}
     if os.path.exists(out_path):
         existing = json.load(open(out_path, "r", encoding="utf-8"))
         for a in existing.get("trials" if args.trials > 1 else "answers", []):
+            key = (a["id"], a.get("trial", 1))
+            kept_outside[key] = a
             if a.get("answer") or a.get("hit_time_limit"):
-                key = (a["id"], a.get("trial", 1))
                 done_by_key[key] = a
         print(f"Resuming {args.system_id}: {len(done_by_key)}/{len(questions) * args.trials} already done.", flush=True)
 
@@ -308,6 +310,9 @@ def main():
 
     def save_checkpoint():
         all_done = [done_by_key[(q["id"], t)] for (q, t) in tasks if (q["id"], t) in done_by_key]
+        # A subset run (--ids or --split) on an existing file keeps the answers it did not rerun.
+        selected = {(q["id"], t) for (q, t) in tasks}
+        all_done += [a for k, a in kept_outside.items() if k not in selected]
         traced = [a["timing"] for a in all_done if a.get("timing")]
         payload = {
             "system": {
