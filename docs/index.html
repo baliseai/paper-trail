@@ -574,6 +574,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <button class="chip" type="button" data-fscale="log" aria-pressed="true">Log X</button>
         <button class="chip" type="button" data-fscale="linear" aria-pressed="false">Linear X</button>
       </div>
+      <div class="seg tight pillbar" id="ffloor-seg" role="group" aria-label="Minimum score filter">
+        <button class="chip" type="button" data-ffloor="70" aria-pressed="true">≥ 70 Strict</button>
+        <button class="chip" type="button" data-ffloor="all" aria-pressed="false">All stacks</button>
+      </div>
     </div>
   </div>
   <div class="svg-wrap" id="scatterwrap">
@@ -1038,7 +1042,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   const fmtUsd = v => v == null ? '—' : v < 0.1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`;
 
   /* ---------- PARETO FRONTIER: SCORE AGAINST COST, TOKENS AND TIME ---------- */
-  const scatter = { x: 'cost', y: 'strict', scale: 'log' };
+  const scatter = { x: 'cost', y: 'strict', scale: 'log', floor: 70 };
   function renderScatter() {
     const W = 920, H = 390, M = { t: 26, r: 34, b: 48, l: 56 };
     const pw = W - M.l - M.r, ph = H - M.t - M.b;
@@ -1048,7 +1052,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const yVal = s => scatter.y === 'strict' ? s.score_wrong_minus1
       : scatter.y === 'score' ? s.score
       : (s.hardcore_strict ?? s.hardcore);
-    const pts = DATA.lb.systems.filter(s => xVal(s) != null && xVal(s) > 0 && yVal(s) != null);
+    const allPts = DATA.lb.systems.filter(s => xVal(s) != null && xVal(s) > 0 && yVal(s) != null);
+    const pts = scatter.floor ? allPts.filter(s => (s.score_wrong_minus1 ?? yVal(s)) >= scatter.floor) : allPts;
+    const hiddenLow = allPts.length - pts.length;
 
     const minX = Math.min(...pts.map(xVal)), maxX = Math.max(...pts.map(xVal));
     const useLog = scatter.scale === 'log';
@@ -1215,6 +1221,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     $('#slegend').innerHTML = (fams.length ? `<span class="muted">Vertesia agent · Vertesia context layer, by model:</span>${fams.map(dot).join('')}` : '')
       + asst.map(dot).join('')
       + '<span><i class="sdot" style="background:transparent;border:2px solid var(--gold)"></i>Pareto frontier (full stack)</span>'
+      + (hiddenLow > 0 ? `<span class="muted">(${hiddenLow} stack${hiddenLow === 1 ? '' : 's'} &lt; 70 Strict hidden)</span>` : '')
       + (hasArrows ? '<span class="muted">Dashed arrows: low → medium → high effort</span>' : '');
 
     const fmtX = s => scatter.x === 'cost' ? fmtUsd(s.cost_per_q_usd)
@@ -1276,6 +1283,12 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const b = e.target.closest('[data-fscale]'); if (!b) return;
     scatter.scale = b.dataset.fscale;
     $('#fscale-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderScatter();
+  };
+  $('#ffloor-seg').onclick = e => {
+    const b = e.target.closest('[data-ffloor]'); if (!b) return;
+    scatter.floor = b.dataset.ffloor === 'all' ? 0 : Number(b.dataset.ffloor);
+    $('#ffloor-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     renderScatter();
   };
 
