@@ -10,6 +10,7 @@ on:
       - "docs/data/submission-template.json"
       - "data/documents.parquet"
       - "GRADING.md"
+      - "CHANGELOG.md"
       - "scripts/download_documents.py"
       - "scripts/run_custom.py"
       - "scripts/grade_open.py"

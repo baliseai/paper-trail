@@ -214,6 +214,8 @@ tokens. Your answers stay private; only the grades are published.
 | `scripts/grade_open.py` | Scores your 25 open answers against the published ones with a language-model judge |
 | `scripts/validate_submission.py` | Validates submission JSON schema, IDs and open questions locally |
 | `docs/` | The website, served at baliseresearch.com/paper-trail/ |
+| `GRADING.md` | Published v2.1 rubric grading protocol and exact judge prompts |
+| `CHANGELOG.md` | Version history and score comparability notes across v1 and v2.1 |
 | `huggingface/README.md` | The Hugging Face dataset card, with the full description of the library, questions and columns |
 
 The document files themselves are not in this repository: they stay on nasa.gov, where NASA publishes them. The

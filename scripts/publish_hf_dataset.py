@@ -140,6 +140,7 @@ def stage_dataset(stage_dir: Path) -> None:
     copies = [
         (ROOT / "huggingface" / "README.md", stage_dir / "README.md"),
         (ROOT / "GRADING.md", stage_dir / "GRADING.md"),
+        (ROOT / "CHANGELOG.md", stage_dir / "CHANGELOG.md"),
         (ROOT / "LICENSE", stage_dir / "LICENSE"),
         (ROOT / "docs" / "data" / "submission-template.json", stage_dir / "submission-template.json"),
         (ROOT / "data" / "questions.parquet", stage_dir / "data" / "questions.parquet"),
