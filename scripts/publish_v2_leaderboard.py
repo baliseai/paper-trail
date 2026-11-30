@@ -73,9 +73,13 @@ STUDIO_HARNESS = "Vertesia Agent System"
 # Display names for the three layers of a row. `content_system` keeps its values for the published data's readers;
 # the page and the README tables show `harness_short` and `context_layer`.
 HARNESS_SHORT = {"Gemini Business": "Gemini Business", STUDIO_HARNESS: "Vertesia agent", "Claude.ai": "Claude.ai", "ChatGPT": "ChatGPT",
-                 "Microsoft 365 Copilot Chat": "Copilot Chat", "Microsoft 365 Copilot Cowork": "Copilot Cowork"}
+                 "Microsoft 365 Copilot Chat": "Copilot Chat", "Microsoft 365 Copilot Cowork": "Copilot Cowork",
+                 "OpenAI Responses API": "OpenAI Responses API", "Claude Code": "Claude Code"}
 CONTEXT_LAYER = {"Google Drive": "Google Drive search", "Vertesia": "Vertesia index", ALONE_SP: "SharePoint search",
-                 WITH_IDX: "SharePoint search + Vertesia index"}
+                 WITH_IDX: "SharePoint search + Vertesia index",
+                 "OpenAI Vector Store": "OpenAI Vector Store",
+                 "Amazon Bedrock Knowledge Base": "Bedrock Knowledge Base",
+                 "Amazon S3": "Amazon S3 (raw files)"}
 RERUN_NOTE = ("{n} of the 150 answers are second attempts: the first had read an output file an earlier run left in "
               "the library, or stopped at a connector sign-in.")
 
@@ -129,6 +133,43 @@ ASSISTANTS = [
                     "the rubric checks (for example that a document does not exist) is graded on that. Two "
                     "answers ran past 600 seconds (724 and 858) and were kept.",
          expect={"over_limit": 2}),
+]
+
+# Non-Vertesia API / CLI baselines (uniform 3,600 s limit, exact token reporting, test_method="API").
+BASELINES = [
+    dict(run="openai-filesearch-gpt-6.2-sol-medium-v21", id="openai-filesearch-gpt-6.2-sol-medium",
+         name="OpenAI Responses API file_search · GPT 6.2 Sol medium",
+         harness_label="OpenAI Responses API",
+         harness_detail="Responses API with hosted file_search tool, web search off",
+         model_label="GPT 6.2 Sol", model_detail="medium effort", reasoning_effort="medium",
+         content_system="OpenAI Vector Store",
+         retrieval="OpenAI file_search (max_num_results=50, default auto chunking, raw path attributes only)",
+         conditions="Raw-only upload of the 9,664 natively supported files (9,663 PDFs and 1 HTML uploaded with "
+                    ".html suffix); the 168 raster scans (.jpg/.tif in Old shared drive/misc tiffs/) were skipped "
+                    "as unsupported by OpenAI Vector Store file_search. Zero manual categorization or metadata edits.",
+         time_limit_s=STUDIO_TIME_LIMIT_S),
+    dict(run="claude-code-opus-5.5-medium-bedrock-kb-mcp-v21", id="claude-code-opus-5.5-bedrock-kb-mcp",
+         name="Claude Code · Claude Opus 5.5 medium (Bedrock KB MCP)",
+         harness_label="Claude Code",
+         harness_detail="Headless claude -p, built-in file/bash/web tools disabled, AWS Bedrock KB Retrieval MCP Server only",
+         model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
+         content_system="Amazon Bedrock Knowledge Base",
+         retrieval="Official AWS Labs Bedrock KB Retrieval MCP Server over Amazon S3 Vectors (Titan Text Embeddings V2, default chunking)",
+         conditions="Bedrock Knowledge Base synced directly from the raw 9,832-file S3 bucket with default parsing "
+                    "and chunking (zero manual categorization or metadata edits): 8,976 files indexed; 856 ignored "
+                    "natively (168 unsupported .jpg/.tif scans plus 688 image-only scanned PDFs with no text layer).",
+         time_limit_s=STUDIO_TIME_LIMIT_S),
+    dict(run="claude-code-opus-5.5-medium-s3-v21", id="claude-code-opus-5.5-s3",
+         name="Claude Code · Claude Opus 5.5 medium (Amazon S3)",
+         harness_label="Claude Code",
+         harness_detail="Headless claude -p in a fresh wiped temp directory per question, web search off",
+         model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
+         content_system="Amazon S3",
+         retrieval="Read-only Amazon S3 access (aws s3 / boto3) with local pdftotext, pypdf, and tesseract; zero pre-indexing",
+         conditions="Exact 9,832-file raw folder tree synced to a private S3 bucket with zero pre-indexing or "
+                    "pre-extracted text. Each question runs in a fresh empty temp directory wiped immediately "
+                    "after completion.",
+         time_limit_s=STUDIO_TIME_LIMIT_S),
 ]
 
 # Anything matching these must never reach the public files.
@@ -431,6 +472,7 @@ def main() -> int:
                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S)
                   for slug, label in STUDIO_MODELS]
     candidates += [dict(a, time_limit_s=ASSISTANT_TIME_LIMIT_S) for a in ASSISTANTS]
+    candidates += [dict(b) for b in BASELINES]
 
     published_path = data_dir / "leaderboard.json"
     prior = load_json(published_path) if published_path.exists() else {}

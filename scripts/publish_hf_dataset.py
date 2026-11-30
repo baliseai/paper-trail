@@ -172,7 +172,7 @@ def push_dataset(stage_dir: Path, repo_id: str) -> None:
         repo_id=repo_id,
         repo_type="dataset",
         folder_path=str(stage_dir),
-        commit_message="Publish Paper Trail v2.1 dataset (150 questions, 9,832 raw NASA document manifest, 26-system Strict -1 rubric-v2 leaderboard)",
+        commit_message="Publish Paper Trail v2.1 dataset (150 questions, 9,832 raw NASA document manifest, v2.1 Strict -1 rubric-v2 leaderboard)",
     )
     print(f"Published: https://huggingface.co/datasets/{repo_id}")
 

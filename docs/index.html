@@ -481,7 +481,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="layerkey" aria-label="The three layers of each row">
       <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
       <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia index</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia index</span></div>
+      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia index</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia index</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span></div>
     </div>
   </details>
   <div class="controls">
@@ -524,6 +524,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
       <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
       <p><span class="tag with">SharePoint search + Vertesia index</span> Same library and assistant, plus a search tool over Vertesia’s index of the files, through a connector, app or plugin.</p>
+      <p><span class="tag ext">OpenAI Vector Store</span> Raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML; 168 .jpg/.tif scans skipped as unsupported) queried via OpenAI Responses API <code>file_search</code> (<code>max_num_results=50</code>, default chunking, web search off).</p>
+      <p><span class="tag ext">Bedrock Knowledge Base</span> Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced over the raw 9,832-file S3 bucket (8,976 indexed; 856 ignored natively as unsupported images or image-only PDFs), queried via Claude Code connected exclusively to AWS’s official Bedrock KB Retrieval MCP Server.</p>
     </div>
     <div class="rowdefs">
       <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored <b>65.0 Strict (−1)</b> (71.0 no-penalty) on the first attempt and <b>66.7 Strict (−1)</b> (76.0 no-penalty; 74.8 no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
@@ -957,7 +959,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   const layerOf = s => s.context_layer || LAYER_OF[s.content_system] || s.content_system;
   const modelOf = s => s.model_label === 'Not disclosed' ? 'Auto' : s.model_label;
   const layerTag = s => `<span class="tag ${group(s)}" title="${esc(s.retrieval)}">${esc(layerOf(s))}</span>`;
-  const LAYER_ORDER = ['Vertesia index', 'SharePoint search + Vertesia index', 'SharePoint search', 'Google Drive search'];
+  const LAYER_ORDER = ['Vertesia index', 'SharePoint search + Vertesia index', 'SharePoint search', 'Google Drive search', 'Amazon S3 (raw files)', 'Bedrock Knowledge Base', 'OpenAI Vector Store'];
   const FAM_PALETTE = ['#2a6f97', '#a25236', '#1b6e53', '#7b4b94', '#c97b2b', '#4d6b53', '#8c4a6b', '#3a7d8c'];
   function familyMeta(s) {
     const g = group(s);

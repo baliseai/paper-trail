@@ -58,7 +58,9 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 23 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 40.3 | 59.7 | 22.7 | 38.8 | 76 / 27 / 29 / 18 | 56 | — | — |
 | 24 | GPT 6.2 | ChatGPT | medium | SharePoint search | 30.7 | 56.7 | 9.1 | 31.6 | 70 / 30 / 39 / 11 | 35 | — | — |
 | 25 | Auto | Copilot Chat | — | SharePoint search | 21.7 | 51.7 | -13.6 | 25.2 | 64 / 27 / 45 / 14 | 32 | — | — |
-| 26 | Auto | Copilot Cowork | — | SharePoint search | -6.3 | 13.7 | -27.3 | -10.8 | 11 / 19 / 30 / 90 | 23 | — | — |
+| 26 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 19.0 | 51.0 | -13.6 | 17.6 | 59 / 35 / 48 / 8 | 45 | 672K | 4.6K |
+| 27 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 18.7 | 49.3 | -40.9 | 18.0 | 58 / 32 / 46 / 14 | 37 | 71K | 1.0K |
+| 28 | Auto | Copilot Cowork | — | SharePoint search | -6.3 | 13.7 | -27.3 | -10.8 | 11 / 19 / 30 / 90 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
@@ -73,6 +75,8 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
   use, through a connector, app or plugin.
 - The same assistants on **SharePoint search** alone: only their own SharePoint search.
 - **Gemini Business** used Gemini 4 Neon and native **Google Drive search** in a fresh chat per question. The shared drive held all 9,832 release files. Web search and the Vertesia connector were off.
+- **OpenAI Responses API** on **OpenAI Vector Store**: `GPT 6.2 Sol` (medium effort) using hosted `file_search` (`max_num_results=50`, default auto chunking, web search off). Raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML); the 168 `.jpg`/`.tif` scans in `Old shared drive/misc tiffs/` were skipped as unsupported by OpenAI Vector Store.
+- **Claude Code** on **Bedrock Knowledge Base**: `Claude Opus 5.5` (medium effort) via headless `claude -p` connected exclusively to AWS's official Bedrock KB Retrieval MCP Server (built-in file/bash/web tools disabled) over an Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced from the raw 9,832-file S3 bucket (`8,976` indexed; `856` ignored natively as unsupported raster scans or image-only PDFs).
 
 **Run conditions.**
 
@@ -89,7 +93,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 
 The assistants do not report token use, so their rows show none. Per-question grades are published for the 25 open
 questions only; for the 125 held-out questions only aggregates are. `data/leaderboard.parquet` holds the current
-26-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
+28-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
 earlier grader) and is not comparable with this table.
 
 **Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **65.0 Strict (−1)** (`71.0` no-penalty) on the first attempt and **66.7 Strict (−1)** (`76.0` no-penalty; `74.8` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
@@ -205,7 +209,7 @@ tokens. Your answers stay private; only the grades are published.
 |---|---|
 | `data/questions.parquet` | 150 questions; answer, source files and note for the 25 open ones only |
 | `data/documents.parquet` | 9,832 library files: raw path, nasa.gov URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `data/leaderboard.parquet` | One row per v2.1 configuration (26 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
+| `data/leaderboard.parquet` | One row per v2.1 configuration (28 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
 | `data/results.parquet` | Legacy v1 per-question grades (23 × 103 baseline, earlier holistic grader; not comparable with v2.1) |
 | `data/previously-published.json` | Every question whose answer has been published; none may be held out |
 | `submission-template.json` | The 150-question file to fill in and send |
