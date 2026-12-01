@@ -144,11 +144,12 @@ def fig_layers():
         if mode == "pair":
             lo, hi = min(v1, v2), max(v1, v2)
             delta = v2 - v1
+            close = (hi - lo) < 2.0
             ax.plot([lo, hi], [y, y], color=col, lw=3.0, alpha=0.35, solid_capstyle="round", zorder=2)
-            ax.scatter([v1], [y], color="#ffffff", edgecolor=col, s=48, lw=1.7, zorder=4)
-            ax.scatter([v2], [y], color=col, edgecolor="#ffffff", s=58, lw=0.9, zorder=5)
-            ax.text(lo - 2.0, y, f"{lo:.1f}", ha="right", va="center", fontsize=7.6, color="#333333")
-            ax.text(hi + 2.0, y, f"{hi:.1f}", ha="left", va="center", fontsize=7.6, fontweight="bold", color=col)
+            ax.scatter([v1], [y], color="#ffffff", edgecolor=col, s=36 if close else 48, lw=1.6, zorder=4)
+            ax.scatter([v2], [y], color=col, edgecolor="#ffffff", s=44 if close else 58, lw=0.9, zorder=5)
+            ax.text(lo - (2.4 if close else 2.0), y, f"{lo:.1f}", ha="right", va="center", fontsize=7.6, color="#333333")
+            ax.text(hi + (2.4 if close else 2.0), y, f"{hi:.1f}", ha="left", va="center", fontsize=7.6, fontweight="bold", color=col)
             dstr = f"{delta:+.1f}" if abs(delta) >= 0.05 else "0.0"
             ax.text(127.0, y, dstr, ha="right", va="center", fontsize=8.1, fontweight="bold", color=col)
         else:
@@ -202,14 +203,16 @@ def fig_deadline():
         ax.scatter([full], [yi], color=C_EVERGREEN, s=44, zorder=4, label="60-min cap (observed)" if yi == 0 else "")
         ax.scatter([c600], [yi], color="#ffffff", edgecolor=C_CLAY, lw=1.6, s=46, zorder=5,
                    label="Retrospective ≤10-min bound" if yi == 0 else "")
-        ax.text(c600 - 1.2, yi, f"{c600:.1f}", ha="right", va="center", fontsize=7.5, color=C_CLAY, fontweight="bold")
-        ax.text(full + 1.2, yi, f"{full:.1f}  ({over} >10m)", ha="left", va="center", fontsize=7.4, color="#333333")
+        ax.text(c600 - 1.2, yi, f"{c600:.1f}", ha="right", va="center", fontsize=7.5, color=C_CLAY, fontweight="bold", zorder=6)
+        ax.text(full + 1.2, yi, f"{full:.1f}  ({over} >10m)", ha="left", va="center", fontsize=7.4, color="#333333",
+                bbox=dict(boxstyle="square,pad=0.06", facecolor="#ffffff", edgecolor="none", alpha=0.92), zorder=6)
 
     by_id = {s["id"]: s for s in SYSTEMS}
     cl_vert = exact_strict(by_id["claude-vertesia"])
-    ax.axvline(cl_vert, color=C_GOLD, ls=":", lw=1.4, zorder=1)
-    ax.text(cl_vert - 0.7, 0.25, f"Claude.ai + index (10m): {cl_vert:.1f}", ha="right", va="bottom",
-            fontsize=7.3, color="#9a5c0a", fontweight="bold")
+    ax.axvline(cl_vert, color=C_GOLD, ls=":", lw=1.3, zorder=1)
+    ax.text(cl_vert - 0.8, 0.32, f"Claude.ai + index (10m): {cl_vert:.1f}", ha="right", va="bottom",
+            fontsize=7.2, color="#9a5c0a", fontweight="bold",
+            bbox=dict(boxstyle="square,pad=0.08", facecolor="#ffffff", edgecolor="none", alpha=0.92), zorder=6)
 
     ax.set_yticks(y)
     ax.set_yticklabels([s["model_label"] for s in api], fontsize=8.0)
@@ -232,7 +235,32 @@ def fig_kinds():
     kinds = ["1", "2", "3", "4", "5"]
     kind_labels = ["K1: Find fact\n(n=25)", "K2: Read clause\n(n=25)", "K3: Count / list\n(n=40)",
                    "K4: Cross-library\n(n=27)", "K5: Find & act\n(n=33)"]
+    priv_g = ROOT.parent / "paper-trail-private" / "grades"
+    run_map = {
+        "gemini-drive": "gemini-business-neon-drive-v21",
+        "claude-vertesia": "claude-opus-5.5-medium-vertesia-v21",
+        "claude-alone": "claude-opus-5.5-medium-sharepoint-v21",
+        "chatgpt-vertesia": "chatgpt-6.2-medium-vertesia-v21",
+        "chatgpt-alone": "chatgpt-6.2-medium-sharepoint-v21",
+        "copilot-chat-vertesia": "copilot-chat-vertesia-v21",
+        "copilot-chat-alone": "copilot-chat-alone-v21",
+        "copilot-cowork-vertesia": "copilot-cowork-vertesia-v21",
+        "copilot-cowork-alone": "copilot-cowork-alone-v21",
+        "openai-filesearch-gpt-6.2-sol-medium": "openai-filesearch-gpt-6.2-sol-medium-v21",
+        "claude-code-opus-5.5-bedrock-kb-mcp": "claude-code-opus-5.5-medium-bedrock-kb-mcp-v21",
+        "claude-code-opus-5.5-s3": "claude-code-opus-5.5-medium-s3-v21",
+    }
+
     def _kmean(sub, k):
+        if priv_g.exists():
+            pts = []
+            for s in sub:
+                stem = run_map.get(s["id"], s["id"] + "-v21r4")
+                gp = priv_g / f"{stem}.rubric.private.json"
+                if gp.exists():
+                    pts.extend(float(g["strict_points"]) for g in json.loads(gp.read_text())["grades"] if str(g["kind"]) == k)
+            if pts:
+                return 100.0 * sum(pts) / len(pts)
         return float(np.mean([s["by_kind_strict"][k] for s in sub]))
 
     v_grp = [s for s in SYSTEMS if s["context_layer"] == "Vertesia context layer"]
@@ -263,11 +291,11 @@ def fig_kinds():
     ax.axhline(0, color="#c9c4b8", lw=0.9, zorder=1)
     offsets_map = {
         "Vertesia context layer": [6.5, 6.5, 6.2, 6.5, 6.5],
-        "SharePoint + Vertesia context": [0.0, 0.0, 6.2, 6.0, 0.0],
-        "Raw Amazon S3 (Claude Code)": [-8.0, 0.0, 6.2, 0.0, 6.5],
+        "SharePoint + Vertesia context": [0.0, 0.0, 6.2, -7.2, 0.0],
+        "Raw Amazon S3 (Claude Code)": [-7.2, 0.0, 6.2, 0.0, 6.5],
         "Google Drive search": [0.0, -8.0, 6.2, 0.0, -8.0],
         "SharePoint search": [-7.0, -7.2, 7.0, -7.2, 6.8],
-        "Managed Vector RAG (OpenAI/Bedrock)": [7.0, 6.5, -7.8, -7.5, -7.5],
+        "Managed Vector RAG (OpenAI/Bedrock)": [-7.0, 6.5, -7.8, -7.5, -7.5],
     }
     for label, cl, col, mk, ls in layers:
         means = exact_means[cl]
@@ -328,10 +356,10 @@ def fig_pareto():
                     color=C_EVERGREEN if is_f else C_SLATE, edgecolors="#ffffff", lw=0.8, zorder=4)
 
     cost_labels = {
-        "studio-deepseek-v4.1-flash-medium": ("DeepSeek V4.1 Flash\n($0.031)", (8, 3), "left"),
-        "studio-mistral-large-4.0-medium": ("Mistral 4.0\n($0.18)", (-7, -8), "right"),
-        "studio-qwen4-max-medium": ("Qwen 4 Max ($0.22)", (-7, 7), "right"),
-        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5 ($0.23)", (8, -6), "left"),
+        "studio-deepseek-v4.1-flash-medium": ("DeepSeek V4.1 Flash\n($0.031)", (7, -6), "left"),
+        "studio-mistral-large-4.0-medium": ("Mistral 4.0 ($0.18)", (-8, 5), "right"),
+        "studio-qwen4-max-medium": ("Qwen 4 Max ($0.22)", (-8, 7), "right"),
+        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5 ($0.23)", (8, -5), "left"),
         "studio-claude-opus-5.5-medium": ("Opus 5.5 ($0.54)", (-8, -5), "right"),
         "studio-gemini-4-neon-medium": ("Neon ($0.63)", (-8, 5), "right"),
         "studio-gemini-4-hydrogen-medium": ("Hydrogen ($0.65)", (8, 4), "left"),
@@ -405,7 +433,7 @@ def fig_pareto():
         "claude-vertesia": ("Claude.ai + Ctx (68s)", (-6, -34), "center"),
         "studio-claude-opus-5.5-medium": ("Opus (80s)", (0, 21), "center"),
         "studio-claude-fable-5.2-medium": ("Fable (99s)", (10, 11), "left"),
-        "studio-gemini-4-neon-medium": ("Neon (175s)", (8, 3), "left"),
+        "studio-gemini-4-hydrogen-medium": ("Hydrogen (179s)", (8, 3), "left"),
         "studio-gemini-4-carbon-medium": ("Carbon (507s)", (-8, -12), "right"),
         "claude-code-opus-5.5-s3": (f"Claude Code · S3\n(376s, {exact_strict(by_lat['claude-code-opus-5.5-s3']):.1f})", (-4, -18), "center"),
         "gemini-drive": ("Gemini · Drive (212s)", (-6, -12), "right"),
