@@ -381,15 +381,16 @@ tr.open .caret{transform:rotate(90deg)}
 
 /* tokens */
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 22px;display:grid;gap:8px}
-.crow{display:grid;grid-template-columns:225px minmax(0,1fr) 138px;gap:12px;align-items:center;font-size:13.5px}
+.crow{display:grid;grid-template-columns:260px minmax(0,1fr) 138px;gap:12px;align-items:center;font-size:13.5px}
 .crow .lbl{min-width:0}
 .crow .lbl small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.crow .lbl small.stack{color:var(--ink-2);font-weight:500;white-space:normal}
 .cbar{height:15px;display:flex;border-radius:3px;overflow:hidden;background:var(--soft)}
 .cbar i{display:block;height:100%}
 .crow .val{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .crow .val small{display:block;color:var(--muted);font-size:11.5px}
 @media (max-width:640px){.crow{grid-template-columns:minmax(0,1fr) 92px}.crow .cbar{grid-column:1/-1;grid-row:2}}
-.axis{display:grid;grid-template-columns:225px minmax(0,1fr) 138px;gap:12px;font:11.5px var(--f-body);font-variant-numeric:tabular-nums;color:var(--muted)}
+.axis{display:grid;grid-template-columns:260px minmax(0,1fr) 138px;gap:12px;font:11.5px var(--f-body);font-variant-numeric:tabular-nums;color:var(--muted)}
 .axis div{display:flex;justify-content:space-between}
 @media (max-width:640px){.axis{display:none}}
 
@@ -479,9 +480,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <details class="layerkey-details" id="layerkey-details">
     <summary>How to read the three layers (Agent / harness · Model · Context layer)</summary>
     <div class="layerkey" aria-label="The three layers of each row">
-      <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
+      <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, an external API/CLI harness (Claude Code, OpenAI Responses API), or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
       <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia context layer</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia context layer</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span></div>
+      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia context layer</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia context layer</span><span class="tag ext">Amazon S3 (raw files)</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span></div>
     </div>
   </details>
   <div class="controls">
@@ -524,6 +525,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
       <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
       <p><span class="tag with">SharePoint search + Vertesia context layer</span> Same library and assistant, plus a search tool over Vertesia’s context layer, through a connector, app or plugin.</p>
+      <p><span class="tag ext">Amazon S3 (raw files)</span> Exact 9,832-file raw folder tree synced to a private S3 bucket with zero pre-indexing or pre-extracted text. Claude Code runs headlessly (<code>claude -p</code>, web search off) in a fresh empty temp directory wiped after every question, using read-only <code>aws s3</code> / <code>boto3</code> plus local <code>pdftotext</code>, <code>pypdf</code>, and <code>tesseract</code>.</p>
       <p><span class="tag ext">OpenAI Vector Store</span> Raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML; 168 .jpg/.tif scans skipped as unsupported) queried via OpenAI Responses API <code>file_search</code> (<code>max_num_results=50</code>, default chunking, web search off).</p>
       <p><span class="tag ext">Bedrock Knowledge Base</span> Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced over the raw 9,832-file S3 bucket (8,976 indexed; 856 ignored natively as unsupported images or image-only PDFs), queried via Claude Code connected exclusively to AWS’s official Bedrock KB Retrieval MCP Server.</p>
     </div>
@@ -639,7 +641,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="tokens">
   <div class="head">
     <h2>Input tokens per question</h2>
-    <p>Vertesia agent runs only: the assistants do not report tokens.</p>
+    <p>All API-instrumented stacks (Vertesia agent and external API / CLI baselines); browser assistants do not report tokens.</p>
   </div>
   <div class="controls">
     <div class="seg tight pillbar" id="toksort-seg" role="group" aria-label="Sort token chart">
@@ -1700,7 +1702,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     for (const r of rows) {
       const seg = [[r.fresh, '--seg-new'], [r.read, '--seg-read']].map(([v, c]) => `<i style="width:${(100 * v / scale).toFixed(2)}%;background:var(${c})"></i>`).join('');
       const lbl = `${r.sys.model_label}${r.sys.reasoning_effort ? ', ' + r.sys.reasoning_effort : ''}`;
-      html += `<div class="crow"><div class="lbl">${esc(lbl)}<small>strict ${r.sys.score_wrong_minus1.toFixed(1)} · ${r.steps} steps · ${kt(r.out)} output${r.n < 135 ? ` · n=${r.n}` : ''}</small></div>
+      const stackLine = group(r.sys) === 'agent' ? '' : `<small class="stack">${esc(agentOf(r.sys))} · ${esc(layerOf(r.sys))}</small>`;
+      html += `<div class="crow"><div class="lbl">${esc(lbl)}${stackLine}<small>strict ${r.sys.score_wrong_minus1.toFixed(1)} · ${r.steps} steps · ${kt(r.out)} output${r.n < 135 ? ` · n=${r.n}` : ''}</small></div>
         <div class="cbar">${seg}</div><div class="val">${kt(r.total)} input<small>${kt(r.total * r.n / r.correct)} per correct</small></div></div>`;
     }
     $('#costchart').innerHTML = html;
