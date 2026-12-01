@@ -57,7 +57,7 @@ def build_parquets() -> None:
             "solved_of": int(n_sys) if is_open else None,
             "answer": q.get("answer") if is_open else None,
             "source_files": q.get("source_files") if is_open else None,
-            "answer_note": q.get("answer_note") if is_open else None,
+            "answer_note": (q.get("answer_note") or q.get("note")) if is_open else None,
         })
     pq.write_table(pa.Table.from_pylist(q_rows), ROOT / "data" / "questions.parquet")
     print(f"Wrote data/questions.parquet ({len(q_rows)} rows; 25 open, {len(q_rows) - 25} held-out, 0 leaks)")

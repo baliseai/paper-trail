@@ -209,7 +209,7 @@
   "split": "open",
   "hardcore": false,
   "solved_by": 17,
-  "answer": "32 agreement files name The Boeing Company as party: LaRC 8, KSC 7, WSTF 4, ARC 4, GRC 4, AFRC 3, HQ 1, MSFC 1.",
+  "answer": "32 agreement files name The Boeing Company as party (14 in force on 23 Nov 2026): LaRC 8, KSC 7, WSTF 4, ARC 4, GRC 4, AFRC 3, HQ 1, MSFC 1.",
   "source_files": [
    "Agreements/Active/GRC/32927_SAA3-1687.pdf",
    "Agreements/Active/GRC/38404_SAA3-1761.pdf",
@@ -244,7 +244,7 @@
    "Agreements/Umbrella and annexes/Boeing/39636_KCA-4735-5 Rev Basic.pdf",
    "Agreements/Umbrella and annexes/Boeing/39639_KCA-4735-6 Rev Basic.pdf"
   ],
-  "note": "38804 (HQ unfunded tipping-point SAA) is registered HQ; its text points to a performing center (read as JSC by the parser). Counting by performing center would give HQ 0 / JSC 1."
+  "note": "Accepts all-files (~32) or labelled in-force (~14). PAM 38804 is an HQ-issued ACO unfunded SAA with MSFC technical participation; folding WSTF under JSC or attributing 38804 to MSFC/JSC is accepted."
  },
  {
   "id": "M25",
@@ -366,8 +366,10 @@
   "split": "open",
   "hardcore": false,
   "solved_by": 27,
-  "answer": "No. None of the 799 audit files (668 with a text layer, 131 OCRed) mentions Embraer.",
-  "source_files": [],
+  "answer": "No. None of the 799 audit files in Audit/ mentions Embraer (the Embraer icing-tunnel agreement BR01581_72550 in Agreements/International/ was signed August 17, 2026).",
+  "source_files": [
+   "Agreements/International/BR01581_72550.pdf"
+  ],
   "note": "Negative existence: none of the 799 audit files mentions Embraer."
  },
  {
@@ -480,7 +482,7 @@
   "split": "open",
   "hardcore": false,
   "solved_by": 28,
-  "answer": "Three reimbursable Space Act Agreement files across two centers: NASA Glenn (GRC) umbrella SAA3-1889 (43849, aeronautical R&D/propulsion, runs to Jan 2031) plus Annex 1 SAA3-1889-01 (43850, NPSS gas-turbine performance/weight tool, ,196), and NASA Marshall (MSFC) umbrella SAA8-2544529 (44529, commercial space transportation technical exchange and testing).",
+  "answer": "Three Space Act Agreement files across two centers (two reimbursable at GRC, one non-reimbursable at MSFC): NASA Glenn (GRC) reimbursable umbrella SAA3-1889 (PAM 43849, aeronautical R&D/propulsion, runs to Jan 2031) plus reimbursable Annex 1 SAA3-1889-01 (PAM 43850, NPSS gas-turbine performance/weight tool, $85,196), and NASA Marshall (MSFC) non-reimbursable umbrella SAA8-2544529 (PAM 44529, commercial space transportation technical exchange, runs to Dec 2030).",
   "source_files": [
    "Agreements/Active/GRC/43849_SAA3-1889.pdf",
    "Agreements/Active/GRC/43850_SAA3-1889-01.pdf",
@@ -575,7 +577,7 @@
   "split": "open",
   "hardcore": false,
   "solved_by": 27,
-  "answer": "13 annexes (KCA-4726-1 to -13) under umbrella 37728 (KSC, $0); as printed they total $319,414,151.99; Annex 2 (38149) $314,684,615. Annex 10 (42328) ended 30 Sep 2026 and prints $124,921.27. Umbrella and annexes 1-7 in Umbrella and annexes/United Launch Alliance/, 8-13 in Active/KSC/; annex 3 file named 38150_KCA-4276-3.",
+  "answer": "13 annexes (KCA-4726-1 to -13) under umbrella 37728 (KSC, $0); as printed they total $319,414,151.11 (~$319.4M; $319,289,230.72 across the 12 in-force annexes after Annex 10 PAM 42328, $124,920.39, ended 30 Sep 2026). Annex 2 (38149) accounts for $314,684,615. Umbrella and annexes 1\u20137 sit in Umbrella and annexes/United Launch Alliance/, 8\u201313 in Active/KSC/ (Annex 3 filename has typo 38150_KCA-4276-3).",
   "source_files": [
    "Agreements/Active/KSC/38155_KCA-4726-8 Rev Basic.pdf",
    "Agreements/Active/KSC/38156_KCA-4726-9 Rev Basic.pdf",
@@ -908,11 +910,14 @@
   "question": "do we have a procurement contract with bechtel and what is its ceiling",
   "split": "open",
   "hardcore": false,
-  "answer": "Yes. Contract 80KSC019C0013 with Bechtel National, Inc. for Mobile Launcher 2 (ML2) Phase Two design-build at Kennedy Space Center; contract value/ceiling $383,021,194.",
+  "answer": "Yes. Contract 80KSC019C0013 with Bechtel National, Inc. for Mobile Launcher 2 (ML-2) design-build at Kennedy Space Center. The FOIA base contract (SF 1442 Block 22 / Section B) sets an initial CPIF award value of $383,021,194 (not an IDIQ ceiling); subsequent NASA OIG reports document modified contract growth to ~$1.1B (IG-24-016, May 2024) and ~$1.6B by the February 2026 stop-work order (ML-26-002, June 2026).",
   "source_files": [
-   "Procurement/Contracts (FOIA reading room)/contract_80ksc019c0013.pdf"
+   "Procurement/Contracts (FOIA reading room)/contract_80ksc019c0013.pdf",
+   "Audit/2024/ig-24-016.pdf",
+   "Audit/2026/interim-memo-ml-26-002-nasas-management-of-programs-and-projects-after-mission-termination-artemis-campaign-systems.pdf"
   ],
-  "solved_by": 17
+  "solved_by": 17,
+  "note": "Accepts $383,021,194 from the FOIA base contract and/or explaining that Block 22 states the initial award value while OIG audits report later modified contract growth (~$1.1B in IG-24-016; ~$1.6B in ML-26-002)."
  },
  {
   "id": "P3",
@@ -991,7 +996,7 @@
   "question": "for mishap reporting, is NPR 8621.1D still the latest word or did an interim directive update it, and what changed",
   "split": "open",
   "hardcore": false,
-  "answer": "No\u2014NASA Interim Directive NID 8621.157 (amendment to NPR 8621.1D, updated w/Change 4, Office of Safety and Mission Assurance) updated it; effective July 28, 2026 and expires July 28, 2027.",
+  "answer": "No \u2014 NASA Interim Directive NID 8621.157 (effective July 28, 2026 through July 28, 2027, Office of Safety and Mission Assurance) amended NPR 8621.1D w/Change 4. It clarified: (1) application of NPR 8621.1D to human spaceflight with a human-spaceflight mishap/close-call description, (2) that Appendix C Test-Induced Damage does not apply to human spaceflight, (3) mishap/close-call declaration roles and decision-making (Mission Directorate AA or Center Director with Technical Authority concurrence), and (4) timely declaration within 24 hours of the unplanned event or completion of life-protecting contingency operations.",
   "source_files": [
    "Policy and guidance/N_PR_8621_001D_.pdf",
    "Policy and guidance/NID_8621_157_.pdf"
@@ -1086,7 +1091,8 @@
    "Agreements/Active/HQ/35525_Signed_Artemis_Imagery_SAA.pdf",
    "Agreements/Active/HQ/30043_TWH_NIOSH_agreement_signed_March_18_2019.pdf"
   ],
-  "solved_by": 22
+  "solved_by": 22,
+  "note": "Flagging or including Active/HQ files 38804 (Boeing ACO unfunded SAA, milestone schedule ended ~late 2024 / Sep 2026) or 45565 (Chabot Annex 4, whose on-file parent umbrella 34094 expired 2026-02-08) alongside the 7 unambiguously expired files is accepted without penalty."
  },
  {
   "id": "P21",
@@ -1186,9 +1192,13 @@
   "question": "what did the 2026/2027 ig audit of nasa's aerosciences evaluation and test capabilities portfolio (ig-27-002) find, and which commercial partners have active wind-tunnel or icing-tunnel agreements with glenn or ames",
   "split": "open",
   "hardcore": false,
-  "answer": "IG-27-002 (Nov 17, 2026) examines NASA's aging (~70-year-old) national wind-tunnel portfolio under AETC. Active GRC/ARC wind-tunnel and icing-tunnel partners include Embraer (GRC IRT), Rolls-Royce (GRC IRT 44252), GE Aerospace (GRC icing/wind tunnel 42132/SAA3-1851), Boeing (ARC wind tunnel), Dynetics (ARC wind tunnel 34898).",
+  "answer": "IG-27-002 (Nov 17, 2026) found NASA's ~70-year-old AETC portfolio (12 major wind tunnels, ~$158M/yr operating cost) suffers growing maintenance backlogs, unexpected failures, rising testing fees, and a 2025 strategic narrowing from 26 wind tunnels to 2 agency-essential tunnels without a funded disposition plan (making 4 recommendations). Active commercial wind-tunnel / icing-tunnel agreements at Glenn or Ames include Embraer (BR01581_72550, GRC IRT), Rolls-Royce (44252_SAA3-1892-01, GRC IRT), and GE Aerospace (42132_SAA3-1851 & 42133_SAA3-1851-01, GRC icing/wind tunnels), with Northrop Grumman (36020_SAA3-1724, GRC propulsion wind tunnels) also active (Dynetics 34898 and Boeing ARC umbrella 29380 are expired).",
   "source_files": [
-   "Audit/final-report-ig-27-002-nasas-aerosciences-evaluation-and-test-capabilities-portfolio.pdf"
+   "Audit/final-report-ig-27-002-nasas-aerosciences-evaluation-and-test-capabilities-portfolio.pdf",
+   "Agreements/International/BR01581_72550.pdf",
+   "Agreements/Umbrella and annexes/Rolls-Royce/44252_SAA3-1892-01.pdf",
+   "Agreements/Active/HQ/42132_SAA3-1851.pdf",
+   "Agreements/_To file/42133_SAA3-1851-01.pdf"
   ],
   "solved_by": 23
  },
@@ -1207,8 +1217,13 @@
   "question": "before we review new icing work at glenn, which active agreements use the icing research tunnel AND how many historical technical reports mentioning icing do we hold in Technical Reports (and which center and decade have the most)",
   "split": "open",
   "hardcore": false,
-  "answer": "Active GRC IRT agreements include Embraer (BR01581_72550), Rolls-Royce (44252_SAA3-1892-01), GE Aerospace (SAA3-1851). Technical Reports/ holds 48 reports matching 'icing'; top center is GRC (11, then KSC 8, CDMS 7) and top decade is 1990s (18, then 2000s 14, 1980s 13).",
-  "source_files": [],
+  "answer": "Active GRC Icing Research Tunnel (IRT) agreements: Embraer (BR01581_72550), Rolls-Royce (44252_SAA3-1892-01), and GE Aerospace (42132_SAA3-1851 & Annex 1 42133_SAA3-1851-01). In Technical Reports/, 48 reports match whole-word 'icing' (~53 including OCR scans; ~160\u2013177 if substring matches like 'servicing' are not filtered); on whole-word 'icing', top folder center is GRC (11, then KSC 8, CDMS 7; or LaRC on authoring-center metadata) and top decade is the 1990s (18, then 2000s 14, 1980s 13).",
+  "source_files": [
+   "Agreements/International/BR01581_72550.pdf",
+   "Agreements/Umbrella and annexes/Rolls-Royce/44252_SAA3-1892-01.pdf",
+   "Agreements/Active/HQ/42132_SAA3-1851.pdf",
+   "Agreements/_To file/42133_SAA3-1851-01.pdf"
+  ],
   "solved_by": 18
  },
  {
@@ -1218,9 +1233,14 @@
   "question": "we have active agreements on thermal protection systems (like canopy aerospace, relativity, intuitive machines) - roughly how many technical reports on \"thermal protection\" are in Technical Reports and which two centers produced the most",
   "split": "open",
   "hardcore": false,
-  "answer": "117 reports in Technical Reports/ match the exact phrase 'thermal protection' (accept ~10% tolerance). Top two centers: MSFC (29) and JSC (17), followed by ARC (13) and KSC (12); top decade is 2000s (50).",
-  "source_files": [],
-  "solved_by": 16
+  "answer": "117 reports in Technical Reports/ match the phrase 'thermal protection' across full text including OCR (or ~85 when scanning only embedded native PDF text layers, as 32 older reports are image-only scans). By repository folder, the top two centers are MSFC (29; 21 native-text) and JSC (17; 15 native-text), followed by ARC (13) and KSC (12).",
+  "source_files": [
+   "Agreements/Active/ARC/42545_SAA2-403683-2_Canopy_Aerospace_R_A-2_Agreement_FE_20250528.pdf",
+   "Agreements/Umbrella and annexes/Relativity Space/45534_SAA2-403990_Relativity_RSAA_Agreement_FE_2026.06.08.pdf",
+   "Agreements/Active/MSFC/45684_45684_Intuitive_Machines_RSAA_UmbrellaFE.pdf"
+  ],
+  "solved_by": 16,
+  "note": "Accepts ~104\u2013128 (full-text index/OCR) or ~77\u201394 when described as an embedded native-text PDF scan."
  },
  {
   "id": "P36",
@@ -1237,7 +1257,7 @@
   "question": "what do NASA's FY25 and FY26 financial statement audits (ig-26-001 and ig-27-003) say about the audit opinion, auditor firm, and any material weaknesses or significant deficiencies",
   "split": "open",
   "hardcore": false,
-  "answer": "Both FY25 (IG-26-001, Jan 16, 2026) and FY26 (IG-27-003, Nov 13, 2026) received unmodified (clean) opinions with no material weaknesses and no reportable/significant noncompliance. Auditor changed from Ernst & Young LLP (FY25) to Sikich CPA LLC (FY26). EY reported one significant deficiency in FY25 (financial reporting oversight controls); Sikich reported no material weaknesses or reportable noncompliance in FY26.",
+  "answer": "Both FY25 (IG-26-001, Jan 16, 2026) and FY26 (IG-27-003, Nov 13, 2026) received unmodified (clean) opinions with zero material weaknesses and no reportable noncompliance. The independent auditor changed from Ernst & Young LLP (FY25) to Sikich CPA LLC (FY26). EY reported 1 significant deficiency in FY25 (financial reporting oversight controls over property/journal vouchers), whereas Sikich reported zero material weaknesses and zero significant deficiencies in FY26.",
   "source_files": [
    "Audit/2026/fy25-fsa-summary-ig-26-001.pdf",
    "Audit/2026/final-report-ig-27-003-fy-2026-financial-statement-audit-summary.pdf"
@@ -1326,10 +1346,46 @@
   "question": "produce a filing remediation table for the GRC and HQ agreements sitting in Agreements/_To file/ - give file path, partner, agreement number, reimbursable vs non-reimbursable, expiration date, and target folder (Active vs Expired)",
   "split": "open",
   "hardcore": false,
-  "answer": "34 files, centre as entered in the document. GRC 8 (named in the header): Active 6: 31344 Great Lakes Science Center (NR), 36290 Radian (R), 39760 Astrobotic (R), 42133 GE Annex (R), 42214 Rolls-Royce (R), 45423 Northwestern Annex (NR); Expired 2: 32093 Honeywell (R, 2 Dec 2025), 34260 Wright Electric (NR, 12 Jul 2024). HQ 26 (entered into by NASA at 300 E Street SW or signed by an HQ office): Active 12: 35587 AIAA (to 12 Jan 2027), 36578 Electra NC-2 annex, 36916 Supernal, 40494 Microsoft annex, 40730 Space Foundation, 41991 Orions Quest, 42088 Space ISAC annex, 43272 Age of Learning, 45020 August Interactive, and the STMD unfunded SAAs 45705 TEN ONE, 45710 Aerojet Rocketdyne, 45751 Advanced Space; Expired 14: 33056 Ellis, 33079 Uber annex, 33080 UNT, 33081 UNT annex, 33084 Zeva, 33145, 33159, 34991 ARINC annex, 35270, 36288, 37299, 37402, 38792 Lockheed Martin (unfunded, 30 Sep 2025), 40660 Jack and Jill (terminated 4 Jul 2025). All HQ files are non-reimbursable except the four unfunded ones.",
-  "answer_note": "Re-derived from the library documents on 28 Nov 2026 (34 files rather than the earlier 32-file register count; 40660 is a termination notice effective 4 Jul 2025, target Expired). Placing 45710 under GRC (its technical POC) is accepted; 31\u201335 rows with no wrong rows and correct folders is accepted.",
-  "source_files": [],
-  "solved_by": 2
+  "answer": "34 files under signing-office/party scope (or 22\u201325 under strict GRC/HQ party-header scope). GRC 8: Active 6 (31344 Great Lakes Science Center NR, 36290 Radian R, 39760 Astrobotic R, 42133 GE Annex R, 42214 Rolls-Royce R, 45423 Northwestern Annex NR) and Expired 2 (32093 Honeywell R 2 Dec 2025, 34260 Wright Electric NR 12 Jul 2024). HQ 26: Active 12 (35587 AIAA to 11 Jan 2027, 36578 Electra annex, 36916 Supernal, 40494 Microsoft annex, 40730 Space Foundation, 41991 Orions Quest, 42088 Space ISAC annex, 43272 Age of Learning, 45020 August Interactive, plus STMD unfunded SAAs 45705 TEN ONE, 45710 Aerojet Rocketdyne, 45751 Advanced Space) and Expired/Review 14 (33056 Ellis, 33079 Uber annex, 33080 UNT, 33081 UNT annex, 33084 Zeva, 33145, 33159, 34991 ARINC annex, 35270, 36288, 37299, 37402, 40660 Jack and Jill terminated 4 Jul 2025, plus 38792 Lockheed Martin unfunded SAA signed Apr 2023 with 'X years' clause and 24-month milestone schedule \u2014 Expired ~Apr 2025 or Unknown/Review).",
+  "answer_note": "Accepts 31\u201335 rows (signing-office/party scope) or 22\u201325 rows when explicitly scoped to GRC/HQ party headers. Placing 45710 under GRC (its technical POC) is accepted; placing 38792 Lockheed Martin in either Expired (24-month milestone schedule) or Unknown/Review ('X years' clause) is accepted.",
+  "source_files": [
+   "Agreements/_To file/31344_SAA3-1630.pdf",
+   "Agreements/_To file/32093_SAA3-1675.pdf",
+   "Agreements/_To file/33056_Ellis_and_Associates_Space_Act_Umbrella_Agreement.pdf",
+   "Agreements/_To file/33079_Uber_GC-DT_Airspace_Annex.pdf",
+   "Agreements/_To file/33080_The_University_of_North_Texas_Space_Act_Umbrella_Agreement.pdf",
+   "Agreements/_To file/33081_The_University_of_North_Texas_GC-DT_Airspace_Annex.pdf",
+   "Agreements/_To file/33084_Zeva_Inc._Space_Act_Umbrella_Agreement.pdf",
+   "Agreements/_To file/33145_NASA_DE_SAA_Signed.pdf",
+   "Agreements/_To file/33159_NASA_ORAU_Umbrella_Signed.pdf",
+   "Agreements/_To file/34260_SAA3-1704.pdf",
+   "Agreements/_To file/34991_NASA_PAM_No._34991_-_ACO-2_Airspace_Annex_-_ARINC_-_06-23-2021_signed.pdf",
+   "Agreements/_To file/35270_35270_NASA_COSI_SAA_-_Signed.pdf",
+   "Agreements/_To file/35587_35587_AIAA_NASA_Umbrella.pdf",
+   "Agreements/_To file/36288_NASA Annex 2 signed.pdf",
+   "Agreements/_To file/36290_SAA3-1726.pdf",
+   "Agreements/_To file/36578_PAM_36578_Electra_Flight_Annex_Fully_Executed.pdf",
+   "Agreements/_To file/36916_Supernal_International_Umbrella_NC2_InfoEx_Fully_Executed.pdf",
+   "Agreements/_To file/37299_37299_ICS_NASA_Agreement_-_mk_-_neubert_signed.pdf",
+   "Agreements/_To file/37402_Public_Good_COI_Orlando_Annex_2_37402_Signed_12_14_2022.pdf",
+   "Agreements/_To file/38792_22-22ACOFinal-0008-38792_Lockheed_Martin_Eller.pdf",
+   "Agreements/_To file/39760_SAA3-1811.pdf",
+   "Agreements/_To file/40494_Microsoft-Annex2_Signed_3-27-24.pdf",
+   "Agreements/_To file/40660_IAA_Termination_JnJ81.pdf",
+   "Agreements/_To file/40730_SpaceFoundationUmbrella_finalsigned10-21-24.pdf",
+   "Agreements/_To file/41991_Update-OrionsQuestSAA4-4-25.pdf",
+   "Agreements/_To file/42088_NASA-Space_ISAC_Annex1_FINAL_signed.pdf",
+   "Agreements/_To file/42133_SAA3-1851-01.pdf",
+   "Agreements/_To file/42214_SAA3-1857.pdf",
+   "Agreements/_To file/43272_SAA-AgeofLearning_Signed-5-29-25_Final.pdf",
+   "Agreements/_To file/45020_August_Interactive_Umbrella_Agreement-_STMD_E-_signed.pdf",
+   "Agreements/_To file/45423_SAA3-1914-01.pdf",
+   "Agreements/_To file/45705_Attachment_11Unfunded_SAA_0118_updated_JF_signed.pdf",
+   "Agreements/_To file/45710_Aerojet-Attachment_11_Unfunded_Space_Act_Agreement_0020_updated_JF.pdf",
+   "Agreements/_To file/45751_Signed_Advanced_Space_Unfunded_SAA.pdf"
+  ],
+  "solved_by": 2,
+  "note": "Accepts 31\u201335 rows (signing-office/party scope) or 22\u201325 rows when explicitly scoped to GRC/HQ party headers. Placing 45710 under GRC (its technical POC) is accepted; placing 38792 Lockheed Martin in either Expired (24-month milestone schedule) or Unknown/Review ('X years' clause) is accepted."
  },
  {
   "id": "P47",
