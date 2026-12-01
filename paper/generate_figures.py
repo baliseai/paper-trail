@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate publication-grade vector PDF figures for the Paper Trail v2.1 technical report.
 
-Primary metric: Strict (-1) score = 100*(correct + 0.5*partial - wrong)/n across all 26 configurations.
+Primary metric: Strict (-1) score = 100*(correct + 0.5*partial - wrong)/n across all 29 configurations
+(28 published in docs/data/leaderboard.json + Claude Code + raw Amazon S3 baseline).
 Every number is computed directly from docs/data/leaderboard.json plus exact <=600s retrospective
 censoring totals verified from paper-trail-private.
 """
@@ -29,26 +30,56 @@ def exact_strict(s: dict) -> float:
     return 100.0 * (s["correct"] + 0.5 * s["partial"] - s["wrong"]) / n
 
 
-# Exact retrospective <=600s strict (-1) censored scores (zero credit for runs >600s)
-CENSORED_600_STRICT = {
-    "studio-gemini-4-neon-medium": (90.6667, 13),
-    "studio-claude-fable-5.2-medium": (95.0000, 4),
+# Exact retrospective <=600s strict (-1) censored scores (zero credit for runs >600s, v21r4)
+_FALLBACK_CENSORED_600_STRICT = {
+    "studio-gemini-4-neon-medium": (91.3333, 13),
+    "studio-claude-fable-5.2-medium": (96.6667, 3),
     "studio-claude-opus-5.5-medium": (95.0000, 3),
-    "studio-gemini-4-hydrogen-medium": (91.0000, 8),
-    "studio-gemini-4-carbon-medium": (59.0000, 61),
-    "studio-claude-sonnet-5.5-medium": (90.6667, 4),
-    "studio-mistral-large-4.0-medium": (78.6667, 23),
-    "studio-kimi-k3-medium": (85.3333, 14),
-    "studio-qwen4-max-medium": (84.6667, 10),
-    "studio-deepseek-v4.1-flash-medium": (87.0000, 8),
-    "studio-gpt-6.2-sol-medium": (88.0000, 4),
-    "studio-gpt-6.2-astra-medium": (87.3333, 3),
+    "studio-gemini-4-hydrogen-medium": (93.6667, 8),
+    "studio-gemini-4-carbon-medium": (58.6667, 62),
+    "studio-claude-sonnet-5.5-medium": (92.3333, 4),
+    "studio-mistral-large-4.0-medium": (80.3333, 22),
+    "studio-kimi-k3-medium": (84.0000, 14),
+    "studio-qwen4-max-medium": (86.6667, 11),
+    "studio-deepseek-v4.1-flash-medium": (88.0000, 7),
+    "studio-gpt-6.2-sol-medium": (94.3333, 4),
+    "studio-gpt-6.2-astra-medium": (91.3333, 3),
     "studio-grok-4.7-medium": (83.3333, 7),
-    "studio-glm-5.3-medium": (79.6667, 11),
-    "studio-muse-wonder-1.0-medium": (71.3333, 24),
-    "studio-gpt-5.6-sol-medium": (79.6667, 2),
-    "studio-muse-spark-1.3-medium": (75.0000, 9),
+    "studio-glm-5.3-medium": (82.0000, 11),
+    "studio-muse-wonder-1.0-medium": (72.6667, 24),
+    "studio-gpt-5.6-sol-medium": (85.3333, 2),
+    "studio-muse-spark-1.3-medium": (79.3333, 9),
 }
+
+
+def compute_censored_600() -> dict[str, tuple[float, int]]:
+    priv = ROOT.parent / "paper-trail-private"
+    out = dict(_FALLBACK_CENSORED_600_STRICT)
+    if not (priv / "grades").exists():
+        return out
+    for sid in list(out):
+        rpath = priv / "runs" / f"{sid}-v21r4.json"
+        gpath = priv / "grades" / f"{sid}-v21r4.rubric.private.json"
+        if not (rpath.exists() and gpath.exists()):
+            continue
+        secs = {a["id"]: float(a["seconds"]) for a in json.loads(rpath.read_text())["answers"] if a.get("seconds") is not None}
+        grades = json.loads(gpath.read_text())["grades"]
+        over = sum(1 for s in secs.values() if s > 600.0)
+        tot = sum(0.0 if secs.get(g["id"], 0.0) > 600.0 else float(g["strict_points"]) for g in grades)
+        out[sid] = (round(100.0 * tot / len(grades), 4), over)
+    return out
+
+
+CENSORED_600_STRICT = compute_censored_600()
+S3_BASELINE = next((s for s in SYSTEMS if s["id"] == "claude-code-opus-5.5-s3"), {
+    "id": "claude-code-opus-5.5-s3",
+    "name": "Claude Code · Claude Opus 5.5 medium (Amazon S3)",
+    "model_label": "Claude Opus 5.5 (S3)",
+    "context_layer": "Amazon S3 (raw files)",
+    "correct": 110, "partial": 25, "wrong": 11, "no_answer": 4,
+    "score_wrong_minus1": 74.3333, "median_s": 376, "cost_per_q_usd": 0.4845,
+    "by_kind_strict": {"1": 78.0, "2": 90.0, "3": 50.0, "4": 92.6, "5": 74.2},
+})
 
 C_EVERGREEN = "#0f3128"
 C_TEAL = "#1f6f54"
@@ -80,15 +111,21 @@ def fig_layers():
     """Figure 1: Strict (-1) score contrasts across context layer, model span, and time budgets."""
     by_id = {s["id"]: s for s in SYSTEMS}
     rows = [
-        ("Copilot Cowork (Auto): SharePoint → + index",
+        ("Opus 5.5: Bedrock KB MCP → Vertesia context",
+         exact_strict(by_id["claude-code-opus-5.5-bedrock-kb-mcp"]), exact_strict(by_id["studio-claude-opus-5.5-medium"]), C_EVERGREEN, "pair"),
+        ("GPT 6.2 Sol: OpenAI file_search → Vertesia context",
+         exact_strict(by_id["openai-filesearch-gpt-6.2-sol-medium"]), exact_strict(by_id["studio-gpt-6.2-sol-medium"]), C_EVERGREEN, "pair"),
+        ("Opus 5.5: Raw Amazon S3 → Vertesia context",
+         exact_strict(S3_BASELINE), exact_strict(by_id["studio-claude-opus-5.5-medium"]), C_TEAL, "pair"),
+        ("Copilot Cowork (Auto): SharePoint → + context",
          exact_strict(by_id["copilot-cowork-alone"]), exact_strict(by_id["copilot-cowork-vertesia"]), C_EVERGREEN, "pair"),
-        ("ChatGPT (GPT 6.2): SharePoint → + index",
+        ("ChatGPT (GPT 6.2): SharePoint → + context",
          exact_strict(by_id["chatgpt-alone"]), exact_strict(by_id["chatgpt-vertesia"]), C_EVERGREEN, "pair"),
-        ("Claude.ai (Opus 5.5): SharePoint → + index",
+        ("Claude.ai (Opus 5.5): SharePoint → + context",
          exact_strict(by_id["claude-alone"]), exact_strict(by_id["claude-vertesia"]), C_EVERGREEN, "pair"),
-        ("Copilot Chat (Auto): SharePoint → + index",
+        ("Copilot Chat (Auto): SharePoint → + context",
          exact_strict(by_id["copilot-chat-alone"]), exact_strict(by_id["copilot-chat-vertesia"]), C_EVERGREEN, "pair"),
-        ("17 models on Vertesia agent + index (60m cap)",
+        ("17 models on Vertesia agent + context (60m cap)",
          sorted([exact_strict(s) for s in SYSTEMS if s["id"].startswith("studio-")]), None, C_SLATE, "multi"),
         ("17 models, retrospective ≤10m bound",
          sorted([v[0] for v in CENSORED_600_STRICT.values()]), None, "#5689a8", "multi"),
@@ -96,15 +133,11 @@ def fig_layers():
          exact_strict(by_id["claude-vertesia"]), CENSORED_600_STRICT["studio-claude-opus-5.5-medium"][0], C_GOLD, "pair"),
         ("GPT 6.2: ChatGPT (10m) vs. Vertesia Sol (≤10m)",
          exact_strict(by_id["chatgpt-vertesia"]), CENSORED_600_STRICT["studio-gpt-6.2-sol-medium"][0], C_GOLD, "pair"),
-        ("Opus 5.5: Claude.ai (10m) vs. Vertesia agent (60m)",
-         exact_strict(by_id["claude-vertesia"]), exact_strict(by_id["studio-claude-opus-5.5-medium"]), C_CLAY, "pair"),
-        ("GPT 6.2: ChatGPT (10m) vs. Vertesia Sol (60m)",
-         exact_strict(by_id["chatgpt-vertesia"]), exact_strict(by_id["studio-gpt-6.2-sol-medium"]), C_CLAY, "pair"),
     ]
 
-    fig, ax = plt.subplots(figsize=(8.8, 5.1))
+    fig, ax = plt.subplots(figsize=(9.0, 5.6))
     y_pos = np.arange(len(rows))[::-1]
-    for sep in [5.5, 3.5, 1.5]:
+    for sep in [7.5, 3.5, 1.5]:
         ax.axhline(sep, color="#dcd8cd", lw=0.85, zorder=0)
 
     for y, (lbl, v1, v2, col, mode) in zip(y_pos, rows):
@@ -114,39 +147,39 @@ def fig_layers():
             ax.plot([lo, hi], [y, y], color=col, lw=3.0, alpha=0.35, solid_capstyle="round", zorder=2)
             ax.scatter([v1], [y], color="#ffffff", edgecolor=col, s=48, lw=1.7, zorder=4)
             ax.scatter([v2], [y], color=col, edgecolor="#ffffff", s=58, lw=0.9, zorder=5)
-            ax.text(lo - 2.0, y, f"{lo:.1f}", ha="right", va="center", fontsize=7.8, color="#333333")
-            ax.text(hi + 2.0, y, f"{hi:.1f}", ha="left", va="center", fontsize=7.8, fontweight="bold", color=col)
+            ax.text(lo - 2.0, y, f"{lo:.1f}", ha="right", va="center", fontsize=7.6, color="#333333")
+            ax.text(hi + 2.0, y, f"{hi:.1f}", ha="left", va="center", fontsize=7.6, fontweight="bold", color=col)
             dstr = f"{delta:+.1f}" if abs(delta) >= 0.05 else "0.0"
-            ax.text(127.0, y, dstr, ha="right", va="center", fontsize=8.3, fontweight="bold", color=col)
+            ax.text(127.0, y, dstr, ha="right", va="center", fontsize=8.1, fontweight="bold", color=col)
         else:
             vals = v1
             lo, hi = min(vals), max(vals)
             ax.plot([lo, hi], [y, y], color=col, lw=3.0, alpha=0.35, solid_capstyle="round", zorder=2)
             ax.scatter(vals, [y] * len(vals), color=col, s=20, alpha=0.88, zorder=4)
-            ax.text(lo - 2.0, y, f"{lo:.1f}", ha="right", va="center", fontsize=7.8, color="#333333")
-            ax.text(hi + 2.0, y, f"{hi:.1f}", ha="left", va="center", fontsize=7.8, fontweight="bold", color=col)
-            ax.text(127.0, y, f"span {hi - lo:.1f}", ha="right", va="center", fontsize=8.1, fontweight="bold", color=col)
+            ax.text(lo - 2.0, y, f"{lo:.1f}", ha="right", va="center", fontsize=7.6, color="#333333")
+            ax.text(hi + 2.0, y, f"{hi:.1f}", ha="left", va="center", fontsize=7.6, fontweight="bold", color=col)
+            ax.text(127.0, y, f"span {hi - lo:.1f}", ha="right", va="center", fontsize=8.0, fontweight="bold", color=col)
 
     for sy, stxt, scol in [
-        (7.5, "Context layer\n(as-run 10m)", C_EVERGREEN),
-        (4.5, "Model span\n(17 models)", C_SLATE),
-        (2.5, "Retrospective\n≤10m bound", C_GOLD),
-        (0.5, "Observed\n(10m vs 60m)", C_CLAY),
+        (9.0, "RAG & Raw S3\nvs. Context Layer", C_TEAL),
+        (5.5, "SharePoint\n(as-run 10m)", C_EVERGREEN),
+        (2.5, "Model span\n(17 models)", C_SLATE),
+        (0.5, "Harness\n(≤10m bound)", C_GOLD),
     ]:
-        ax.text(-16.0, sy, stxt, ha="left", va="center", fontsize=7.1, fontweight="bold",
+        ax.text(-16.5, sy, stxt, ha="left", va="center", fontsize=7.0, fontweight="bold",
                 color=scol, bbox=dict(boxstyle="round,pad=0.22", facecolor="#fbfaf6", edgecolor="#e3dfd3", lw=0.6))
 
     ax.axvline(0, color="#c9c4b8", lw=0.9, zorder=1)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels([r[0] for r in rows], fontsize=7.9)
-    ax.set_xlim(-18, 129)
+    ax.set_yticklabels([r[0] for r in rows], fontsize=7.8)
+    ax.set_xlim(-18.5, 129)
     ax.set_xticks([-10, 0, 20, 40, 60, 80, 100])
     ax.set_xlabel("Paper Trail v2.1 Strict Score (−1 wrong · scale −100 to +100)", fontsize=8.7)
     ax.grid(axis="y", visible=False)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.text(127.0, len(rows) - 0.35, "Δ / span", ha="right", va="bottom", fontsize=7.9, fontweight="bold", color=C_MUTED)
-    ax.set_title("Strict (−1) Score Contrasts Across Context Layer, Model Choice, and Time Budgets",
+    ax.set_title("Strict (−1) Score Contrasts Across Context Layers, Model Choice, and Harnesses",
                  fontsize=10.0, fontweight="bold", pad=18, color=C_EVERGREEN)
     fig.tight_layout()
     fig.savefig(OUT / "fig_layers.pdf", bbox_inches="tight")
@@ -172,8 +205,10 @@ def fig_deadline():
         ax.text(c600 - 1.2, yi, f"{c600:.1f}", ha="right", va="center", fontsize=7.5, color=C_CLAY, fontweight="bold")
         ax.text(full + 1.2, yi, f"{full:.1f}  ({over} >10m)", ha="left", va="center", fontsize=7.4, color="#333333")
 
-    ax.axvline(94.3333, color=C_GOLD, ls=":", lw=1.4, zorder=1)
-    ax.text(93.6, 0.25, "Claude.ai + index (10m): 94.3", ha="right", va="bottom",
+    by_id = {s["id"]: s for s in SYSTEMS}
+    cl_vert = exact_strict(by_id["claude-vertesia"])
+    ax.axvline(cl_vert, color=C_GOLD, ls=":", lw=1.4, zorder=1)
+    ax.text(cl_vert - 0.7, 0.25, f"Claude.ai + index (10m): {cl_vert:.1f}", ha="right", va="bottom",
             fontsize=7.3, color="#9a5c0a", fontweight="bold")
 
     ax.set_yticks(y)
@@ -197,49 +232,69 @@ def fig_kinds():
     kinds = ["1", "2", "3", "4", "5"]
     kind_labels = ["K1: Find fact\n(n=25)", "K2: Read clause\n(n=25)", "K3: Count / list\n(n=40)",
                    "K4: Cross-library\n(n=27)", "K5: Find & act\n(n=33)"]
-    # Exact unrounded strict means across all 26 systems (verified from item-level rubric sums)
+    def _kmean(sub, k):
+        return float(np.mean([s["by_kind_strict"][k] for s in sub]))
+
+    v_grp = [s for s in SYSTEMS if s["context_layer"] == "Vertesia context layer"]
+    spv_grp = [s for s in SYSTEMS if s["context_layer"] == "SharePoint search + Vertesia context layer"]
+    s3_grp = [S3_BASELINE]
+    gd_grp = [s for s in SYSTEMS if s["context_layer"] == "Google Drive search"]
+    sp_grp = [s for s in SYSTEMS if s["context_layer"] == "SharePoint search"]
+    rag_grp = [s for s in SYSTEMS if s["context_layer"] in ("OpenAI Vector Store", "Bedrock Knowledge Base")]
     exact_means = {
-        "Vertesia index": [96.4, 96.4, 83.6, 92.7, 88.1],
-        "SharePoint search + Vertesia index": [89.0, 96.5, 70.0, 74.5, 73.9],
-        "Google Drive search": [84.0, 86.0, 26.2, 85.2, 65.2],
-        "SharePoint search": [38.5, 50.0, -19.7, 40.3, 22.0],
+        "Vertesia context layer": [_kmean(v_grp, k) for k in kinds],
+        "SharePoint + Vertesia context": [_kmean(spv_grp, k) for k in kinds],
+        "Raw Amazon S3 (Claude Code)": [_kmean(s3_grp, k) for k in kinds],
+        "Google Drive search": [_kmean(gd_grp, k) for k in kinds],
+        "SharePoint search": [_kmean(sp_grp, k) for k in kinds],
+        "Managed Vector RAG (OpenAI/Bedrock)": [_kmean(rag_grp, k) for k in kinds],
     }
     layers = [
-        ("Vertesia index (n=17 API, 60m)", "Vertesia index", C_EVERGREEN, "o", "-"),
-        ("SharePoint + Vertesia index (n=4 Browser, 10m)", "SharePoint search + Vertesia index", C_TEAL, "s", "-"),
+        ("Vertesia context layer (n=17 API, 60m)", "Vertesia context layer", C_EVERGREEN, "o", "-"),
+        ("SharePoint + Vertesia context (n=4 Browser, 10m)", "SharePoint + Vertesia context", C_TEAL, "s", "-"),
+        ("Raw Amazon S3 · Claude Code (n=1, 60m)", "Raw Amazon S3 (Claude Code)", "#4d6b62", "P", "-."),
         ("Google Drive search (n=1 Browser, 10m)", "Google Drive search", C_GOLD, "^", "--"),
         ("SharePoint search alone (n=4 Browser, 10m)", "SharePoint search", C_CLAY, "D", ":"),
+        ("Managed Vector RAG · OpenAI & Bedrock (n=2)", "Managed Vector RAG (OpenAI/Bedrock)", "#8b2f1f", "X", "--"),
     ]
 
-    fig, ax = plt.subplots(figsize=(8.2, 4.3))
+    fig, ax = plt.subplots(figsize=(8.6, 4.7))
     x = np.arange(len(kinds))
     ax.axhline(0, color="#c9c4b8", lw=0.9, zorder=1)
     offsets_map = {
-        "Vertesia index": [5.0, 5.0, 5.2, 5.2, 5.2],
-        "SharePoint search + Vertesia index": [-5.2, -5.8, -5.8, -6.2, -5.8],
-        "Google Drive search": [-11.5, -11.5, 5.5, -5.8, -6.2],
-        "SharePoint search": [-5.8, -5.8, 6.0, -5.8, -5.8],
+        "Vertesia context layer": [6.5, 6.5, 6.2, 6.5, 6.5],
+        "SharePoint + Vertesia context": [0.0, 0.0, 6.2, 6.0, 0.0],
+        "Raw Amazon S3 (Claude Code)": [-8.0, 0.0, 6.2, 0.0, 6.5],
+        "Google Drive search": [0.0, -8.0, 6.2, 0.0, -8.0],
+        "SharePoint search": [-7.0, -7.2, 7.0, -7.2, 6.8],
+        "Managed Vector RAG (OpenAI/Bedrock)": [7.0, 6.5, -7.8, -7.5, -7.5],
     }
     for label, cl, col, mk, ls in layers:
         means = exact_means[cl]
-        ax.plot(x, means, label=label, color=col, marker=mk, ls=ls, lw=2.1, markersize=6.5)
+        ax.plot(x, means, label=label, color=col, marker=mk, ls=ls, lw=2.0, markersize=6.2)
         for xi, m, off in zip(x, means, offsets_map[cl]):
-            ax.text(xi, m + off, f"{m:.1f}", ha="center", va="center", fontsize=7.4, color=col, fontweight="bold")
+            if off != 0.0:
+                ax.text(xi, m + off, f"{m:.1f}", ha="center", va="center", fontsize=7.1, color=col, fontweight="bold")
 
     ax.axvspan(1.68, 2.32, color="#f4ece4", alpha=0.55, zorder=0)
-    ax.text(2.0, -45.5, "K3 strict cliff: Drive −59.8 vs K2 (13/40 TO); SP goes negative (−19.7 → +70.0 with index)",
-            ha="center", va="bottom", fontsize=7.2, color=C_CLAY, style="italic",
+    rag_k3 = exact_means["Managed Vector RAG (OpenAI/Bedrock)"][2]
+    sp_k3 = exact_means["SharePoint search"][2]
+    s3_k3 = exact_means["Raw Amazon S3 (Claude Code)"][2]
+    vt_k3 = exact_means["Vertesia context layer"][2]
+    ax.text(2.0, -64.0,
+            f"K3 strict cliff: Managed Vector RAG drops to {rag_k3:+.1f}; SP {sp_k3:+.1f}; raw S3 reaches {s3_k3:.1f} vs. {vt_k3:.1f} on Vertesia",
+            ha="center", va="bottom", fontsize=7.1, color=C_CLAY, style="italic",
             bbox=dict(boxstyle="round,pad=0.25", facecolor="#ffffff", edgecolor="#e6d9cc", alpha=0.95))
 
     ax.set_xticks(x)
     ax.set_xticklabels(kind_labels, fontsize=8.3)
-    ax.set_ylim(-48, 112)
+    ax.set_ylim(-67, 114)
     ax.set_ylabel("Mean Strict Score (−1 wrong)", fontsize=8.7)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7.7,
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7.5,
               frameon=True, facecolor="#ffffff", edgecolor="#dcd8cd")
-    ax.set_title("Mean Strict (−1) Score by Question Kind and Context Layer (26 Configurations)",
+    ax.set_title("Mean Strict (−1) Score by Question Kind and Context Layer (29 Configurations)",
                  fontsize=10.1, fontweight="bold", pad=10, color=C_EVERGREEN)
     fig.tight_layout()
     fig.savefig(OUT / "fig_kinds.pdf", bbox_inches="tight")
@@ -250,8 +305,8 @@ def fig_pareto():
     """Figure 4: Two-panel full-stack Strict (-1) Pareto frontier (Cost / q and Median Latency, Log X)."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 4.2))
 
-    # Left panel: Marginal API inference cost / q (USD, log X) — 13 priced API stacks
-    api = [s for s in SYSTEMS if s.get("cost_per_q_usd") is not None]
+    # Left panel: Marginal API inference cost / q (USD, log X) — 13 priced Vertesia API stacks (>=70 Strict)
+    api = [s for s in SYSTEMS if s.get("cost_per_q_usd") is not None and exact_strict(s) >= 70.0]
     api_sorted = sorted(api, key=lambda s: (s["cost_per_q_usd"], -exact_strict(s)))
     front_c, best = [], -999.0
     for s in api_sorted:
@@ -273,14 +328,15 @@ def fig_pareto():
                     color=C_EVERGREEN if is_f else C_SLATE, edgecolors="#ffffff", lw=0.8, zorder=4)
 
     cost_labels = {
-        "studio-deepseek-v4.1-flash-medium": ("DeepSeek V4.1 Flash\n($0.032)", (8, 5), "left"),
-        "studio-mistral-large-4.0-medium": ("Mistral 4.0\n($0.18)", (-7, 9), "right"),
-        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5\n($0.23)", (8, 6), "left"),
-        "studio-claude-opus-5.5-medium": ("Opus 5.5\n($0.54)", (-7, 4), "right"),
-        "studio-gemini-4-neon-medium": ("Gemini 4 Neon\n($0.63)", (7, 5), "left"),
-        "studio-claude-fable-5.2-medium": ("Fable 5.2\n($1.45)", (-2, -16), "center"),
+        "studio-deepseek-v4.1-flash-medium": ("DeepSeek V4.1 Flash\n($0.031)", (8, 3), "left"),
+        "studio-mistral-large-4.0-medium": ("Mistral 4.0\n($0.18)", (-7, -8), "right"),
+        "studio-qwen4-max-medium": ("Qwen 4 Max ($0.22)", (-7, 7), "right"),
+        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5 ($0.23)", (8, -6), "left"),
+        "studio-claude-opus-5.5-medium": ("Opus 5.5 ($0.54)", (-8, -5), "right"),
+        "studio-gemini-4-neon-medium": ("Neon ($0.63)", (-8, 5), "right"),
+        "studio-gemini-4-hydrogen-medium": ("Hydrogen ($0.65)", (8, 4), "left"),
+        "studio-claude-fable-5.2-medium": ("Fable 5.2 ($1.45)", (-2, -13), "center"),
         "studio-grok-4.7-medium": ("Grok 4.7", (6, -4), "left"),
-        "studio-gpt-6.2-astra-medium": ("GPT 6.2 Astra", (-6, -8), "right"),
     }
     for s in api:
         if s["id"] in cost_labels:
@@ -295,16 +351,18 @@ def fig_pareto():
     ax1.set_xlim(0.024, 2.3)
     ax1.set_xticks([0.03, 0.05, 0.1, 0.2, 0.5, 1.0])
     ax1.set_xticklabels(["$0.03", "$0.05", "$0.10", "$0.20", "$0.50", "$1.00"], fontsize=7.6)
-    ax1.set_ylim(85.5, 100.4)
+    ax1.set_ylim(85.5, 101.0)
     ax1.set_xlabel("Est. Marginal Inference Cost / Question (USD, log)", fontsize=8.2)
     ax1.set_ylabel("Paper Trail v2.1 Strict Score (−1)", fontsize=8.3)
-    ax1.set_title("(a) Cost–Strict Score Frontier (13 Priced API Stacks)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
+    ax1.set_title("(a) Cost–Strict Score Frontier (13 Priced Stacks ≥70)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
-    # Right panel: Median Latency (seconds, log X) — ALL 26 stacks
+    # Right panel: Median Latency (seconds, log X) — ALL 29 stacks (frontier >=70 Strict)
     lat = [s for s in SYSTEMS if s.get("median_s") is not None]
-    lat_sorted = sorted(lat, key=lambda s: (s["median_s"], -exact_strict(s)))
+    if all(s["id"] != "claude-code-opus-5.5-s3" for s in lat):
+        lat.append(S3_BASELINE)
+    lat_sorted = sorted([s for s in lat if exact_strict(s) >= 70.0], key=lambda s: (s["median_s"], -exact_strict(s)))
     front_l, best = [], -999.0
     for s in lat_sorted:
         sc = exact_strict(s)
@@ -318,10 +376,17 @@ def fig_pareto():
              ls="--", lw=1.4, color=C_EVERGREEN, alpha=0.55, zorder=1)
 
     color_map = {
+        "Vertesia context layer": C_EVERGREEN,
         "Vertesia index": C_EVERGREEN,
+        "SharePoint search + Vertesia context layer": C_GOLD,
         "SharePoint search + Vertesia index": C_GOLD,
+        "Amazon S3": "#4d6b62",
+        "Amazon S3 (raw files)": "#4d6b62",
         "Google Drive search": C_SLATE,
         "SharePoint search": C_CLAY,
+        "Bedrock Knowledge Base": "#8b2f1f",
+        "Amazon Bedrock Knowledge Base": "#8b2f1f",
+        "OpenAI Vector Store": "#8b2f1f",
     }
     for s in lat:
         is_f = s["id"] in fl_ids
@@ -333,18 +398,21 @@ def fig_pareto():
         ax2.scatter([s["median_s"]], [sc], s=44 if is_f else 28,
                     color=col, edgecolors="#ffffff", lw=0.8, zorder=4)
 
+    by_lat = {s["id"]: s for s in lat}
     lat_labels = {
-        "chatgpt-vertesia": ("ChatGPT + Idx (29s)", (4, -18), "left"),
-        "studio-claude-sonnet-5.5-medium": ("Sonnet (44s)", (-4, 17), "center"),
-        "claude-vertesia": ("Claude.ai + Idx (68s)", (-10, -28), "right"),
+        "chatgpt-vertesia": ("ChatGPT + Ctx\n(29s)", (-8, 16), "left"),
+        "studio-claude-sonnet-5.5-medium": ("Sonnet (44s)", (2, 16), "center"),
+        "claude-vertesia": ("Claude.ai + Ctx (68s)", (-6, -34), "center"),
         "studio-claude-opus-5.5-medium": ("Opus (80s)", (0, 21), "center"),
         "studio-claude-fable-5.2-medium": ("Fable (99s)", (10, 11), "left"),
         "studio-gemini-4-neon-medium": ("Neon (175s)", (8, 3), "left"),
-        "studio-gemini-4-carbon-medium": ("Carbon (525s)", (-5, -13), "right"),
-        "gemini-drive": ("Gemini Biz · Drive (212s)", (-6, -12), "right"),
+        "studio-gemini-4-carbon-medium": ("Carbon (507s)", (-8, -12), "right"),
+        "claude-code-opus-5.5-s3": (f"Claude Code · S3\n(376s, {exact_strict(by_lat['claude-code-opus-5.5-s3']):.1f})", (-4, -18), "center"),
+        "gemini-drive": ("Gemini · Drive (212s)", (-6, -12), "right"),
         "claude-alone": ("Claude.ai · SP", (6, 2), "left"),
-        "chatgpt-alone": ("ChatGPT · SP", (6, -4), "left"),
-        "copilot-cowork-alone": ("Cowork · SP (23s, −6.3)", (8, 2), "left"),
+        "claude-code-opus-5.5-bedrock-kb-mcp": (f"Bedrock KB (45s, {exact_strict(by_lat['claude-code-opus-5.5-bedrock-kb-mcp']):.1f})", (7, 4), "left"),
+        "openai-filesearch-gpt-6.2-sol-medium": (f"OpenAI RAG (37s, {exact_strict(by_lat['openai-filesearch-gpt-6.2-sol-medium']):.1f})", (7, -10), "left"),
+        "copilot-cowork-alone": (f"Cowork · SP ({exact_strict(by_lat['copilot-cowork-alone']):.1f})", (8, 2), "left"),
     }
     for s in lat:
         if s["id"] in lat_labels:
@@ -357,7 +425,7 @@ def fig_pareto():
                 textcoords="offset points",
                 ha=ha,
                 va="center",
-                fontsize=6.7,
+                fontsize=6.5,
                 fontweight="bold" if s["id"] in fl_ids else "normal",
                 color="#1a2622" if s["id"] in fl_ids else "#444444",
                 arrowprops=dict(arrowstyle="-", color="#9aa19d", lw=0.65, shrinkA=1, shrinkB=4) if use_arrow else None,
@@ -370,17 +438,19 @@ def fig_pareto():
     ax2.set_xticklabels(["20s", "30s", "50s", "100s", "200s", "500s"], fontsize=7.6)
     ax2.set_ylim(-15, 118)
     ax2.set_xlabel("Median Latency / Question (seconds, log)", fontsize=8.2)
-    ax2.set_title("(b) Latency–Strict Score Frontier (All 26 Stacks)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
+    ax2.set_title("(b) Latency–Strict Score Frontier (All 29 Stacks)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
     handles = [
-        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_EVERGREEN, markersize=6, label="Vertesia agent · index"),
-        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_GOLD, markersize=6, label="Browser · SP + index"),
-        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_SLATE, markersize=6, label="Browser · Google Drive"),
-        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_CLAY, markersize=6, label="Browser · SharePoint"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_EVERGREEN, markersize=5.5, label="Vertesia context"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_GOLD, markersize=5.5, label="SP + Vertesia"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#4d6b62", markersize=5.5, label="Raw Amazon S3"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_SLATE, markersize=5.5, label="Google Drive"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_CLAY, markersize=5.5, label="SharePoint"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#8b2f1f", markersize=5.5, label="Vector RAG"),
     ]
-    ax2.legend(handles=handles, loc="lower right", fontsize=6.8, frameon=True, facecolor="#ffffff", edgecolor="#dcd8cd")
+    ax2.legend(handles=handles, loc="lower right", ncol=2, fontsize=6.2, frameon=True, facecolor="#ffffff", edgecolor="#dcd8cd")
 
     fig.tight_layout(w_pad=1.8)
     fig.savefig(OUT / "fig_pareto.pdf", bbox_inches="tight")

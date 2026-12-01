@@ -199,35 +199,35 @@ Scores out of 100 on all 150 questions of v2.1, rubric grader. C / P / W / N = c
 <!-- leaderboard:start -->
 | # | Model | Agent / harness | Effort | Context layer | Strict (−1) | No penalty (0) | Hardest 11 (−1) | Held-out 125 (−1) | C / P / W / N | Median s | Input tokens / q | Output tokens / q |
 |--:|---|---|:-:|---|--:|--:|--:|--:|:-:|--:|--:|--:|
-| 1 | Gemini 4 Neon | Vertesia agent | medium | Vertesia context layer | 97.7 | 98.3 | 90.9 | 97.2 | 146 / 3 / 1 / 0 | 175 | 593K | 14K |
-| 1 | Claude Fable 5.2 | Vertesia agent | medium | Vertesia context layer | 97.7 | 97.7 | 90.9 | 97.6 | 143 / 7 / 0 / 0 | 99 | 484K | 9.5K |
-| 3 | Claude Opus 5.5 | Vertesia agent | medium | Vertesia context layer | 96.7 | 96.7 | 86.4 | 96.4 | 140 / 10 / 0 / 0 | 80 | 454K | 5.9K |
-| 4 | Gemini 4 Hydrogen | Vertesia agent | medium | Vertesia context layer | 94.7 | 96.7 | 72.7 | 96.0 | 143 / 4 / 3 / 0 | 179 | 2066K | 27K |
-| 5 | Gemini 4 Carbon | Vertesia agent | medium | Vertesia context layer | 94.3 | 95.7 | 59.1 | 93.6 | 139 / 9 / 2 / 0 | 507 | 2092K | 31K |
-| 5 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search + Vertesia context layer | 94.3 | 95.0 | 86.4 | 95.6 | 136 / 13 / 1 / 0 | 68 | — | — |
-| 7 | Claude Sonnet 5.5 | Vertesia agent | medium | Vertesia context layer | 93.0 | 93.7 | 81.8 | 92.4 | 132 / 17 / 1 / 0 | 44 | 354K | 4.2K |
-| 8 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 92.7 | 94.7 | 72.7 | 92.0 | 137 / 10 / 3 / 0 | 164 | 869K | 14K |
-| 8 | Mistral Large 4.0 | Vertesia agent | medium | Vertesia context layer | 92.7 | 94.0 | 81.8 | 91.6 | 134 / 14 / 2 / 0 | 214 | 931K | 14K |
-| 10 | GPT 6.2 Sol | Vertesia agent | medium | Vertesia context layer | 91.7 | 93.7 | 77.3 | 92.0 | 134 / 13 / 3 / 0 | 88 | 444K | 3.5K |
-| 11 | Kimi K3 | Vertesia agent | medium | Vertesia context layer | 91.0 | 93.0 | 59.1 | 89.6 | 134 / 11 / 3 / 2 | 129 | 986K | 14K |
-| 12 | DeepSeek V4.1 Flash | Vertesia agent | medium | Vertesia context layer | 90.0 | 92.0 | 68.2 | 90.4 | 130 / 16 / 3 / 1 | 105 | 905K | 19K |
-| 13 | GPT 6.2 Astra | Vertesia agent | medium | Vertesia context layer | 89.3 | 93.3 | 72.7 | 89.2 | 136 / 8 / 6 / 0 | 68 | 291K | 2.0K |
-| 14 | Grok 4.7 | Vertesia agent | medium | Vertesia context layer | 87.0 | 91.7 | 45.5 | 86.4 | 132 / 11 / 7 / 0 | 111 | 804K | 5.5K |
-| 15 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 85.7 | 89.7 | 59.1 | 86.0 | 128 / 13 / 6 / 3 | 157 | 1146K | 27K |
-| 15 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 85.7 | 89.0 | 68.2 | 84.4 | 122 / 23 / 5 / 0 | 29 | — | — |
-| 17 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 84.3 | 87.0 | 81.8 | 84.0 | 125 / 11 / 4 / 10 | 260 | 672K | 7.5K |
-| 18 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 80.7 | 84.0 | 45.5 | 81.6 | 117 / 18 / 5 / 10 | 89 | 690K | 29K |
-| 19 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 79.7 | 87.0 | 54.5 | 76.8 | 122 / 17 / 11 / 0 | 81 | 397K | 5.0K |
-| 20 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 76.3 | 83.0 | 45.5 | 76.8 | 115 / 19 / 10 / 6 | 76 | — | — |
-| 21 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 74.3 | 81.7 | 45.5 | 71.6 | 110 / 25 / 11 / 4 | 376 | 785K | 8.8K |
-| 22 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 65.0 | 71.0 | 54.5 | 62.4 | 99 / 15 / 9 / 27 | 212 | — | — |
-| 23 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 60.7 | 75.3 | 9.1 | 63.2 | 100 / 26 / 22 / 2 | 50 | — | — |
-| 24 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 40.3 | 59.7 | 22.7 | 38.8 | 76 / 27 / 29 / 18 | 56 | — | — |
-| 25 | GPT 6.2 | ChatGPT | medium | SharePoint search | 30.7 | 56.7 | 9.1 | 31.6 | 70 / 30 / 39 / 11 | 35 | — | — |
-| 26 | Auto | Copilot Chat | — | SharePoint search | 21.7 | 51.7 | -13.6 | 25.2 | 64 / 27 / 45 / 14 | 32 | — | — |
-| 27 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 19.0 | 51.0 | -13.6 | 17.6 | 59 / 35 / 48 / 8 | 45 | 672K | 4.6K |
-| 28 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 18.7 | 49.3 | -40.9 | 18.0 | 58 / 32 / 46 / 14 | 37 | 71K | 1.0K |
-| 29 | Auto | Copilot Cowork | — | SharePoint search | -6.3 | 13.7 | -27.3 | -10.8 | 11 / 19 / 30 / 90 | 23 | — | — |
+| 1 | Gemini 4 Hydrogen | Vertesia agent | medium | Vertesia context layer | 99.0 | 99.0 | 95.5 | 98.8 | 147 / 3 / 0 / 0 | 179 | 2066K | 27K |
+| 2 | Gemini 4 Neon | Vertesia agent | medium | Vertesia context layer | 98.7 | 99.3 | 100.0 | 98.4 | 149 / 0 / 1 / 0 | 175 | 593K | 14K |
+| 2 | Claude Fable 5.2 | Vertesia agent | medium | Vertesia context layer | 98.7 | 98.7 | 100.0 | 98.4 | 146 / 4 / 0 / 0 | 99 | 484K | 9.5K |
+| 4 | Gemini 4 Carbon | Vertesia agent | medium | Vertesia context layer | 97.7 | 98.3 | 90.9 | 97.2 | 146 / 3 / 1 / 0 | 507 | 2092K | 31K |
+| 5 | Claude Opus 5.5 | Vertesia agent | medium | Vertesia context layer | 97.0 | 97.0 | 95.5 | 96.8 | 141 / 9 / 0 / 0 | 80 | 454K | 5.9K |
+| 6 | GPT 6.2 Sol | Vertesia agent | medium | Vertesia context layer | 96.7 | 97.3 | 81.8 | 96.0 | 143 / 6 / 1 / 0 | 88 | 444K | 3.5K |
+| 7 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search + Vertesia context layer | 95.7 | 96.3 | 90.9 | 96.8 | 140 / 9 / 1 / 0 | 68 | — | — |
+| 8 | Claude Sonnet 5.5 | Vertesia agent | medium | Vertesia context layer | 94.7 | 95.3 | 86.4 | 94.0 | 137 / 12 / 1 / 0 | 44 | 354K | 4.2K |
+| 9 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 94.0 | 96.0 | 72.7 | 93.2 | 141 / 6 / 3 / 0 | 164 | 869K | 14K |
+| 10 | GPT 6.2 Astra | Vertesia agent | medium | Vertesia context layer | 93.3 | 96.0 | 77.3 | 92.0 | 142 / 4 / 4 / 0 | 68 | 291K | 2.0K |
+| 10 | Mistral Large 4.0 | Vertesia agent | medium | Vertesia context layer | 93.3 | 94.7 | 81.8 | 92.0 | 136 / 12 / 2 / 0 | 214 | 931K | 14K |
+| 12 | DeepSeek V4.1 Flash | Vertesia agent | medium | Vertesia context layer | 91.7 | 93.7 | 63.6 | 92.0 | 135 / 11 / 3 / 1 | 105 | 905K | 19K |
+| 13 | Kimi K3 | Vertesia agent | medium | Vertesia context layer | 91.0 | 93.0 | 59.1 | 89.6 | 134 / 11 / 3 / 2 | 129 | 986K | 14K |
+| 14 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
+| 15 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 88.3 | 89.7 | 77.3 | 88.4 | 131 / 7 / 2 / 10 | 260 | 672K | 7.5K |
+| 16 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 88.0 | 90.7 | 63.6 | 86.8 | 130 / 12 / 4 / 4 | 157 | 1146K | 27K |
+| 17 | Grok 4.7 | Vertesia agent | medium | Vertesia context layer | 87.3 | 92.0 | 54.5 | 86.4 | 133 / 10 / 7 / 0 | 111 | 804K | 5.5K |
+| 18 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 85.3 | 90.7 | 63.6 | 83.2 | 130 / 12 / 8 / 0 | 81 | 397K | 5.0K |
+| 19 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 84.0 | 86.0 | 50.0 | 85.2 | 121 / 16 / 3 / 10 | 89 | 690K | 29K |
+| 20 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
+| 21 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
+| 22 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
+| 23 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
+| 24 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
+| 25 | GPT 6.2 | ChatGPT | medium | SharePoint search | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
+| 26 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
+| 27 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
+| 28 | Auto | Copilot Chat | — | SharePoint search | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
+| 29 | Auto | Copilot Cowork | — | SharePoint search | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
@@ -251,7 +251,7 @@ Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: th
 file an earlier run left in the library, or stopped at a connector sign-in. A configuration is listed once all 150 of
 its answers are graded.
 
-**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **65.0 Strict (−1)** (`71.0` no-penalty) on the first attempt and **66.7 Strict (−1)** (`76.0` no-penalty; `74.8` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
+**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **67.0 Strict (−1)** (`72.3` no-penalty) on the first attempt and **69.7 Strict (−1)** (`77.7` no-penalty; `76.0` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
 
 **One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives **65.3 Strict (−1)** (`78.0` no-penalty) in this unranked diagnostic. [Diagnostic scorecard](https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
 

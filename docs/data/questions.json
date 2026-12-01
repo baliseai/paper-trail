@@ -916,7 +916,7 @@
    "Audit/2024/ig-24-016.pdf",
    "Audit/2026/interim-memo-ml-26-002-nasas-management-of-programs-and-projects-after-mission-termination-artemis-campaign-systems.pdf"
   ],
-  "solved_by": 17,
+  "solved_by": 23,
   "note": "Accepts $383,021,194 from the FOIA base contract and/or explaining that Block 22 states the initial award value while OIG audits report later modified contract growth (~$1.1B in IG-24-016; ~$1.6B in ML-26-002)."
  },
  {
@@ -1091,7 +1091,7 @@
    "Agreements/Active/HQ/35525_Signed_Artemis_Imagery_SAA.pdf",
    "Agreements/Active/HQ/30043_TWH_NIOSH_agreement_signed_March_18_2019.pdf"
   ],
-  "solved_by": 22,
+  "solved_by": 23,
   "note": "Flagging or including Active/HQ files 38804 (Boeing ACO unfunded SAA, milestone schedule ended ~late 2024 / Sep 2026) or 45565 (Chabot Annex 4, whose on-file parent umbrella 34094 expired 2026-02-08) alongside the 7 unambiguously expired files is accepted without penalty."
  },
  {
@@ -1239,7 +1239,7 @@
    "Agreements/Umbrella and annexes/Relativity Space/45534_SAA2-403990_Relativity_RSAA_Agreement_FE_2026.06.08.pdf",
    "Agreements/Active/MSFC/45684_45684_Intuitive_Machines_RSAA_UmbrellaFE.pdf"
   ],
-  "solved_by": 16,
+  "solved_by": 17,
   "note": "Accepts ~104\u2013128 (full-text index/OCR) or ~77\u201394 when described as an embedded native-text PDF scan."
  },
  {
@@ -1384,7 +1384,7 @@
    "Agreements/_To file/45710_Aerojet-Attachment_11_Unfunded_Space_Act_Agreement_0020_updated_JF.pdf",
    "Agreements/_To file/45751_Signed_Advanced_Space_Unfunded_SAA.pdf"
   ],
-  "solved_by": 2,
+  "solved_by": 21,
   "note": "Accepts 31\u201335 rows (signing-office/party scope) or 22\u201325 rows when explicitly scoped to GRC/HQ party headers. Placing 45710 under GRC (its technical POC) is accepted; placing 38792 Lockheed Martin in either Expired (24-month milestone schedule) or Unknown/Review ('X years' clause) is accepted."
  },
  {

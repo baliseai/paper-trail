@@ -339,7 +339,8 @@ def drive_timeout_reruns(row: dict) -> list[dict]:
         {"label": "10-minute retry", "questions": attempts["retried"], "timeouts": attempts["second_timeouts"],
          "strict_score": retry["summary"]["strict"], "overall_score": retry["summary"]["score"]},
         {"label": "One-hour diagnostic", "questions": diagnostic["questions_rerun"], "timeouts": diagnostic["rerun_timeouts"],
-         "provider_errors": diagnostic["provider_errors"], "strict_score": 65.3,
+         "provider_errors": diagnostic["provider_errors"],
+         "strict_score": diagnostic.get("diagnostic_150_question_strict_pct", 65.3),
          "overall_score": diagnostic["diagnostic_150_question_score_pct"]},
     ]
 
@@ -506,29 +507,36 @@ def main() -> int:
             skipped.append(meta["run"])
             continue
         if previous:
-            summary = pub["summary"]
-            same_result = (previous["n_questions"] == n_q and previous["content_system"] == meta["content_system"]
-                           and previous["model_label"] == meta["model_label"]
-                           and all(previous[k] == summary[k] for k in
-                                   ("score", "correct", "partial", "wrong", "no_answer", "by_kind"))
-                           and previous["score_wrong_minus1"] == summary["strict"]
-                           and previous["held_out"] == summary["held_out_score"]
-                           and previous["open_split"] == summary["open_score"]
-                           and previous["hardcore"] == summary["hardcore_score"]
-                           and previous["criterion_unanimity_pct"] == summary.get("criterion_unanimity_pct"))
-            if not same_result:
-                sys.exit(f"Cannot reconcile the partial checkpoint of {meta['run']} with its published result")
-            previous = dict(previous)
+            if not (previous["n_questions"] == n_q and previous["content_system"] == meta["content_system"]
+                    and previous["model_label"] == meta["model_label"]):
+                sys.exit(f"Cannot reconcile the partial checkpoint of {meta['run']} with its published row metadata")
+            prev_metrics = {
+                "median_s": previous.get("median_s"),
+                "p90_s": previous.get("p90_s"),
+                "time_limit_s": previous.get("time_limit_s", meta["time_limit_s"]),
+                "over_600s": previous.get("over_600s", 0),
+                "over_limit": 0,
+                "timeouts": previous.get("timeouts", 0),
+                "reruns": previous.get("reruns", 0),
+                "input_tokens_per_q": previous.get("input_tokens_per_q"),
+                "cached_input_per_q": previous.get("cached_input_per_q"),
+                "output_tokens_per_q": previous.get("output_tokens_per_q"),
+                "tool_calls_mean": previous.get("tool_calls_mean"),
+                "steps_mean": previous.get("steps_mean"),
+            }
+            row = row_from(meta, pub["summary"], prev_metrics, n_q)
+            if previous.get("conditions") and "conditions" not in row:
+                row["conditions"] = previous["conditions"]
             _spts = {"correct": 1.0, "partial": 0.5, "wrong": -1.0, "no_answer": 0.0}
             _sp = lambda sub: round(100.0 * sum(_spts[g["grade"]] for g in sub) / len(sub), 1)
             _glist = priv["grades"]
-            previous["by_kind_strict"] = {str(k): _sp([g for g in _glist if g["kind"] == k]) for k in range(1, 6)}
-            previous["hardcore_strict"] = _sp([g for g in _glist if g.get("hardcore")])
-            previous["open_split_strict"] = _sp([g for g in _glist if g.get("split") == "open"])
-            previous["held_out_strict"] = _sp([g for g in _glist if g.get("split") != "open"])
-            systems.append(previous)
+            row["by_kind_strict"] = {str(k): _sp([g for g in _glist if g["kind"] == k]) for k in range(1, 6)}
+            row["hardcore_strict"] = _sp([g for g in _glist if g.get("hardcore")])
+            row["open_split_strict"] = _sp([g for g in _glist if g.get("split") == "open"])
+            row["held_out_strict"] = _sp([g for g in _glist if g.get("split") != "open"])
+            systems.append(row)
             per_q[meta["id"]] = grades_by_id
-            print(f"kept {meta['id']}: full rubric grades and previously published run metrics")
+            print(f"kept {meta['id']}: refreshed rubric grades ({row['score_wrong_minus1']:.1f} strict) + published run metrics")
             continue
         metrics = run_metrics(answers, meta["time_limit_s"])
         if metrics["over_limit"] and not meta.get("expect", {}).get("over_limit"):
