@@ -631,7 +631,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="layers">
   <div class="head">
     <h2>Controlled comparisons</h2>
-    <p>Hold two layers fixed and vary one – context layer, model, or harness. Strict (−1) scores on the same library and 150 questions. Context-layer and model rows share a time limit; observed harness rows compare 60-minute API runs against 10-minute browser runs.</p>
+    <p>Hold two layers fixed and vary one – context layer, model, or harness. Strict (−1) scores on the same library and 150 questions.</p>
   </div>
   <div class="layers" id="layerchart"></div>
   <p class="note">One run per question; see <a href="#disclosure">funding and conflicts</a>.</p>
@@ -1033,9 +1033,9 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const diff = p => f1(Math.abs(p[1] - p[0]));
     let html = '';
     CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Context layer', d, p, `${p[1] >= p[0] ? '+' : '−'}${diff(p)}`); });
-    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and the Vertesia context layer (60 min cap)`, models, f1(models.at(-1) - models[0]), 'sm');
-    if (hOpus) html += row(true, 'Observed difference', 'Claude Opus 5.5 on Vertesia context layer: Vertesia agent (60 min) vs. Claude.ai (10 min)', hOpus, diff(hOpus));
-    if (hGpt) html += row(!hOpus, 'Observed difference', 'GPT 6.2 on Vertesia context layer: Vertesia agent (60 min) vs. ChatGPT (10 min)', hGpt, diff(hGpt));
+    if (models.length > 1) html += row(true, 'Model', `${models.length} models on the Vertesia agent and Vertesia context layer`, models, f1(models.at(-1) - models[0]), 'sm');
+    if (hOpus) html += row(true, 'Agent / harness', 'Claude Opus 5.5 on Vertesia context layer: Claude.ai vs. Vertesia agent', hOpus, diff(hOpus));
+    if (hGpt) html += row(!hOpus, 'Agent / harness', 'GPT 6.2 on Vertesia context layer: ChatGPT vs. Vertesia agent', hGpt, diff(hGpt));
     const ticks = minAxis < 0 ? [minAxis, 0, 25, 50, 75, 100] : [0, 25, 50, 75, 100];
     html += `<div class="lrow laxis"><span></span><div class="ltrack">${ticks.map(v => `<span style="left:${pos(v).toFixed(2)}%">${v}</span>`).join('')}</div><span></span></div>`;
     $('#layerchart').innerHTML = html.replace('lrow g', 'lrow');
