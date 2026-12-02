@@ -1007,10 +1007,10 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     const pair = (a, b) => (a && b) ? [exactStrict(a), exactStrict(b)] : null;
 
     const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia context layer', VX = 'Vertesia context layer';
-    const CONTENT = [['Claude.ai', 'Claude.ai · Opus 5.5: SharePoint alone → + Vertesia context layer'],
-      ['ChatGPT', 'ChatGPT · GPT 6.2: SharePoint alone → + Vertesia context layer'],
-      ['Copilot Chat', 'Copilot Chat · Auto: SharePoint alone → + Vertesia context layer'],
-      ['Copilot Cowork', 'Copilot Cowork · Auto: SharePoint alone → + Vertesia context layer']]
+    const CONTENT = [['Claude.ai', 'Claude.ai · Opus 5.5: SharePoint alone → with Vertesia'],
+      ['ChatGPT', 'ChatGPT · GPT 6.2: SharePoint alone → with Vertesia'],
+      ['Copilot Chat', 'Copilot Chat · Auto: SharePoint alone → with Vertesia'],
+      ['Copilot Cowork', 'Copilot Cowork · Auto: SharePoint alone → with Vertesia']]
       .map(([h, d]) => [pair(find(h, null, SP), find(h, null, SPX)), d]).filter(([p]) => p);
     const hOpus = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Claude.ai', 'Claude Opus 5.5', SPX));
     const hGpt = pair(find('Vertesia agent', 'GPT 6.2 Sol', VX), find('ChatGPT', null, SPX));
