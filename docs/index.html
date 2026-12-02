@@ -124,8 +124,12 @@ html{scroll-behavior:smooth}
 .fact b{font:600 28px/1.05 var(--f-display);color:var(--evergreen);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .fact span{font-size:12.5px;line-height:1.4;color:var(--muted)}
 .hero-side{display:grid;gap:14px;align-content:start}
-.links{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
+.cta-stack{display:grid;gap:10px;margin-top:4px}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .links a{text-decoration:none}
+.resource-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13px;font-weight:500}
+.resource-links a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:2px 0;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
+.resource-links a:hover{color:var(--evergreen);border-bottom-color:var(--evergreen)}
 
 /* section bar */
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -141,11 +145,13 @@ section + section{border-top:1px solid var(--line)}
 /* cards & buttons */
 .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:grid;gap:14px;align-content:start;box-shadow:var(--shadow)}
 .box ol,.box ul{margin:0;padding-left:20px;display:grid;gap:8px}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 15px;cursor:pointer;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
-.btn:hover:not(:disabled){background:var(--soft);border-color:color-mix(in srgb,var(--ink) 20%,var(--line))}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--evergreen);border-radius:6px;padding:9px 15px;cursor:pointer;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,box-shadow .15s}
+.btn:hover:not(:disabled){background:var(--soft);border-color:color-mix(in srgb,var(--ink) 28%,var(--line));color:var(--evergreen)}
 .btn:disabled{opacity:.45;cursor:default}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.primary:hover{filter:brightness(1.08)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:10px 18px;box-shadow:0 1px 2px rgba(15,49,40,.14),0 4px 12px rgba(15,49,40,.10)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.primary .btn-arrow{transition:transform .15s ease}
+.btn.primary:hover .btn-arrow{transform:translateY(2px)}
 .btn.sm{padding:5px 11px;font-size:12.5px}
 
 /* controls — cleaner segmented groups */
@@ -443,14 +449,17 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <p class="lede-lead"><b>A benchmark for context layers, content systems, and enterprise agents</b> – 150 real-world knowledge questions and tasks over 9,832 enterprise documents.</p>
         <p class="lede">Most AI benchmarks hand a model a few clean passages. Real enterprise knowledge work – “list every agreement up for renewal next quarter” – requires finding and checking every matching file across thousands of agreements, contracts, audits, policies, reports, and scans.</p>
         <p class="lede">Paper Trail scores the whole stack from raw files to verified answers and names every layer: the context layer, the agent or harness, and the model.</p>
-        <div class="links">
-          <a class="btn primary" href="#leaderboard">Leaderboard</a>
-          <a class="btn" href="paper-trail-v2.1.pdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Paper (PDF)</a>
-          <a class="btn" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit a run</a>
-          <a class="btn" href="https://github.com/baliseai/paper-trail"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
-          <a class="btn" href="https://huggingface.co/datasets/baliseai/paper-trail"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9.2" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M5.2 15.5c-.8.7-.9 1.9-.2 2.6.7.7 1.9.6 2.6-.2M18.8 15.5c.8.7.9 1.9.2 2.6-.7.7-1.9.6-2.6-.2"/></svg>Hugging Face</a>
+        <div class="cta-stack">
+          <div class="links">
+            <a class="btn primary" data-track="pt_hero_leaderboard" href="#leaderboard">View leaderboard<svg class="ico btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
+            <a class="btn" data-track="pt_hero_submit" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit a run</a>
+          </div>
+          <div class="resource-links">
+            <a data-track="pt_hero_pdf" href="paper-trail-v2.1.pdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Paper (PDF)</a>
+            <a data-track="pt_hero_github" href="https://github.com/baliseai/paper-trail"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+            <a data-track="pt_hero_huggingface" href="https://huggingface.co/datasets/baliseai/paper-trail"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9.2" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M5.2 15.5c-.8.7-.9 1.9-.2 2.6.7.7 1.9.6 2.6-.2M18.8 15.5c.8.7.9 1.9.2 2.6-.7.7-1.9.6-2.6-.2"/></svg>Hugging Face</a>
+          </div>
         </div>
-        <p class="byline">The library is public NASA records, so anyone can rebuild it. Published by Balise Research. <a href="#disclosure">Funding and conflicts</a></p>
       </div>
       <div class="hero-side">
         <div class="facts" id="facts">
