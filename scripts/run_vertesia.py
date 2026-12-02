@@ -43,6 +43,7 @@ import sys
 import threading
 import time
 import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -84,6 +85,62 @@ def run_cli(args, timeout=60):
     return subprocess.check_output(["vertesia"] + args, text=True, stderr=subprocess.STDOUT, timeout=timeout, env=_get_env_for_cli())
 
 
+def _resolve_zeno_url(profile):
+    home = os.path.expanduser("~")
+    for fname in ("config.json", "profiles.json"):
+        p = os.path.join(home, ".vertesia", fname)
+        if not os.path.exists(p):
+            continue
+        try:
+            d = json.load(open(p, "r", encoding="utf-8"))
+        except Exception:
+            continue
+        items = d.get("profiles") if isinstance(d, dict) else d
+        if isinstance(items, list):
+            for prof in items:
+                if isinstance(prof, dict) and prof.get("name") == profile and prof.get("zeno_server_url"):
+                    return prof["zeno_server_url"].rstrip("/")
+        elif isinstance(items, dict) and isinstance(items.get(profile), dict):
+            u = items[profile].get("zeno_server_url")
+            if u:
+                return u.rstrip("/")
+    raise RuntimeError(f"Could not resolve zeno_server_url for Vertesia profile '{profile}' in ~/.vertesia/")
+
+
+def _get_bearer_token(profile):
+    tp = _TOKEN_CACHE["profile"] or profile
+    with _TOKEN_LOCK:
+        now = time.time()
+        if not _TOKEN_CACHE["value"] or _TOKEN_CACHE.get("active_profile") != tp or (now - _TOKEN_CACHE["fetched_at"]) > 1200:
+            if _TOKEN_CACHE["value"]:
+                subprocess.run(["vertesia", "-p", tp, "auth", "refresh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+            tok = subprocess.check_output(["vertesia", "-p", tp, "auth", "token"], text=True, stderr=subprocess.DEVNULL, timeout=20).strip()
+            _TOKEN_CACHE["value"] = tok
+            _TOKEN_CACHE["active_profile"] = tp
+            _TOKEN_CACHE["fetched_at"] = now
+        return _TOKEN_CACHE["value"]
+
+
+def _start_agent_with_excluded_tools(profile, env_id, model, inference_profile, excluded_tools, timeout=45):
+    zeno_url = _resolve_zeno_url(profile)
+    tok = _get_bearer_token(profile)
+    cfg = {"inference_profile": inference_profile} if inference_profile else {"environment": env_id, "model": model}
+    payload = {
+        "interaction": "sys:GeneralAgent",
+        "interactive": True,
+        "config": cfg,
+        "excluded_tools": excluded_tools,
+    }
+    req = urllib.request.Request(
+        f"{zeno_url}/api/v1/agents",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def extract_sources(text):
     srcs = []
     for m in re.findall(r"Shared%20Documents/([^\)\s#]+)", text or ""):
@@ -98,7 +155,7 @@ def _after_question(msgs):
     return msgs[idx[-1] + 1:] if idx else msgs
 
 
-def run_one_question(q, profile, env_id, model, inference_profile, time_limit=600, ref_date="23 November 2026"):
+def run_one_question(q, profile, env_id, model, inference_profile, time_limit=600, ref_date="23 November 2026", excluded_tools=None):
     qid = q["id"]
     prompt = f"Treat today as {ref_date}. {q['question']}"
     start_cmd = ["-p", profile, "agents", "start", "sys:GeneralAgent", "--no-stream", "--json"]
@@ -108,7 +165,10 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
         start_cmd += ["-e", env_id, "-m", model]
 
     try:
-        started = json.loads(run_cli(start_cmd, timeout=45))
+        if excluded_tools:
+            started = _start_agent_with_excluded_tools(profile, env_id, model, inference_profile, excluded_tools, timeout=45)
+        else:
+            started = json.loads(run_cli(start_cmd, timeout=45))
         rid = started["id"]
     except Exception as e:
         return {
@@ -266,6 +326,7 @@ def main():
     ap.add_argument("--ids", default=None, help="Optional comma-separated subset of question IDs (e.g. P6,P7,P15)")
     ap.add_argument("--split", default=None, choices=["open", "held_out"], help="Run only one split (e.g. --split open for the 25-question qualification round)")
     ap.add_argument("--trials", type=int, default=1, help="Independent trials per question for latency variance & consistency (default: 1)")
+    ap.add_argument("--exclude-tools", default=None, help="Path to JSON array of tool names to exclude (e.g. read-only write-tool exclusion list)")
     ap.add_argument("--schema-mode", default="auto", choices=["auto", "human_authored"])
     ap.add_argument("--no-human-cat", dest="no_human_cat", action="store_true", default=True)
     ap.add_argument("--human-cat", dest="no_human_cat", action="store_false")
@@ -276,6 +337,13 @@ def main():
         _TOKEN_CACHE["profile"] = args.token_profile
     if not args.inference_profile and not args.env:
         ap.error("Provide either --inference-profile or --env.")
+
+    excluded_tools = None
+    if args.exclude_tools:
+        excluded_tools = json.load(open(args.exclude_tools, "r", encoding="utf-8"))
+        if not isinstance(excluded_tools, list) or not all(isinstance(x, str) for x in excluded_tools):
+            ap.error("--exclude-tools must point to a JSON array of tool name strings.")
+        print(f"Excluding {len(excluded_tools)} tools from {args.exclude_tools}", flush=True)
 
     os.makedirs(args.out_dir, exist_ok=True)
     out_path = os.path.join(args.out_dir, f"{args.system_id}.json")
@@ -359,7 +427,7 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = {
-            ex.submit(run_one_question, q, args.profile, args.env, args.model, args.inference_profile, args.time_limit): (q, t)
+            ex.submit(run_one_question, q, args.profile, args.env, args.model, args.inference_profile, args.time_limit, "23 November 2026", excluded_tools): (q, t)
             for (q, t) in todo
         }
         completed = len(done_by_key)
