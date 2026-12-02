@@ -259,6 +259,14 @@ td.r,th.r{text-align:right}
 .grp-row .grp b{font:600 14.5px/1.3 var(--f-display);color:var(--evergreen)}
 .grp-row .grp span{font-size:12.5px;color:var(--muted)}
 .grp-row .grp .gd{font:600 12.5px var(--f-mono);color:var(--ok);margin-left:auto;white-space:nowrap}
+.grade-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:12.5px;color:var(--muted);line-height:1.45}
+.grade-strip .gpills{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.grade-strip .gpill{display:inline-flex;align-items:center;gap:4px;font:600 11.5px/1 var(--f-mono);padding:4px 7px;border-radius:5px;white-space:nowrap}
+.grade-strip .gpill.ok{background:var(--ok-soft);color:var(--ok)}
+.grade-strip .gpill.part{background:var(--part-soft);color:var(--part)}
+.grade-strip .gpill.none{background:var(--none-soft);color:var(--none)}
+.grade-strip .gpill.bad{background:var(--bad-soft);color:var(--bad)}
+.grade-strip a{color:var(--evergreen);font-weight:600;white-space:nowrap}
 .layerkey-details{margin:0 0 12px}
 .layerkey-details>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font:600 12px/1.3 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:4px 0}
 .layerkey-details>summary::-webkit-details-marker{display:none}
@@ -475,7 +483,17 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="leaderboard">
   <div class="head">
     <h2><span id="nsys">—</span> configurations on 150 questions</h2>
-    <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader: three judges from three labs check each answer against a rubric, and the grade follows from a fixed rule. Uniform one-hour time limit per question for all systems (API and browser). Click any row for its full breakdown.</p>
+    <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader. Uniform one-hour time limit per question for all systems (API and browser). Click any row for its full breakdown.</p>
+  </div>
+  <div class="grade-strip" aria-label="Grading system summary">
+    <span class="gpills">
+      <b style="color:var(--evergreen);font-size:12.5px;margin-right:2px">Strict (−1):</b>
+      <span class="gpill ok">+1 Correct</span>
+      <span class="gpill part">+0.5 Partial</span>
+      <span class="gpill none">0 No answer</span>
+      <span class="gpill bad">−1 Wrong</span>
+    </span>
+    <span>Checked criterion-by-criterion by 3 blind judges (Anthropic, OpenAI, Google) and graded in code (95–99% unanimity). <a href="#rules">Full grading rules →</a></span>
   </div>
   <details class="layerkey-details" id="layerkey-details">
     <summary>How to read the three layers (Agent / harness · Model · Context layer)</summary>
