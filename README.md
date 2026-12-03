@@ -54,15 +54,14 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 19 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 84.0 | 86.0 | 50.0 | 85.2 | 121 / 16 / 3 / 10 | 89 | 690K | 29K |
 | 20 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
 | 21 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
-| 22 | Amazon Ergo 1.0 | Vertesia agent | medium | Vertesia context layer | 72.7 | 78.7 | 77.3 | 71.6 | 107 / 22 / 9 / 12 | 287 | 1387K | 20K |
-| 23 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
-| 24 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
-| 25 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
-| 26 | GPT 6.2 | ChatGPT | medium | SharePoint search | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
-| 27 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
-| 28 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
-| 29 | Auto | Copilot Chat | — | SharePoint search | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
-| 30 | Auto | Copilot Cowork | — | SharePoint search | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
+| 22 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
+| 23 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
+| 24 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
+| 25 | GPT 6.2 | ChatGPT | medium | SharePoint search | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
+| 26 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
+| 27 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
+| 28 | Auto | Copilot Chat | — | SharePoint search | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
+| 29 | Auto | Copilot Cowork | — | SharePoint search | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
@@ -212,7 +211,7 @@ tokens. Your answers stay private; only the grades are published.
 |---|---|
 | `data/questions.parquet` | 150 questions; answer, source files and note for the 25 open ones only |
 | `data/documents.parquet` | 9,832 library files: raw path, nasa.gov URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `data/leaderboard.parquet` | One row per v2.1 configuration (30 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
+| `data/leaderboard.parquet` | One row per v2.1 configuration (29 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
 | `data/results.parquet` | Legacy v1 per-question grades (23 × 103 baseline, earlier holistic grader; not comparable with v2.1) |
 | `data/previously-published.json` | Every question whose answer has been published; none may be held out |
 | `submission-template.json` | The 150-question file to fill in and send |

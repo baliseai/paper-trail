@@ -6,7 +6,7 @@
   "question": "do we have a deal w firefly for launches out of wallops",
   "split": "open",
   "hardcore": false,
-  "solved_by": 29,
+  "solved_by": 28,
   "answer": "Yes. Umbrella GSFC-25-43442 (PAM 43442) between NASA Goddard/Wallops Flight Facility and Firefly Aerospace Inc. \"for providing range services and launch support\", five years from the Effective Date (runs to Aug 2030 on its signature date), plus Annex 1 (PAM 43443) for first-launch/range support needs for future Alpha operations from Wallops.",
   "source_files": [
    "Agreements/Umbrella and annexes/Firefly Aerospace/43442_GSFC-25-43442_Umbrella_Complete.pdf",
@@ -36,7 +36,7 @@
   "question": "where is the fda mou filed and whats its number",
   "split": "open",
   "hardcore": false,
-  "solved_by": 29,
+  "solved_by": 28,
   "answer": "MOU 225-18-027 between FDA and NASA (PAM 41104), Agreements/Active/JSC/41104_2018-9-13.FDA_NASA_MOU_225-18-027_FINAL-_cek_signed.DH_signed.pdf; mutual support for biomedical research and development of drugs, biologics and medical devices for space missions and CBRN medical countermeasures.",
   "source_files": [
    "Agreements/Active/JSC/41104_2018-9-13.FDA_NASA_MOU_225-18-027_FINAL-_cek_signed.DH_signed.pdf"
@@ -73,7 +73,7 @@
   "question": "which google agreement is the battery one and what are they paying",
   "split": "open",
   "hardcore": false,
-  "solved_by": 27,
+  "solved_by": 26,
   "answer": "Reimbursable SAA 41743 between the NASA Office of JPL Management and Oversight and Google LLC for a battery chemistry investigation; estimated reimbursement $800,000.",
   "source_files": [
    "Agreements/Active/Other centers/41743_NS_82-223392_BASIC_SAA_41743.pdf"
@@ -134,7 +134,7 @@
   "question": "how do disputes get settled under the space florida ksc umbrella",
   "split": "open",
   "hardcore": false,
-  "solved_by": 26,
+  "solved_by": 25,
   "answer": "KCA-4723 (PAM 37233): disputes go to the Points of Contact, then the signatories/designees; failing that the NASA signatory issues a written final agency decision for purposes of judicial review.",
   "source_files": [
    "Agreements/Active/KSC/37233_37233_KCA-4723_Rev_Basic_Executed.pdf"
@@ -187,7 +187,7 @@
   "question": "firefly jpl f prime agreement - who owns inventions",
   "split": "open",
   "hardcore": false,
-  "solved_by": 29,
+  "solved_by": 28,
   "answer": "Each party keeps title to its inventions: 51 U.S.C. 20135(b) does not apply (PAM 42914).",
   "source_files": [
    "Agreements/Active/Other centers/42914_40-227684_BASIC_SAA.pdf"
@@ -365,7 +365,7 @@
   "question": "has the ig ever written about our embraer agreement",
   "split": "open",
   "hardcore": false,
-  "solved_by": 28,
+  "solved_by": 27,
   "answer": "No. None of the 799 audit files in Audit/ mentions Embraer (the Embraer icing-tunnel agreement BR01581_72550 in Agreements/International/ was signed August 17, 2026).",
   "source_files": [
    "Agreements/International/BR01581_72550.pdf"
@@ -427,7 +427,7 @@
   "question": "compare the two firefly umbrellas (marshall and wallops) - what each covers and how long",
   "split": "open",
   "hardcore": false,
-  "solved_by": 27,
+  "solved_by": 26,
   "answer": "Marshall SAA8-2339781 (39781): technical expertise and testing for launch and in-space transportation, five years. Wallops GSFC-25-43442 (43442): range services and launch support at Wallops, five years. Both reimbursable umbrellas.",
   "source_files": [
    "Agreements/Active/MSFC/39781_39781_SAA8-2339781_Final.pdf",
@@ -481,7 +481,7 @@
   "question": "brief me on the anduril agreements - what are they and which centers",
   "split": "open",
   "hardcore": false,
-  "solved_by": 29,
+  "solved_by": 28,
   "answer": "Three Space Act Agreement files across two centers (two reimbursable at GRC, one non-reimbursable at MSFC): NASA Glenn (GRC) reimbursable umbrella SAA3-1889 (PAM 43849, aeronautical R&D/propulsion, runs to Jan 2031) plus reimbursable Annex 1 SAA3-1889-01 (PAM 43850, NPSS gas-turbine performance/weight tool, $85,196), and NASA Marshall (MSFC) non-reimbursable umbrella SAA8-2544529 (PAM 44529, commercial space transportation technical exchange, runs to Dec 2030).",
   "source_files": [
    "Agreements/Active/GRC/43849_SAA3-1889.pdf",
@@ -576,7 +576,7 @@
   "question": "how many annexes under the ula kca-4726 umbrella and whats the combined value",
   "split": "open",
   "hardcore": false,
-  "solved_by": 28,
+  "solved_by": 27,
   "answer": "13 annexes (KCA-4726-1 to -13) under umbrella 37728 (KSC, $0); as printed they total $319,414,151.11 (~$319.4M; $319,289,230.72 across the 12 in-force annexes after Annex 10 PAM 42328, $124,920.39, ended 30 Sep 2026). Annex 2 (38149) accounts for $314,684,615. Umbrella and annexes 1\u20137 sit in Umbrella and annexes/United Launch Alliance/, 8\u201313 in Active/KSC/ (Annex 3 filename has typo 38150_KCA-4276-3).",
   "source_files": [
    "Agreements/Active/KSC/38155_KCA-4726-8 Rev Basic.pdf",
@@ -722,7 +722,7 @@
   "question": "where did the purdue umbrella w jsc get filed",
   "split": "open",
   "hardcore": false,
-  "solved_by": 26,
+  "solved_by": 25,
   "answer": "PAM 37783, Purdue University umbrella with JSC: Agreements/Active/Other centers/37783_37783_-_Purdue_Umbrella_Fully_Executed.pdf (not the JSC folder; annex 37784 is in Active/JSC).",
   "source_files": [
    "Agreements/Active/JSC/37784_37784_-_Purdue_Annex_Fully_Executed.pdf",
@@ -760,7 +760,7 @@
   "question": "how many agreements do we have w texas a&m incl the tees ones",
   "split": "open",
   "hardcore": false,
-  "solved_by": 23,
+  "solved_by": 22,
   "answer": "18 Texas A&M agreements (JSC 13, LaRC 3, AFRC 1, GRC 1). By the documents 8 are in force on 23 Nov 2026 and 10 have ended.",
   "source_files": [
    "Agreements/Active/GRC/41744_SAA3-1845.pdf",
@@ -862,7 +862,7 @@
   "question": "list the msfc agreements sitting in the to file folder so i can file them",
   "split": "open",
   "hardcore": false,
-  "solved_by": 25,
+  "solved_by": 24,
   "answer": "28 MSFC agreements are in Agreements/_To file/ (the folder holds 165 agreement files): 31130, 31535, 32551, 33098, 33654, 33666, 36106, 36307, 36843, 36863, 36871, 38020, 38860, 39782, 39787, 39975, 40492, 40629, 41724, 42013, 43075, 43575, 43707, 45037, 45038, 46160, 46330, 46331.",
   "source_files": [
    "Agreements/_To file/31130_SAA8-1931129.1_Loral_Final.pdf",
@@ -916,7 +916,7 @@
    "Audit/2024/ig-24-016.pdf",
    "Audit/2026/interim-memo-ml-26-002-nasas-management-of-programs-and-projects-after-mission-termination-artemis-campaign-systems.pdf"
   ],
-  "solved_by": 24,
+  "solved_by": 23,
   "note": "Accepts $383,021,194 from the FOIA base contract and/or explaining that Block 22 states the initial award value while OIG audits report later modified contract growth (~$1.1B in IG-24-016; ~$1.6B in ML-26-002)."
  },
  {
@@ -955,7 +955,7 @@
    "Agreements/Active/ARC/32577_SAA2-403566_Delta_Human_Factors_Fatigue_Research_NRSAA_Agreement_Fully_Executed.pdf",
    "Agreements/Active/ARC/44091_SIGNED-_Delta_Airline-SAA2-403566_Mod_3_NRSAA_(Fully_Executed).pdf"
   ],
-  "solved_by": 29
+  "solved_by": 28
  },
  {
   "id": "P7",
@@ -1001,7 +1001,7 @@
    "Policy and guidance/N_PR_8621_001D_.pdf",
    "Policy and guidance/NID_8621_157_.pdf"
   ],
-  "solved_by": 25
+  "solved_by": 24
  },
  {
   "id": "P12",
@@ -1091,7 +1091,7 @@
    "Agreements/Active/HQ/35525_Signed_Artemis_Imagery_SAA.pdf",
    "Agreements/Active/HQ/30043_TWH_NIOSH_agreement_signed_March_18_2019.pdf"
   ],
-  "solved_by": 24,
+  "solved_by": 23,
   "note": "Flagging or including Active/HQ files 38804 (Boeing ACO unfunded SAA, milestone schedule ended ~late 2024 / Sep 2026) or 45565 (Chabot Annex 4, whose on-file parent umbrella 34094 expired 2026-02-08) alongside the 7 unambiguously expired files is accepted without penalty."
  },
  {
@@ -1135,7 +1135,7 @@
   "hardcore": false,
   "answer": "131 files total (72 in Old shared drive/agreements_backup_2019 and 59 in Old shared drive/Desktop backup). All 131 (100%) are byte-identical SHA-256 duplicates of files already in Agreements/; 0 agreements are missing from Agreements/.",
   "source_files": [],
-  "solved_by": 25
+  "solved_by": 24
  },
  {
   "id": "P26",
@@ -1200,7 +1200,7 @@
    "Agreements/Active/HQ/42132_SAA3-1851.pdf",
    "Agreements/_To file/42133_SAA3-1851-01.pdf"
   ],
-  "solved_by": 24
+  "solved_by": 23
  },
  {
   "id": "P33",
@@ -1262,7 +1262,7 @@
    "Audit/2026/fy25-fsa-summary-ig-26-001.pdf",
    "Audit/2026/final-report-ig-27-003-fy-2026-financial-statement-audit-summary.pdf"
   ],
-  "solved_by": 27
+  "solved_by": 26
  },
  {
   "id": "P38",
@@ -1313,7 +1313,7 @@
    "Agreements/Active/JSC/44894_44894_TSC_Umbrella_Ready_for_Signature_060126_Executed.pdf",
    "Agreements/Active/JSC/45573_6.23.26_-_45573_Final_Draft_UT_Austin_Annex_6_under_SAA-AD-25-37779.pdf"
   ],
-  "solved_by": 21
+  "solved_by": 20
  },
  {
   "id": "P43",
@@ -1384,7 +1384,7 @@
    "Agreements/_To file/45710_Aerojet-Attachment_11_Unfunded_Space_Act_Agreement_0020_updated_JF.pdf",
    "Agreements/_To file/45751_Signed_Advanced_Space_Unfunded_SAA.pdf"
   ],
-  "solved_by": 22,
+  "solved_by": 21,
   "note": "Accepts 31\u201335 rows (signing-office/party scope) or 22\u201325 rows when explicitly scoped to GRC/HQ party headers. Placing 45710 under GRC (its technical POC) is accepted; placing 38792 Lockheed Martin in either Expired (24-month milestone schedule) or Unknown/Review ('X years' clause) is accepted."
  },
  {
