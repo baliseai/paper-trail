@@ -121,21 +121,87 @@ python3 scripts/run_custom.py --system-id my-system --adapter scripts/adapters/m
 
 ---
 
-## 5. Validate, Grade & Rebuild Artifacts
+## 5. Track E · Reliability-30 Multi-Trial Variance Tier
 
-1. **Validate every run JSON** (checks schema, all 150 IDs, 3,600 s limit, source paths, and prints the 25 open questions side-by-side with gold answers):
+Paper Trail `v2.1.0` is **spec-frozen** (150 questions, 9,832 NASA documents, `2.1-r6` rubrics). To measure
+repeatability (`Mean ± SD`, `min–max`, `pass^k`, wrong-answer rate, and per-category stability) without mutating
+any `v2.1.0` core artifact, run the balanced 30-question subset in [`data/reliability-subset.json`](../data/reliability-subset.json)
+(`6` questions × `5` kinds = `30` questions, including all 11 Hardest-11 items, `8` open + `22` held-out):
+
+- **Minimum for external submissions:** `k = 5` independent trials (`150` runs).
+- **Balise reference runs:** `k = 10` independent trials (`300` runs).
+- **Same rules:** 3,600 s cap per trial, web search OFF, read-only tool parity (`--exclude-tools` for Studio agents), fresh conversation/process per trial.
+
+### Run with Vertesia Studio (`run_vertesia.py`)
+
+```bash
+python3 scripts/run_vertesia.py \
+  --system-id var10-claude-opus-5.5-medium \
+  --name "Vertesia agent · Claude Opus 5.5 medium (Reliability-30 10x)" \
+  --profile <PROFILE> \
+  --inference-profile <PROFILE_ID> \
+  --model <MODEL_ID> --effort medium \
+  --suite reliability-30 --trials 10 --time-limit 3600 \
+  --exclude-tools <EXCLUDED_WRITE_TOOLS_JSON> \
+  --workers 3
+```
+
+### Run with any custom adapter or CLI (`run_custom.py`)
+
+```bash
+python3 scripts/run_custom.py \
+  --system-id my-system-rel5 \
+  --adapter scripts/adapters/my_adapter.py \
+  --suite reliability-30 --trials 5 --workers 4
+```
+
+### Validate, Grade & Publish Reliability-30
+
+1. **Validate all `(question, trial)` pairs** (`--reliability` is auto-detected whenever `trials` is present):
+
+   ```bash
+   python3 scripts/validate_submission.py runs/<system-id>.json --reliability
+   ```
+
+2. **Grade all `k` trials with `rubric-v2` (`2.1-r6`, 3 judges)** in `paper-trail-private` (wraps the frozen `grade_rubric.py` without modifying it and writes a leak-free `*.reliability.public.json`):
+
+   ```bash
+   python3 ../paper-trail-private/grader/grade_reliability.py \
+     --submission ../paper-trail-private/runs/<dir>/<system-id>.json \
+     --out-dir ../paper-trail-private/grades/<dir> \
+     --workers 6
+   ```
+
+3. **Rebuild public `docs/data/reliability.json` and `data/reliability.parquet`** (updates the `#reliability` section and Leaderboard stability badges on `docs/index.html` while keeping all `v2.1.0` checksums in `data/v2.1-checksums.sha256` untouched):
+
+   ```bash
+   uv run --with pyarrow python3 scripts/publish_reliability.py \
+     --grades-dir ../paper-trail-private/grades/<dir>
+   ```
+
+---
+
+## 6. Validate, Grade & Rebuild Core v2.1 Artifacts
+
+1. **Validate every 150-question run JSON** (checks schema, all 150 IDs, 3,600 s limit, source paths, and prints the 25 open questions side-by-side with gold answers):
 
    ```bash
    python3 scripts/validate_submission.py runs/<system-id>.json --check-open
    ```
 
-2. **Rebuild raw-only `data/documents.parquet`** (only needed if the corpus manifest changes; ships raw metadata & `nasa.gov` URLs with no extracted text or pre-assigned types):
+2. **Verify `v2.1.0` spec-freeze checksums:**
+
+   ```bash
+   shasum -a 256 -c data/v2.1-checksums.sha256
+   ```
+
+3. **Rebuild raw-only `data/documents.parquet`** (only needed if the corpus manifest changes; ships raw metadata & `nasa.gov` URLs with no extracted text or pre-assigned types):
 
    ```bash
    python3 scripts/build_raw_documents_manifest.py
    ```
 
-3. **Download & verify the raw 9,832-file library** (from `nasa.gov`, with percent-encoding and SHA-256 checks):
+4. **Download & verify the raw 9,832-file library** (from `nasa.gov`, with percent-encoding and SHA-256 checks):
 
    ```bash
    python3 scripts/download_documents.py --out ./library

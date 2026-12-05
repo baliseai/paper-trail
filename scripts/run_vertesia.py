@@ -2,7 +2,7 @@
 """Resumable Paper Trail benchmark runner for Vertesia Studio general agent (sys:GeneralAgent).
 
 Reads all questions from docs/data/questions.json, runs each question verbatim with the
-benchmark reference date (23 November 2026), enforces the 10-minute (600s) hard stop,
+benchmark reference date (23 November 2026), enforces the 1-hour (3,600s) hard stop,
 and checkpoints every completed answer to a submission-template-compatible JSON file.
 
 Examples:
@@ -53,6 +53,7 @@ if HERE not in sys.path:
 from trace_vertesia import extract_timing_breakdown, summarize_timings  # noqa: E402
 
 DEFAULT_QUESTIONS = os.path.join(ROOT, "docs", "data", "questions.json")
+DEFAULT_RELIABILITY_SPEC = os.path.join(ROOT, "data", "reliability-subset.json")
 DEFAULT_OUT_DIR = os.path.join(ROOT, "runs")
 
 
@@ -335,10 +336,11 @@ def main():
     ap.add_argument("--questions", default=DEFAULT_QUESTIONS, help="Path to questions JSON (default: docs/data/questions.json)")
     ap.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="Output directory (gitignored ./runs by default)")
     ap.add_argument("--workers", type=int, default=4, help="Concurrent questions (default: 4)")
-    ap.add_argument("--time-limit", type=int, default=600, help="Hard timeout in seconds per question (default: 600)")
+    ap.add_argument("--time-limit", type=int, default=3600, help="Hard timeout in seconds per question (default: 3600)")
+    ap.add_argument("--suite", default=None, choices=["reliability-30"], help="Named frozen question subset (e.g. reliability-30 from data/reliability-subset.json)")
     ap.add_argument("--ids", default=None, help="Optional comma-separated subset of question IDs (e.g. P6,P7,P15)")
     ap.add_argument("--split", default=None, choices=["open", "held_out"], help="Run only one split (e.g. --split open for the 25-question qualification round)")
-    ap.add_argument("--trials", type=int, default=1, help="Independent trials per question for latency variance & consistency (default: 1)")
+    ap.add_argument("--trials", type=int, default=1, help="Independent trials per question for latency variance & consistency (default: 1; use 5 or 10 with --suite reliability-30)")
     ap.add_argument("--exclude-tools", default=None, help="Path to JSON array of tool names to exclude (e.g. read-only write-tool exclusion list)")
     ap.add_argument("--schema-mode", default="auto", choices=["auto", "human_authored"])
     ap.add_argument("--no-human-cat", dest="no_human_cat", action="store_true", default=True)
@@ -362,6 +364,10 @@ def main():
     out_path = os.path.join(args.out_dir, f"{args.system_id}.json")
 
     questions = json.load(open(args.questions, "r", encoding="utf-8"))
+    if args.suite == "reliability-30":
+        spec = json.load(open(DEFAULT_RELIABILITY_SPEC, "r", encoding="utf-8"))
+        wanted = set(spec["ids"])
+        questions = [q for q in questions if q["id"] in wanted]
     if args.split:
         questions = [q for q in questions if q.get("split") == args.split]
     if args.ids:

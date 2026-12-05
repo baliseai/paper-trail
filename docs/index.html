@@ -418,6 +418,32 @@ tr.open .caret{transform:rotate(90deg)}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:12px/1.55 var(--f-mono);margin:0;white-space:pre-wrap;word-break:break-word}
 .cite-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .note{font-size:13px;color:var(--muted)}
+/* Reliability-30 multi-trial variance section */
+.rel-grid{display:grid;gap:18px}
+.rel-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.rel-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.rel-head h3{font-size:16.5px;margin:0}
+.rel-sub{font-size:13px;color:var(--muted);margin:0 0 14px 0}
+.rel-svg{display:block;width:100%;overflow:visible}
+.rel-toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft)}
+.rel-toggle button{border:0;background:transparent;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer}
+.rel-toggle button.active{background:var(--surface);color:var(--evergreen);font-weight:600;box-shadow:var(--shadow)}
+.rel-cat{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed;min-width:640px}
+.rel-cat th{font:600 11.5px/1.2 var(--f-body);color:var(--muted);text-align:center;padding:2px 4px 6px;vertical-align:bottom}
+.rel-cat th.mcol{text-align:left;width:170px}
+.rel-cat th.sep{border-left:1px dashed var(--line);padding-left:8px}
+.rel-cat th small{display:block;font:400 10px/1.2 var(--f-mono);opacity:.85;margin-top:2px}
+.rel-cat td.mname{font-weight:600;font-size:13px;color:var(--evergreen);padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel-cat td.rcell{border-radius:8px;padding:7px 4px;text-align:center;position:relative;border:1px solid var(--line)}
+.rel-cat .rmain{font:700 13px/1.15 var(--f-mono);display:block;color:var(--evergreen)}
+.rel-cat .rsub{font:400 10.5px/1.2 var(--f-mono);display:block;margin-top:2px;color:var(--muted)}
+.rel-cat .rwpill{position:absolute;top:3px;right:4px;font:700 9px/1.3 var(--f-mono);padding:0 4px;border-radius:4px;background:var(--bad);color:#fff}
+.rel-cat td.rc-hi{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.rel-cat td.rc-mid{background:var(--soft);border-color:var(--line)}
+.rel-cat td.rc-warn{background:var(--part-soft);border-color:color-mix(in srgb,var(--part) 45%,transparent)}
+.rel-cat td.rc-bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.tag.rel{background:var(--ok-soft);color:var(--ok);text-decoration:none;font-family:var(--f-mono)}
+.tag.rel:hover{opacity:.85}
 footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;gap:6px}
 </style>
 </head>
@@ -652,6 +678,46 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       </ul>
     </div>
   </div>
+</section>
+
+<!-- RELIABILITY & MULTI-TRIAL VARIANCE -->
+<section id="reliability" hidden>
+  <div class="head">
+    <h2>Repeatability &amp; multi-trial reliability</h2>
+    <p id="rel-meta">Loading Reliability-30 multi-trial variance data…</p>
+  </div>
+  <div class="rel-grid">
+    <div class="rel-box">
+      <div class="rel-head">
+        <h3>Trial distribution (Strict −1 across independent runs)</h3>
+        <span class="muted mono" style="font-size:11.5px">dots = individual trials · band = ±1 SD · whisker = min–max</span>
+      </div>
+      <p class="rel-sub">Each model answers the balanced 30-question <code>reliability-30</code> subset (6 questions per kind, including all Hardest 11) independently 10 times under the same read-only 1-hour rules.</p>
+      <div id="rel-strip"></div>
+    </div>
+
+    <div class="rel-box">
+      <div class="rel-head">
+        <h3><code>pass<sup>k</sup></code> enterprise reliability decay (k = 1 … 10)</h3>
+        <span class="muted mono" style="font-size:11.5px">E[p<sub>q</sub><sup>k</sup>] = probability of k consecutive exact-correct runs</span>
+      </div>
+      <p class="rel-sub">Models that sit within a few points on a single run separate sharply when you ask whether an enterprise workflow succeeds 5 or 10 times in a row without a miss.</p>
+      <div id="rel-passk"></div>
+    </div>
+
+    <div class="rel-box">
+      <div class="rel-head">
+        <h3>Model stability by question category</h3>
+        <div class="rel-toggle" id="rel-cat-toggle">
+          <button type="button" class="active" data-rmode="strict">Strict Mean ± SD</button>
+          <button type="button" data-rmode="pass5">E[pass⁵]</button>
+        </div>
+      </div>
+      <p class="rel-sub">Fact lookup (Kind 1) and clause reading (Kind 2) are near-deterministic across frontier models; variance and wrong answers concentrate in exhaustive counting and listing (Kind 3).</p>
+      <div class="scroll" id="rel-cat"></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">Additive reliability tier over the frozen 30-question subset (<a href="https://github.com/baliseai/paper-trail/blob/main/data/reliability-subset.json"><code>data/reliability-subset.json</code></a>), graded on the same <code>v2.1-r6</code> three-lab rubrics without altering the spec-frozen <code>v2.1.0</code> 150-question leaderboard. Run your own system with <code>--suite reliability-30 --trials 5</code>; see <a href="https://github.com/baliseai/paper-trail/blob/main/scripts/RUNBOOK.md">RUNBOOK.md</a>.</p>
 </section>
 
 <!-- CONTROLLED COMPARISONS -->
@@ -899,6 +965,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     <button class="btn" type="button" data-dl="questions-json">Questions (JSON)</button>
     <button class="btn" type="button" data-dl="template">Submission template (JSON)</button>
     <a class="btn" href="https://github.com/baliseai/paper-trail/raw/main/data/leaderboard.parquet" style="text-decoration:none">Leaderboard v2.1 (Parquet)</a>
+    <a class="btn" href="https://github.com/baliseai/paper-trail/raw/main/data/reliability.parquet" style="text-decoration:none">Reliability-30 (Parquet)</a>
     <a class="btn" href="https://github.com/baliseai/paper-trail/blob/main/scripts/RUNBOOK.md" style="text-decoration:none">Runbook</a>
   </div>
   <p class="note" id="dlnote" style="margin-top:10px"></p>
@@ -1451,13 +1518,15 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       const meth = s.test_method || (s.input_tokens_per_q ? 'API' : 'Browser');
       const methBadge = `<span class="tag meth" title="Run via ${esc(meth)}">${esc(meth)}</span>`;
       const paretoBadge = s.pareto_cost ? `<span class="tag pareto" title="Full stack on the Cost–Strict Score Pareto frontier: ${esc(agentOf(s))} · ${esc(modelOf(s))} · ${esc(layerOf(s))} (${fmtUsd(s.cost_per_q_usd)}/q)">★ Pareto</span>` : '';
+      const relRow = DATA.relById && DATA.relById.get(s.id);
+      const relBadge = relRow ? `<a class="tag rel" href="#reliability" onclick="event.stopPropagation()" title="Reliability-30 (${relRow.trials_per_question}× trials): ${relRow.strict_mean.toFixed(1)} ± ${relRow.strict_sd.toFixed(1)} Strict, E[pass⁵]=${relRow.pass_k['5']}%, ${relRow.counts.wrong}/${relRow.total_runs} wrong">±${relRow.strict_sd.toFixed(1)} · p⁵ ${Math.round(relRow.pass_k['5'])}%</a>` : '';
       const costCell = s.cost_per_q_usd != null
         ? `${fmtUsd(s.cost_per_q_usd)}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
         : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
       let html = `${head}<tr class="main-row${isOpen ? ' open' : ''}" data-sys="${esc(s.id)}">
         <td class="rank"><span class="caret">▸</span>${ranks[i] + 1}${tied ? '=' : ''}</td>
         <td class="sys n"><b>${esc(modelOf(s))}</b>${effBadge}<small>${esc(s.model_detail)}</small></td>
-        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${paretoBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
+        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${paretoBadge}${relBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
         <td class="layer">${layerTag(s)}</td>
         <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${latest ? '<small class="muted">First attempts</small>' : ''}</td>
         <td class="cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
@@ -1803,11 +1872,130 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
     }).join('');
   }
 
+  let relCatMode = 'strict';
+  function renderReliability() {
+    const rel = DATA.rel;
+    if (!rel || !rel.systems || !rel.systems.length) return;
+    const sec = $('#reliability');
+    if (sec) sec.hidden = false;
+    const totalRuns = rel.systems.reduce((a, s) => a + (s.total_runs || 0), 0);
+    $('#rel-meta').textContent = `${rel.systems.length} frontier configurations × ${rel.n_questions} balanced questions × ${rel.trials_per_question} trials (${totalRuns.toLocaleString('en-US')} independent runs, rubric-v2 2.1-r6).`;
+
+    const colorFor = s => familyColor({ content_system: 'Vertesia', model_label: s.model_label });
+
+    // 1. Trial Distribution Strip + Mean/SD Whisker
+    const W = 980, rowH = 38, padL = 165, padR = 168, padT = 10, padB = 28;
+    const H = padT + rel.systems.length * rowH + padB;
+    const minVal = Math.min(70, Math.floor(Math.min(...rel.systems.map(s => s.strict_min)) / 5) * 5);
+    const xS = v => padL + ((v - minVal) / (100 - minVal)) * (W - padL - padR);
+    let strip = `<svg class="rel-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trial score distributions across ${rel.systems.length} models">`;
+    for (let v = minVal; v <= 100; v += 5) {
+      const xv = xS(v).toFixed(1);
+      strip += `<line x1="${xv}" y1="${padT}" x2="${xv}" y2="${H - padB}" stroke="var(--line)" stroke-dasharray="${v === 100 ? '' : '2 3'}" stroke-opacity=".7"/>`;
+      strip += `<text x="${xv}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-family="var(--f-mono)" font-size="11">${v}</text>`;
+    }
+    rel.systems.forEach((s, i) => {
+      const cy = padT + i * rowH + rowH / 2, col = colorFor(s);
+      const sdL = Math.max(minVal, s.strict_mean - s.strict_sd), sdR = Math.min(100, s.strict_mean + s.strict_sd);
+      strip += `<text x="${padL - 12}" y="${cy + 4}" text-anchor="end" fill="var(--evergreen)" font-size="12.5" font-weight="600">${esc(s.model_label)}</text>`;
+      strip += `<line x1="${xS(s.strict_min).toFixed(1)}" y1="${cy}" x2="${xS(s.strict_max).toFixed(1)}" y2="${cy}" stroke="${col}" stroke-width="1.8" stroke-opacity=".55"/>`;
+      strip += `<line x1="${xS(s.strict_min).toFixed(1)}" y1="${cy - 5}" x2="${xS(s.strict_min).toFixed(1)}" y2="${cy + 5}" stroke="${col}" stroke-width="1.6" stroke-opacity=".7"/>`;
+      strip += `<line x1="${xS(s.strict_max).toFixed(1)}" y1="${cy - 5}" x2="${xS(s.strict_max).toFixed(1)}" y2="${cy + 5}" stroke="${col}" stroke-width="1.6" stroke-opacity=".7"/>`;
+      strip += `<rect x="${xS(sdL).toFixed(1)}" y="${cy - 6.5}" width="${Math.max(2, xS(sdR) - xS(sdL)).toFixed(1)}" height="13" rx="3" fill="${col}" fill-opacity=".2"/>`;
+      const seen = {};
+      (s.strict_trials || []).forEach((v, ti) => {
+        const k = v.toFixed(1), cnt = seen[k] || 0; seen[k] = cnt + 1;
+        const dy = cnt === 0 ? 0 : (cnt % 2 === 1 ? 1 : -1) * Math.ceil(cnt / 2) * 3.4;
+        strip += `<circle cx="${xS(v).toFixed(1)}" cy="${(cy + dy).toFixed(1)}" r="3.3" fill="${col}" stroke="var(--surface)" stroke-width=".9"><title>${esc(s.model_label)} · Trial #${ti + 1}: ${v.toFixed(1)} Strict (−1)</title></circle>`;
+      });
+      const xm = xS(s.strict_mean).toFixed(1);
+      strip += `<polygon points="${xm},${cy - 7} ${Number(xm) + 6},${cy} ${xm},${cy + 7} ${Number(xm) - 6},${cy}" fill="${col}" stroke="var(--surface)" stroke-width="1.3"><title>${esc(s.model_label)}: ${s.strict_mean.toFixed(1)} ± ${s.strict_sd.toFixed(1)} (min ${s.strict_min}, max ${s.strict_max})</title></polygon>`;
+      const wTxt = s.counts.wrong === 0 ? '0W' : `${s.counts.wrong}W`;
+      strip += `<text x="${W - padR + 12}" y="${cy - 1}" fill="var(--evergreen)" font-family="var(--f-mono)" font-size="11.5" font-weight="600">${s.strict_mean.toFixed(1)} ± ${s.strict_sd.toFixed(1)}</text>`;
+      strip += `<text x="${W - padR + 12}" y="${cy + 12}" fill="${s.counts.wrong === 0 ? 'var(--ok)' : 'var(--muted)'}" font-family="var(--f-mono)" font-size="10.5">${wTxt} · p10:${Math.round(s.pass_all_exact_pct)}%</text>`;
+    });
+    strip += `</svg>`;
+    $('#rel-strip').innerHTML = strip;
+
+    // 2. pass^k Reliability Decay Curve
+    const PW = 980, PH = 260, pL = 46, pR = 195, pT = 14, pB = 30;
+    const K = rel.trials_per_question || 10;
+    const xK = k => pL + ((k - 1) / Math.max(1, K - 1)) * (PW - pL - pR);
+    const minP = Math.max(0, Math.floor(Math.min(...rel.systems.map(s => s.pass_k[String(K)] ?? 50)) / 10) * 10 - 5);
+    const yP = v => pT + ((100 - v) / (100 - minP)) * (PH - pT - pB);
+    let pk = `<svg class="rel-svg" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="pass^k reliability decay curves">`;
+    for (let v = Math.ceil(minP / 10) * 10; v <= 100; v += 10) {
+      const yv = yP(v).toFixed(1);
+      pk += `<line x1="${pL}" y1="${yv}" x2="${PW - pR}" y2="${yv}" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity=".7"/>`;
+      pk += `<text x="${pL - 8}" y="${Number(yv) + 4}" text-anchor="end" fill="var(--muted)" font-family="var(--f-mono)" font-size="11">${v}%</text>`;
+    }
+    [1, 2, 3, 5, 8, K].filter((v, i, a) => v <= K && a.indexOf(v) === i).forEach(k => {
+      const xk = xK(k).toFixed(1);
+      pk += `<line x1="${xk}" y1="${pT}" x2="${xk}" y2="${PH - pB}" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity=".7"/>`;
+      pk += `<text x="${xk}" y="${PH - 8}" text-anchor="middle" fill="var(--muted)" font-family="var(--f-mono)" font-size="11">k=${k}</text>`;
+    });
+    const ends = rel.systems.map(s => ({ s, y: yP(s.pass_k[String(K)] ?? 0) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+    ends.forEach(({ s, y }) => {
+      const col = colorFor(s);
+      const pts = [];
+      for (let k = 1; k <= K; k++) pts.push(`${xK(k).toFixed(1)},${yP(s.pass_k[String(k)]).toFixed(1)}`);
+      pk += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      [1, 5, K].filter((v, i, a) => v <= K && a.indexOf(v) === i).forEach(k => {
+        const val = s.pass_k[String(k)];
+        pk += `<circle cx="${xK(k).toFixed(1)}" cy="${yP(val).toFixed(1)}" r="3.6" fill="${col}" stroke="var(--surface)" stroke-width="1.1"><title>${esc(s.model_label)}: E[pass^${k}] = ${val}%</title></circle>`;
+      });
+      pk += `<text x="${PW - pR + 10}" y="${(y + 4).toFixed(1)}" fill="${col}" font-family="var(--f-mono)" font-size="11" font-weight="600">${esc(s.model_label)} (${s.pass_k[String(K)]}%)</text>`;
+    });
+    pk += `</svg>`;
+    $('#rel-passk').innerHTML = pk;
+
+    // 3. Model Stability by Question Category Matrix
+    const renderCat = () => {
+      const cols = [
+        ['1', '1. Find fact', '6q · 60 runs', false],
+        ['2', '2. Read clause', '6q · 60 runs', false],
+        ['3', '3. Count / list', '6q · 60 runs', false],
+        ['4', '4. Cross-lib', '6q · 60 runs', false],
+        ['5', '5. Find & act', '6q · 60 runs', false],
+        ['hardcore', 'Hardest 11', '11q · 110 runs', true],
+      ];
+      const clsFor = v => v >= 95 ? 'rc-hi' : v >= 85 ? 'rc-mid' : v >= 70 ? 'rc-warn' : 'rc-bad';
+      let tbl = `<table class="rel-cat"><thead><tr><th class="mcol">Model</th>${cols.map(([, t, sub, sep]) => `<th class="${sep ? 'sep' : ''}">${t}<small>${sub}</small></th>`).join('')}</tr></thead><tbody>`;
+      rel.systems.forEach(s => {
+        tbl += `<tr><td class="mname">${esc(s.model_label)}</td>`;
+        cols.forEach(([k, label]) => {
+          const b = (s.by_kind || {})[k];
+          if (!b) { tbl += `<td class="rcell muted">—</td>`; return; }
+          const v = relCatMode === 'strict' ? b.mean_strict : b.pass5;
+          const main = relCatMode === 'strict' ? b.mean_strict.toFixed(1) : `${Math.round(b.pass5)}%`;
+          const sub = relCatMode === 'strict' ? `±${b.sd_strict.toFixed(1)}` : `p10:${Math.round(b.pass_all)}%`;
+          const wp = b.wrong > 0 ? `<span class="rwpill">${b.wrong}W</span>` : '';
+          tbl += `<td class="rcell ${clsFor(v)}" title="${esc(s.model_label)} · ${label}: Strict ${b.mean_strict} ± ${b.sd_strict} (min ${b.min_strict}), E[pass⁵]=${b.pass5}%, ${b.wrong} wrong, ${b.no_answer} no-answer"><span class="rmain">${main}</span><span class="rsub">${sub}</span>${wp}</td>`;
+        });
+        tbl += `</tr>`;
+      });
+      tbl += `</tbody></table>`;
+      $('#rel-cat').innerHTML = tbl;
+    };
+    renderCat();
+    document.querySelectorAll('#rel-cat-toggle button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#rel-cat-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        relCatMode = btn.dataset.rmode;
+        renderCat();
+      };
+    });
+  }
+
   /* ---------- BOOT ---------- */
   (async () => {
     try {
       [DATA.lb, DATA.q, DATA.ex, DATA.tok] = await Promise.all(['leaderboard', 'questions', 'example-grades', 'tokens'].map(load));
       DATA.qual = await load('qualification').catch(() => null);
+      DATA.rel = await load('reliability').catch(() => null);
+      DATA.relById = DATA.rel && DATA.rel.systems ? new Map(DATA.rel.systems.map(s => [s.id, s])) : null;
       const hasMultiEff = [...groupByConfig(DATA.lb.systems).values()].some(arr => arr.length > 1);
       $('#effort-seg').hidden = !hasMultiEff;
       $('#best').textContent = Math.max(...DATA.lb.systems.map(s => s.score_wrong_minus1)).toFixed(1);
@@ -1819,7 +2007,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       if (window.matchMedia('(min-width: 761px)').matches) {
         const lk = $('#layerkey-details'); if (lk) lk.open = true;
       }
-      populateAxisFilters(); renderViews(); renderBoard(); renderQual(); renderHeatmap(); renderHistogram(); renderLayers(); renderScatter(); renderGrid(); renderQFilters(); renderQuestions(); renderTokens();
+      populateAxisFilters(); renderViews(); renderBoard(); renderQual(); renderHeatmap(); renderHistogram(); renderReliability(); renderLayers(); renderScatter(); renderGrid(); renderQFilters(); renderQuestions(); renderTokens();
     } catch (err) {
       $('#lbody').innerHTML = `<tr><td colspan="9">The results could not be loaded. Reload the page.</td></tr>`;
     }

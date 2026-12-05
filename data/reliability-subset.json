@@ -1,0 +1,86 @@
+{
+  "name": "reliability-30",
+  "version": "v2.1",
+  "description": "Balanced 30-question reliability and variance subset (6 questions per Paper Trail kind; includes all 11 Hardest-11 items, 8 open and 22 held-out). Designed for multi-trial repeatability testing without altering the spec-frozen v2.1.0 benchmark.",
+  "min_trials": 5,
+  "reference_trials": 10,
+  "time_limit_s": 3600,
+  "n_questions": 30,
+  "n_open": 8,
+  "n_held_out": 22,
+  "n_hardcore": 11,
+  "ids": [
+    "M1",
+    "M3",
+    "M9",
+    "M10",
+    "M13",
+    "M14",
+    "M16",
+    "M21",
+    "M27",
+    "M28",
+    "M30",
+    "M36",
+    "M41",
+    "M43",
+    "M47",
+    "M49",
+    "M56",
+    "Q5",
+    "Q6",
+    "Q7",
+    "Q15",
+    "T4",
+    "T9",
+    "N13",
+    "N19",
+    "P4",
+    "P6",
+    "P8",
+    "P30",
+    "P34"
+  ],
+  "by_kind": {
+    "1": [
+      "M1",
+      "M3",
+      "M9",
+      "M10",
+      "Q5",
+      "P4"
+    ],
+    "2": [
+      "M13",
+      "M14",
+      "M16",
+      "M21",
+      "P6",
+      "P8"
+    ],
+    "3": [
+      "M27",
+      "M28",
+      "M30",
+      "Q6",
+      "Q7",
+      "Q15"
+    ],
+    "4": [
+      "M36",
+      "M41",
+      "M43",
+      "N13",
+      "P30",
+      "P34"
+    ],
+    "5": [
+      "M47",
+      "M49",
+      "M56",
+      "T4",
+      "T9",
+      "N19"
+    ]
+  }
+}

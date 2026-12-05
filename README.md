@@ -213,12 +213,16 @@ tokens. Your answers stay private; only the grades are published.
 | `data/questions.parquet` | 150 questions; answer, source files and note for the 25 open ones only |
 | `data/documents.parquet` | 9,832 library files: raw path, nasa.gov URL, size, pages, sha256 (no extracted text or pre-assigned types) |
 | `data/leaderboard.parquet` | One row per v2.1 configuration (30 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
+| `data/reliability-subset.json` | Frozen 30-question balanced Reliability-30 subset (6q × 5 kinds, includes Hardest 11) for multi-trial repeatability testing |
+| `data/reliability.parquet` | Multi-trial Reliability-30 aggregates (`Mean ± SD`, `min–max`, `pass^k`, wrong/infra rates, per-kind stability) |
 | `data/v2.1-checksums.sha256` | SHA-256 integrity manifest for the spec-frozen `v2.1.0` benchmark artifacts |
 | `data/results.parquet` | Legacy v1 per-question grades (23 × 103 baseline, earlier holistic grader; not comparable with v2.1) |
 | `data/previously-published.json` | Every question whose answer has been published; none may be held out |
 | `submission-template.json` | The 150-question file to fill in and send |
 | `scripts/download_documents.py` | Rebuilds the library from nasa.gov and checks every file |
-| `scripts/run_custom.py` | Runs the questions through your own code or program and writes the submission file |
+| `scripts/run_custom.py` | Runs the 150 questions (or `--suite reliability-30 --trials 5`) through your own code or program and writes the submission file |
+| `scripts/publish_reliability.py` | Aggregates leak-free Reliability-30 scorecards into `docs/data/reliability.json` and `data/reliability.parquet` |
+| `scripts/RUNBOOK.md` | Self-contained launch, reliability-30, validation, and artifact rebuild guide |
 | `scripts/grade_open.py` | Scores your 25 open answers against the published ones with a language-model judge |
 | `scripts/validate_submission.py` | Validates submission JSON schema, IDs and open questions locally |
 | `docs/` | The website, served at baliseresearch.com/paper-trail/ |

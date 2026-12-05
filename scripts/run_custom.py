@@ -46,6 +46,7 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DEFAULT_QUESTIONS = os.path.join(ROOT, "docs", "data", "questions.json")
+DEFAULT_RELIABILITY_SPEC = os.path.join(ROOT, "data", "reliability-subset.json")
 DEFAULT_TEMPLATE = os.path.join(ROOT, "submission-template.json")
 DEFAULT_OUT_DIR = os.path.join(ROOT, "runs")
 REFERENCE_DATE = "23 November 2026"
@@ -147,16 +148,24 @@ def main():
     how.add_argument("--adapter", help="Python file defining answer(question)")
     how.add_argument("--command", help="Program that reads one question as JSON on stdin and prints the answer")
     ap.add_argument("--system", help="JSON file with the submission's 'system' block (overrides the adapter's SYSTEM)")
+    ap.add_argument("--suite", choices=["reliability-30"], help="Named frozen subset (reliability-30 = 6q x 5 kinds from data/reliability-subset.json)")
     ap.add_argument("--split", choices=["open", "held-out"], help="Run one split only; 'open' is the 25 with published answers")
     ap.add_argument("--ids", help="Comma-separated question ids, e.g. P6,P7,P15")
+    ap.add_argument("--trials", type=int, default=1, help="Independent trials per question (default: 1; use 5 or 10 with --suite reliability-30)")
     ap.add_argument("--workers", type=int, default=1, help="Questions to run at once (default: 1)")
     ap.add_argument("--time-limit", type=int, default=3600, help="Seconds per question; the benchmark rule is 3600")
     ap.add_argument("--questions", default=DEFAULT_QUESTIONS, help=argparse.SUPPRESS)
     ap.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="Output directory (default: ./runs, ignored by git)")
     args = ap.parse_args()
+    if args.trials < 1:
+        ap.error("--trials must be >= 1")
 
     questions = load_json(args.questions)
     selected = questions
+    if args.suite == "reliability-30":
+        spec = load_json(DEFAULT_RELIABILITY_SPEC)
+        wanted = set(spec["ids"])
+        selected = [q for q in selected if q["id"] in wanted]
     if args.split:
         selected = [q for q in selected if q["split"] == args.split]
     if args.ids:
@@ -176,43 +185,65 @@ def main():
     if args.system:
         system.update(load_json(args.system))
     system["run_date"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if args.trials > 1:
+        system["trials_per_question"] = args.trials
+    if args.suite:
+        system["suite"] = args.suite
 
     os.makedirs(args.out_dir, exist_ok=True)
     out_path = os.path.join(args.out_dir, f"{args.system_id}.json")
-    records = {}
+    done_by_key = {}
     if os.path.exists(out_path):
-        records = {a["id"]: a for a in load_json(out_path).get("answers", []) if isinstance(a, dict) and "id" in a}
+        existing = load_json(out_path)
+        src_list = existing.get("trials", []) if args.trials > 1 else existing.get("answers", [])
+        for a in src_list:
+            if isinstance(a, dict) and "id" in a:
+                done_by_key[(a["id"], a.get("trial", 1))] = a
+
+    tasks = [(q, t) for q in selected for t in range(1, args.trials + 1)]
 
     def save():
-        payload = {"system": system, "answers": [records.get(q["id"]) or blank(q["id"]) for q in questions]}
+        ans_src = selected if args.trials > 1 else questions
+        payload = {
+            "system": system,
+            "answers": [done_by_key.get((q["id"], 1)) or blank(q["id"]) for q in ans_src],
+        }
+        if args.trials > 1:
+            payload["trials"] = [done_by_key[(q["id"], t)] for (q, t) in tasks if (q["id"], t) in done_by_key]
         tmp = out_path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, ensure_ascii=False)
         os.replace(tmp, out_path)
 
-    todo = [q for q in selected if not is_done(records.get(q["id"], {}))]
-    total, finished = len(selected), len(selected) - len(todo)
-    print(f"{args.system_id}: {finished}/{total} already done, {len(todo)} to run, {args.workers} at a time.", flush=True)
+    todo = [(q, t) for (q, t) in tasks if not is_done(done_by_key.get((q["id"], t), {}))]
+    total, finished = len(tasks), len(tasks) - len(todo)
+    print(f"{args.system_id}: {finished}/{total} already done, {len(todo)} to run ({len(selected)}q x {args.trials} trial(s)), {args.workers} at a time.", flush=True)
     save()
 
     lock = threading.Lock()
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        futures = {pool.submit(run_one, q, argv, args.time_limit): q for q in todo}
+        futures = {pool.submit(run_one, q, argv, args.time_limit): (q, t) for (q, t) in todo}
         for future in concurrent.futures.as_completed(futures):
+            q, trial = futures[future]
             record = future.result()
+            if args.trials > 1:
+                record["trial"] = trial
             with lock:
-                records[record["id"]] = record
+                done_by_key[(record["id"], trial)] = record
                 finished += 1
                 save()
             state = "TIMEOUT" if record.get("hit_time_limit") else "ERROR" if record.get("error") else "ok" if record["answer"] else "empty"
             detail = f"  {record['error']}" if record.get("error") else ""
-            print(f"[{finished:3d}/{total}] {record['id']:4s} {state:7s} {record['seconds']:6.1f}s{detail}", flush=True)
+            trl = f"#t{trial}" if args.trials > 1 else ""
+            print(f"[{finished:3d}/{total}] {record['id']:4s}{trl:3s} {state:7s} {record['seconds']:6.1f}s{detail}", flush=True)
 
-    failed = sum(1 for q in selected if records.get(q["id"], {}).get("error"))
-    timeouts = sum(1 for q in selected if records.get(q["id"], {}).get("hit_time_limit"))
+    failed = sum(1 for (q, t) in tasks if done_by_key.get((q["id"], t), {}).get("error"))
+    timeouts = sum(1 for (q, t) in tasks if done_by_key.get((q["id"], t), {}).get("hit_time_limit"))
     print(f"Wrote {out_path}: {timeouts} hit the time limit, {failed} failed (rerun the same command to retry those).")
-    print(f"Next: python scripts/validate_submission.py {os.path.relpath(out_path)}")
-    print(f"      python scripts/grade_open.py {os.path.relpath(out_path)} --judge <provider>:<model>")
+    val_flag = " --reliability" if args.trials > 1 else ""
+    print(f"Next: python scripts/validate_submission.py {os.path.relpath(out_path)}{val_flag}")
+    if args.trials == 1:
+        print(f"      python scripts/grade_open.py {os.path.relpath(out_path)} --judge <provider>:<model>")
 
 
 if __name__ == "__main__":
