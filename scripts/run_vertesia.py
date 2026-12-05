@@ -218,10 +218,12 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
         try:
             d = json.loads(run_cli(["-p", profile, "agents", "inspect", rid, "--messages", "-l", "300", "--json"], timeout=30))
             run = d["run"]
-            msgs = _after_question(d.get("messages") or [])
+            all_msgs = d.get("messages") or []
+            msgs = _after_question(all_msgs)
             st = run.get("activity_state")
             status = run.get("status")
             turns = (run.get("evaluation") or {}).get("rollup", {}).get("turns", 0)
+            terminated_msg = any(m.get("type") == 11 for m in all_msgs)
             ans_msgs = [
                 m for m in msgs
                 if m.get("type") == 7
@@ -229,7 +231,7 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
                 and "I'm ready" not in (m.get("message") or "")
                 and "Ready when you are" not in (m.get("message") or "")
             ]
-            if (st == "idle" and (ans_msgs or turns >= 2)) or status in ("completed", "failed", "terminated", "canceled", "cancelled"):
+            if (st == "idle" and (ans_msgs or turns >= 2)) or terminated_msg or status in ("completed", "failed", "terminated", "canceled", "cancelled"):
                 time.sleep(3)
                 final_d = json.loads(run_cli(["-p", profile, "agents", "inspect", rid, "--details", "--messages", "-l", "300", "--json"], timeout=45))
                 break
@@ -239,6 +241,7 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
 
     seconds = round(time.time() - t0, 1)
     answer = ""
+    err_str = None
     in_tok = cached_tok = out_tok = tools = llm_calls = timing = None
     if final_d:
         run = final_d.get("run", {})
@@ -251,7 +254,8 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
         timing = extract_timing_breakdown(final_d)
         if tot.get("active_ms") and not hit_limit:
             seconds = round(tot["active_ms"] / 1000.0, 1)
-        msgs = _after_question(final_d.get("messages") or [])
+        all_final_msgs = final_d.get("messages") or []
+        msgs = _after_question(all_final_msgs)
         ans_msgs = [
             m for m in msgs
             if m.get("type") == 7 and len(m.get("message") or "") > 10 and "I'm ready" not in (m.get("message") or "")
@@ -263,8 +267,14 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
             longest = max((m["message"].strip() for m in ans_msgs[:-1]), key=len, default="")
             if len(answer) < 400 and len(longest) >= 3 * len(answer):
                 answer = longest + "\n\n" + answer
+        if not answer and not hit_limit:
+            err_msgs = [m.get("message") for m in all_final_msgs if m.get("type") == 6 and m.get("message")]
+            if err_msgs:
+                err_str = str(err_msgs[-1])[:300]
+            elif any(m.get("type") == 11 for m in all_final_msgs) or run.get("status") in ("failed", "terminated", "canceled", "cancelled"):
+                err_str = f"agent_{run.get('status') or 'terminated'}"
 
-    return {
+    res = {
         "id": qid,
         "answer": answer,
         "sources": extract_sources(answer),
@@ -278,6 +288,9 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
         "run_id": rid,
         "timing": timing,
     }
+    if err_str:
+        res["error"] = err_str
+    return res
 
 
 def _summarize_trials(trials_by_qid):
