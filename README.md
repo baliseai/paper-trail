@@ -15,7 +15,7 @@ were run by Balise. Outside submissions are graded with the same rubric grader.
 For the submission format and run rules, see
 [Submitting results](#submitting-results).
 
-- **Version:** v2.1 (150 questions over 9,832 public NASA documents).
+- **Version:** `v2.1.0` (**spec frozen** 2026-12-05 — 150 questions over 9,832 public NASA documents; rubrics `2.1-r6`; SHA-256 manifest in `data/v2.1-checksums.sha256`). New submissions may continue to be scored against the immutable v2.1 specification and appended to the living v2.1 leaderboard.
 - **Changes in v2.1:** P48–P58 replace M2, M33, M37, M44, M52, M53, Q8, Q10, N3, N7, and P1.
   These prompts had answers in previously published material. The [eight former open examples](docs/data/archived-open-examples.json) remain available for practice.
   Existing runs need fresh answers for P48–P58. The leaderboard below is on all 150 v2.1 questions.
@@ -46,22 +46,23 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 10 | Mistral Large 4.0 | Vertesia agent | medium | Vertesia context layer | 93.3 | 94.7 | 81.8 | 92.0 | 136 / 12 / 2 / 0 | 214 | 931K | 14K |
 | 12 | DeepSeek V4.1 Flash | Vertesia agent | medium | Vertesia context layer | 91.7 | 93.7 | 63.6 | 92.0 | 135 / 11 / 3 / 1 | 105 | 905K | 19K |
 | 13 | Kimi K3 | Vertesia agent | medium | Vertesia context layer | 91.0 | 93.0 | 59.1 | 89.6 | 134 / 11 / 3 / 2 | 129 | 986K | 14K |
-| 14 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
-| 15 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 88.3 | 89.7 | 77.3 | 88.4 | 131 / 7 / 2 / 10 | 260 | 672K | 7.5K |
-| 16 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 88.0 | 90.7 | 63.6 | 86.8 | 130 / 12 / 4 / 4 | 157 | 1146K | 27K |
-| 17 | Grok 4.7 | Vertesia agent | medium | Vertesia context layer | 87.3 | 92.0 | 54.5 | 86.4 | 133 / 10 / 7 / 0 | 111 | 804K | 5.5K |
-| 18 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 85.3 | 90.7 | 63.6 | 83.2 | 130 / 12 / 8 / 0 | 81 | 397K | 5.0K |
-| 19 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 84.0 | 86.0 | 50.0 | 85.2 | 121 / 16 / 3 / 10 | 89 | 690K | 29K |
-| 20 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
-| 21 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
-| 22 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
-| 23 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
-| 24 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
-| 25 | GPT 6.2 | ChatGPT | medium | SharePoint search | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
-| 26 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
-| 27 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
-| 28 | Auto | Copilot Chat | — | SharePoint search | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
-| 29 | Auto | Copilot Cowork | — | SharePoint search | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
+| 14 | Amazon Ergo 1.0 | Vertesia agent | medium | Vertesia context layer | 89.7 | 92.3 | 86.4 | 90.4 | 133 / 11 / 4 / 2 | 129 | 1201K | 25K |
+| 15 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
+| 16 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 88.3 | 89.7 | 77.3 | 88.4 | 131 / 7 / 2 / 10 | 260 | 672K | 7.5K |
+| 17 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 88.0 | 90.7 | 63.6 | 86.8 | 130 / 12 / 4 / 4 | 157 | 1146K | 27K |
+| 18 | Grok 4.7 | Vertesia agent | medium | Vertesia context layer | 87.3 | 92.0 | 54.5 | 86.4 | 133 / 10 / 7 / 0 | 111 | 804K | 5.5K |
+| 19 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 85.3 | 90.7 | 63.6 | 83.2 | 130 / 12 / 8 / 0 | 81 | 397K | 5.0K |
+| 20 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 84.0 | 86.0 | 50.0 | 85.2 | 121 / 16 / 3 / 10 | 89 | 690K | 29K |
+| 21 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
+| 22 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
+| 23 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
+| 24 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
+| 25 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
+| 26 | GPT 6.2 | ChatGPT | medium | SharePoint search | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
+| 27 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
+| 28 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
+| 29 | Auto | Copilot Chat | — | SharePoint search | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
+| 30 | Auto | Copilot Cowork | — | SharePoint search | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
@@ -95,7 +96,7 @@ the answer; the **model** it runs; and the **context layer** it reads the docume
 
 The assistants do not report token use, so their rows show none. Per-question grades are published for the 25 open
 questions only; for the 125 held-out questions only aggregates are. `data/leaderboard.parquet` holds the current
-29-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
+30-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
 earlier grader) and is not comparable with this table.
 
 **Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **67.0 Strict (−1)** (`72.3` no-penalty) on the first attempt and **69.7 Strict (−1)** (`77.7` no-penalty; `76.0` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
@@ -123,7 +124,7 @@ Or with the Hugging Face `datasets` library:
 
 ```python
 from datasets import load_dataset
-questions = load_dataset("baliseai/paper-trail", "questions", split="test")
+questions = load_dataset("baliseai/paper-trail", "questions", split="test", revision="v2.1.0")
 ```
 
 ## Run your own system
@@ -211,7 +212,8 @@ tokens. Your answers stay private; only the grades are published.
 |---|---|
 | `data/questions.parquet` | 150 questions; answer, source files and note for the 25 open ones only |
 | `data/documents.parquet` | 9,832 library files: raw path, nasa.gov URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `data/leaderboard.parquet` | One row per v2.1 configuration (29 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
+| `data/leaderboard.parquet` | One row per v2.1 configuration (30 systems, Strict −1 primary): scores, strict slices, times, tokens, costs |
+| `data/v2.1-checksums.sha256` | SHA-256 integrity manifest for the spec-frozen `v2.1.0` benchmark artifacts |
 | `data/results.parquet` | Legacy v1 per-question grades (23 × 103 baseline, earlier holistic grader; not comparable with v2.1) |
 | `data/previously-published.json` | Every question whose answer has been published; none may be held out |
 | `submission-template.json` | The 150-question file to fill in and send |
@@ -240,7 +242,7 @@ NASA of any system measured.
   title  = {Paper Trail: Benchmarking Models, Harnesses, and Content Systems on Enterprise Documents},
   author = {{Balise Research}},
   year   = {2026},
-  note   = {v2.1, 150 questions over 9,832 public NASA documents},
+  note   = {v2.1.0 (spec frozen), 150 questions over 9,832 public NASA documents},
   url    = {https://github.com/baliseai/paper-trail}
 }
 ```

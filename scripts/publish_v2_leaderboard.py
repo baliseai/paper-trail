@@ -62,6 +62,7 @@ STUDIO_MODELS = [
     ("qwen4-max", "Qwen 4 Max"),
     ("glm-5.3", "GLM 5.3"),
     ("deepseek-v4.1-flash", "DeepSeek V4.1 Flash"),
+    ("amazon-ergo-1.0", "Amazon Ergo 1.0"),
 ]
 STUDIO_TIME_LIMIT_S = 3600
 ASSISTANT_TIME_LIMIT_S = 600
@@ -306,7 +307,7 @@ def load_grades(private: Path, run_id: str, n_run: int) -> tuple[dict, dict] | N
     return pub, priv
 
 
-# Public API list prices (USD per 1M tokens: fresh_input, cached_input_read, output; as of 2026-11-29)
+# Public API list prices (USD per 1M tokens: fresh_input, cached_input_read, output; as of 2026-12-02)
 PRICING_SOURCE = "Public API list prices (USD per 1M tokens: fresh input / cached read / output)"
 PRICING_USD_PER_1M = {
     "Claude Fable 5.2": (8.00, 0.20, 40.00),
@@ -320,6 +321,7 @@ PRICING_USD_PER_1M = {
     "GPT 6.2 Sol": (2.00, 0.10, 10.00),
     "Grok 4.7": (2.00, 0.50, 6.00),
     "Qwen 4 Max": (1.42, 0.071, 4.27),
+    "Amazon Ergo 1.0": (1.00, 0.03, 3.00),
     "Mistral Large 4.0": (0.70, 0.07, 2.10),
     "Kimi K3": (0.19, 0.182, 16.00),
     "DeepSeek V4.1 Flash": (0.05, 0.018, 0.57),
@@ -616,7 +618,7 @@ def main() -> int:
         if s["score_wrong_minus1"] > best_sc:
             s["pareto_cost"] = True
             best_sc = s["score_wrong_minus1"]
-    lb["pricing_as_of"] = "2026-11-29"
+    lb["pricing_as_of"] = "2026-12-02"
     lb["pricing_source"] = PRICING_SOURCE
     lb["pricing_usd_per_1m"] = {k: {"input": v[0], "cache_read": v[1], "output": v[2]} for k, v in PRICING_USD_PER_1M.items()}
 
