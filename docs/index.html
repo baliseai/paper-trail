@@ -141,6 +141,8 @@ section{padding-block:48px 44px;scroll-margin-top:54px}
 section + section{border-top:1px solid var(--line)}
 .head{display:grid;gap:8px;margin-bottom:24px}
 .head p{color:var(--muted);font-size:15px;max-width:72ch}
+.head p.note{font-size:13px}
+.head p b,.rel-sub b{color:var(--ink)}
 
 /* cards & buttons */
 .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:grid;gap:14px;align-content:start;box-shadow:var(--shadow)}
@@ -423,7 +425,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .rel-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
 .rel-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .rel-head h3{font-size:16.5px;margin:0}
-.rel-sub{font-size:13px;color:var(--muted);margin:0 0 14px 0}
+.rel-sub{font-size:13px;line-height:1.55;color:var(--muted);max-width:78ch;margin:0 0 14px 0}
 .rel-svg{display:block;width:100%;overflow:visible}
 .rel-toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft)}
 .rel-toggle button{border:0;background:transparent;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer}
@@ -503,6 +505,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
   <a href="#leaderboard">Leaderboard</a>
   <a href="#frontier">Pareto frontier</a>
   <a href="#breakdown">By question kind</a>
+  <a href="#reliability">Reliability</a>
   <a href="#layers">Controlled comparisons</a>
   <a href="#tokens">Tokens</a>
   <a href="#example">Examples</a>
@@ -518,7 +521,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="leaderboard">
   <div class="head">
     <h2><span id="nsys">—</span> configurations on 150 questions</h2>
-    <p>Question set v2.1, graded <span id="asof">—</span> with the rubric grader. Uniform one-hour time limit per question for all systems (API and browser). Click any row for its full breakdown.</p>
+    <p>End-to-end accuracy across 150 enterprise document tasks under a strict <b>−1 wrong-answer penalty</b>. In legal, procurement, and compliance work, a confident wrong answer costs more than saying “I don’t know” — scoring the full stack (agent, model, and context layer) shows which combinations you can trust end to end.</p>
+    <p class="note">Question set v2.1, graded <span id="asof">—</span> with the rubric grader. Uniform one-hour time limit per question for all systems (API and browser). Click any row for its full breakdown.</p>
   </div>
   <div class="grade-strip" aria-label="Grading system summary">
     <span class="gpills">
@@ -610,7 +614,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="frontier">
   <div class="head">
     <h2>Pareto frontier: score against cost, tokens, and time</h2>
-    <p>Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace the Pareto-optimal combinations — highest score at each cost, token budget, or latency. Stacks below <b>70 Strict</b> are excluded from the frontier so fast-failing baselines cannot claim optimality. Browser-run assistants do not report tokens, so all configurations compete on <b>Median latency</b> while API-instrumented stacks compete on <b>Cost</b>, <b>Tokens</b>, and <b>Tool calls</b>.</p>
+    <p>Accuracy alone is not a deployment decision: teams need the highest reliable score for a given budget or latency target. Each point is a full stack (<b>agent / harness + model + context layer</b>); the dashed curve and gold halos trace the Pareto-optimal combinations — highest score at each cost, token budget, or median latency — excluding stacks below <b>70 Strict</b> so fast-failing baselines cannot claim optimality. Browser-run assistants do not report tokens, so all configurations compete on <b>Median latency</b> while API-instrumented stacks also compete on <b>Cost</b>, <b>Tokens</b>, and <b>Tool calls</b>.</p>
   </div>
   <div class="controls">
     <div class="seg tight pillbar" id="fx-seg" role="group" aria-label="X axis">
@@ -648,7 +652,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="breakdown">
   <div class="head">
     <h2>Scores by kind of question</h2>
-    <p>Strict (−1 wrong) scores across 150 questions (v2.1). Click a column to sort.</p>
+    <p>A single aggregate score hides where an agent breaks. Paper Trail spans five workplace task kinds — single-fact lookup (K1), clause reading (K2), exhaustive counting and listing (K3), cross-library synthesis (K4), and multi-step “find, then act” audits (K5) — plus the Hardest 11 subset, showing whether a stack merely retrieves well or can audit an entire repository without missing files.</p>
+    <p class="note">Strict (−1 wrong) scores across 150 questions (v2.1). Click any column to sort.</p>
   </div>
   <div class="scroll"><table class="hm">
     <thead><tr>
@@ -684,7 +689,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="reliability" hidden>
   <div class="head">
     <h2>Repeatability &amp; multi-trial reliability</h2>
-    <p id="rel-meta">Loading Reliability-30 multi-trial variance data…</p>
+    <p>A single benchmark run hides run-to-run randomness: two stacks with the same one-shot score can behave very differently when asked the same enterprise question ten times in production. <b>Reliability-30</b> runs each configuration independently 10 times across a balanced 30-question slice (6 per kind, including all Hardest 11) under the same read-only 1-hour rules, measuring trial-to-trial spread, worst-case floor, wrong-answer rate, and consecutive-pass probability (<code>pass<sup>k</sup></code>).</p>
+    <p class="note" id="rel-meta">Loading Reliability-30 multi-trial variance data…</p>
   </div>
   <div class="rel-grid">
     <div class="rel-box">
@@ -692,7 +698,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <h3>Trial distribution (Strict −1 across independent runs)</h3>
         <span class="muted mono" style="font-size:11.5px">dots = individual trials · band = ±1 SD · whisker = min–max</span>
       </div>
-      <p class="rel-sub">Each model answers the balanced 30-question <code>reliability-30</code> subset (6 questions per kind, including all Hardest 11) independently 10 times under the same read-only 1-hour rules.</p>
+      <p class="rel-sub">Each dot is one independent 30-question trial; the diamond marks the 10-trial mean, the shaded band shows ±1 SD, and the whisker spans worst to best trial. <b>Why it matters:</b> in production, worst-case floor and wrong-answer counts matter as much as the average — a tight cluster with <code>0W</code> is far safer to automate than a wide band with the same mean.</p>
       <div id="rel-strip"></div>
     </div>
 
@@ -701,7 +707,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
         <h3><code>pass<sup>k</sup></code> enterprise reliability decay (k = 1 … 10)</h3>
         <span class="muted mono" style="font-size:11.5px">E[p<sub>q</sub><sup>k</sup>] = probability of k consecutive exact-correct runs</span>
       </div>
-      <p class="rel-sub">Models that sit within a few points on a single run separate sharply when you ask whether an enterprise workflow succeeds 5 or 10 times in a row without a miss.</p>
+      <p class="rel-sub">Estimates the probability that a configuration answers the same question completely right <code>k</code> independent times in a row (<code>E[p<sub>q</sub><sup>k</sup>]</code> averaged across the 30 questions). <b>Why it matters:</b> small single-run error rates compound exponentially across repeated or multi-step workflows — models within a point on one run split apart by 10–20 points by <code>k = 5</code> and <code>k = 10</code>.</p>
       <div id="rel-passk"></div>
     </div>
 
@@ -713,7 +719,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
           <button type="button" data-rmode="pass5">E[pass⁵]</button>
         </div>
       </div>
-      <p class="rel-sub">Fact lookup (Kind 1) and clause reading (Kind 2) are near-deterministic across frontier models; variance and wrong answers concentrate in exhaustive counting and listing (Kind 3).</p>
+      <p class="rel-sub">Breaks down 10-trial Strict Mean ± SD (or <code>E[pass<sup>5</sup>]</code>) and total wrong answers across all five question kinds plus the Hardest 11. <b>Why it matters:</b> reliability is not uniform across tasks — fact lookup (Kind 1) and clause reading (Kind 2) are already near-deterministic on frontier models, while stochastic misses and wrong answers concentrate in exhaustive counting and listing (Kind 3).</p>
       <div class="scroll" id="rel-cat"></div>
     </div>
   </div>
@@ -724,7 +730,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="layers">
   <div class="head">
     <h2>Controlled comparisons</h2>
-    <p>Hold two layers fixed and vary one – context layer, model, or harness. Strict (−1) scores on the same library and 150 questions.</p>
+    <p>An end-to-end leaderboard cannot tell you on its own whether a score moved because of the model, the agent harness, or the context layer. These controlled comparisons hold two layers fixed and vary only one, isolating how much each layer contributes on the same library and 150 questions (Strict −1).</p>
   </div>
   <div class="layers" id="layerchart"></div>
   <p class="note">One run per question; see <a href="#disclosure">funding and conflicts</a>.</p>
@@ -734,7 +740,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="tokens">
   <div class="head">
     <h2>Input tokens per question</h2>
-    <p>All API-instrumented stacks (Vertesia agent and external API / CLI baselines); browser assistants do not report tokens.</p>
+    <p>Enterprise document agents do not make one prompt — they search, open files, and iterate across dozens of tool turns, making input volume the primary driver of inference cost and latency. Separating fresh input from prompt-cache reads shows how efficiently each stack reuses document context across turns.</p>
+    <p class="note">All API-instrumented stacks (Vertesia agent and external API / CLI baselines); browser assistants do not report tokens.</p>
   </div>
   <div class="controls">
     <div class="seg tight pillbar" id="toksort-seg" role="group" aria-label="Sort token chart">
@@ -754,7 +761,8 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="example">
   <div class="head">
     <h2>Three graded questions</h2>
-    <p>M53 is retired from scoring; its grades come from the 103-question baseline and the earlier grader. P20 and P42 are open questions in the current set.</p>
+    <p>Aggregate scores stay abstract until you see what a single question actually requires. These worked examples walk through real prompts, the traps hidden inside the corpus (misfiled annexes, expired contracts left in <code>Active/</code>, fully signed PDFs named <code>Draft</code>), and why different stacks succeed or fail.</p>
+    <p class="note">M53 is retired from scoring; its grades come from the 103-question baseline and the earlier grader. P20 and P42 are open questions in the current v2.1 set.</p>
   </div>
   <div class="seg" id="extabs" role="tablist" aria-label="Worked examples">
     <button class="chip" type="button" role="tab" data-ex="M53" aria-pressed="true">1 · M53: Misfiled scan and duplicate</button>
@@ -887,7 +895,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="questions">
   <div class="head">
     <h2>150 questions, written the way people type</h2>
-    <p>25 have published answers, five per kind. 125 are held out. <a href="data/archived-open-examples.json">Eight retired questions</a> are there for practice.</p>
+    <p>Real employees do not write benchmark-clean prompts — they type shorthand, typos, and implicit scope (“as of today”, “in Active/”). Browse all 150 tasks to inspect the exact prompts and five-kind mix: 25 have published answers (five per kind) for local verification, 125 stay held out to prevent overfitting, and <a href="data/archived-open-examples.json">eight retired questions</a> are available for practice.</p>
   </div>
   <div class="toolbar">
     <input class="search" id="qsearch" type="search" placeholder="Search the 150 questions" aria-label="Search the questions">
@@ -902,7 +910,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="library">
   <div class="head">
     <h2>9,832 public documents, filed the way teams file them</h2>
-    <p>Agreements, FOIA contracts and their modifications, Inspector General audits, directives, technical reports, and an old shared drive of renamed backups and scans. The manifest lists paths and <code>nasa.gov</code> links only: no extracted text, no document types.</p>
+    <p>Clean, pre-chunked passages do not reflect enterprise knowledge work — duplicates, scans, misfiled drafts, and inconsistent folder trees are part of what a context layer must solve. This corpus spans agreements, FOIA contracts and their modifications, Inspector General audits, directives, technical reports, and an old shared drive of renamed backups and scans. The manifest lists paths and <code>nasa.gov</code> links only: no extracted text, no document types.</p>
     <p class="note">The measured runs used 9,834 files. The public list leaves out two copies of one agreement with a private individual; no question depends on it.</p>
   </div>
   <div class="toolbar">
@@ -921,6 +929,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="rules">
   <div class="head">
     <h2>Same library, same questions, same rubric</h2>
+    <p>A benchmark only compares stacks fairly when every system faces the exact same raw files, time budget, and blind grading criteria — with no hand-curated tagging or question-specific tuning.</p>
   </div>
   <div class="rules">
     <div class="box">
@@ -951,6 +960,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="take-part">
   <div class="head">
     <h2>Run it on your system</h2>
+    <p>Paper Trail is open and reproducible: download the raw corpus, run your own agent, model, or context layer under the same rules (full 150 questions or Reliability-30), and submit answers for blind three-lab rubric grading.</p>
   </div>
   <div class="steps">
     <div class="step"><span class="k">1 · Build the library</span><p><code>python scripts/download_documents.py --out ./library</code> fetches the 9,832 files from <code>nasa.gov</code> (about 11 GB) and checks each hash. Load them into your context layer: the search or index your agent will read.</p></div>
