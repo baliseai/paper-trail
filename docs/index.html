@@ -164,7 +164,7 @@ html{scroll-behavior:smooth}
 .fitem p strong{color:var(--ink);font-weight:600}
 
 /* Corpus metadata strip */
-.corpus-strip{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:11px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);font-size:12.5px;color:var(--muted)}
+.corpus-strip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);font-size:12.5px;color:var(--muted)}
 .corpus-strip span{display:inline-flex;align-items:baseline;gap:6px}
 .corpus-strip b{font:600 13px/1 var(--f-mono);color:var(--evergreen);font-variant-numeric:tabular-nums}
 
@@ -195,15 +195,16 @@ section + section{border-top:1px solid var(--line)}
 .btn.sm{padding:5px 10px;font-size:12.5px}
 
 /* Segmented controls & unified workspace toolbar */
-.ws-bar{display:grid;gap:10px;margin-bottom:12px}
-.ws-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ws-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
+.ws-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;min-width:0;max-width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;max-width:100%}
 .seg.tight{margin-bottom:0}
-.seg.pillbar{background:var(--soft);padding:3px;border-radius:var(--r-card);border:1px solid var(--line);gap:3px}
+.seg.pillbar{background:var(--soft);padding:3px;border-radius:var(--r-card);border:1px solid var(--line);gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.seg.pillbar::-webkit-scrollbar{display:none}
 .seg.pillbar .chip{border:0;background:transparent;border-radius:var(--r-ctrl);padding:6px 12px;font-size:13px;color:var(--muted)}
 .seg.pillbar .chip:hover{color:var(--ink);background:color-mix(in srgb,var(--surface) 50%,transparent)}
 .seg.pillbar .chip[aria-pressed="true"]{background:var(--pill-on);color:var(--evergreen);font-weight:600;box-shadow:var(--pill-shadow)}
-.seg.tabs{background:var(--soft);padding:3px;border-radius:var(--r-card);border:1px solid var(--line);gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.seg.tabs{background:var(--soft);padding:3px;border-radius:var(--r-card);border:1px solid var(--line);gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .seg.tabs::-webkit-scrollbar{display:none}
 .seg.tabs .chip{border:0;background:transparent;border-radius:var(--r-ctrl);padding:7px 13px;font-size:13px;font-weight:600;color:var(--muted)}
 .seg.tabs .chip:hover{color:var(--evergreen)}
@@ -213,14 +214,14 @@ section + section{border-top:1px solid var(--line)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip .n{color:var(--muted);margin-left:5px;font-family:var(--f-mono);font-size:11px}
 .chip[aria-pressed="true"] .n{color:inherit;opacity:.75}
-.filterbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.fselect{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:5px 9px;font-size:12.5px}
-.fselect label{font:600 10px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.fselect select{border:0;background:transparent;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer;padding-right:2px;outline:none}
+.filterbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0;max-width:100%}
+.fselect{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:5px 8px;font-size:12.5px;min-width:0;max-width:100%}
+.fselect label{font:600 10px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);flex:none}
+.fselect select{border:0;background:transparent;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer;padding-right:2px;outline:none;max-width:155px;min-width:0;text-overflow:ellipsis}
 .fselect select option{background:var(--surface);color:var(--ink)}
 .search{width:100%;max-width:340px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-ctrl);padding:7px 11px;font-size:13px;color:var(--ink)}
 .search::placeholder{color:var(--muted);opacity:.8}
-.search.compact{max-width:230px;padding:5.5px 10px;font-size:12.5px}
+.search.compact{max-width:205px;padding:5.5px 10px;font-size:12.5px}
 
 /* Compact 1-line methodology & info strip */
 .meta-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-ctrl);background:var(--surface);font-size:12px;color:var(--muted);line-height:1.4}
@@ -299,7 +300,8 @@ section + section{border-top:1px solid var(--line)}
 
 /* Pareto scatter plot */
 .svg-wrap{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px 18px 14px;overflow:hidden;box-shadow:var(--shadow)}
-.svg-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.svg-wrap > svg, #scattersvg > svg{display:block;width:100%;height:auto;overflow:visible}
+.slegend svg{width:11px;height:11px;flex:none;display:inline-block}
 .sdot-pt{transition:filter .12s ease}
 .sdot-pt:hover,.sdot-pt:focus{filter:brightness(1.16);outline:none}
 .scatter-tip{position:absolute;pointer-events:none;z-index:30;background:var(--tip-bg);color:var(--tip-ink);border:1px solid var(--tip-border);border-radius:var(--r-card);padding:10px 12px;font-size:12.5px;line-height:1.45;min-width:220px;max-width:290px;box-shadow:var(--tip-shadow);opacity:0;transition:opacity .12s ease}
@@ -636,9 +638,9 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     </div>
 
     <div class="corpus-strip" aria-label="Benchmark scope">
-      <span><b>9,832</b> raw NASA docs (178,937 pp · 11.2 GB)</span>
+      <span><b>9,832</b> raw NASA docs (178,937 pp)</span>
       <span><b>150</b> questions (25 open · 125 held out)</span>
-      <span><b id="nsys-fact">30</b> configurations (11 model labs · 7 context layers)</span>
+      <span><b id="nsys-fact">30</b> configurations (11 labs · 7 layers)</span>
       <span><b>3-lab</b> blind rubric (Anthropic · OpenAI · Google)</span>
     </div>
   </header>
@@ -690,7 +692,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <button class="chip" type="button" role="tab" data-tab="matrix" aria-pressed="false">Category matrix</button>
         <button class="chip" type="button" role="tab" data-tab="tokens" aria-pressed="false">Tokens</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;max-width:100%">
         <div class="seg tight pillbar" id="metric-seg" role="group" aria-label="Score metric">
           <button class="chip" type="button" data-m="strict" aria-pressed="true" title="Primary score: Correct +1, Partial +0.5, No answer 0, Wrong −1">Strict (−1)</button>
           <button class="chip" type="button" data-m="held_out" aria-pressed="false" title="Strict (−1) score on the 125 held-out questions">Held-out 125</button>
@@ -827,7 +829,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <button class="chip" type="button" data-fx="tokens" aria-pressed="false">Input tokens / q</button>
         <button class="chip" type="button" data-fx="tools" aria-pressed="false">Tool calls / q</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;max-width:100%">
         <div class="seg tight pillbar" id="fcolor-seg" role="group" aria-label="Color points by">
           <button class="chip" type="button" data-fc="layer" aria-pressed="true">Color: Context layer</button>
           <button class="chip" type="button" data-fc="model" aria-pressed="false">Color: Model lab</button>
@@ -1560,14 +1562,14 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
   function populateWorkspaceFilters() {
     const uniq = arr => [...new Set(arr.filter(Boolean))];
-    const fill = (id, vals) => {
+    const fill = (id, vals, labelFn = v => v) => {
       const sel = $(id);
-      sel.innerHTML = `<option value="all">All</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      sel.innerHTML = `<option value="all">All</option>` + vals.map(v => `<option value="${esc(v)}">${esc(labelFn(v))}</option>`).join('');
     };
     fill('#f-harness', uniq(DATA.lb.systems.map(agentOf)));
     const layers = LAYER_ORDER.filter(l => DATA.lb.systems.some(s => layerOf(s) === l))
       .concat(uniq(DATA.lb.systems.map(layerOf)).filter(l => !LAYER_ORDER.includes(l)));
-    fill('#f-cs', layers);
+    fill('#f-cs', layers, v => v === 'SharePoint search + Vertesia context layer' ? 'SharePoint + Vertesia' : v);
 
     const lb = DATA.lb, totalQ = lb.n_questions || 150;
     const counts = lb.kind_counts || {'1': 25, '2': 25, '3': 40, '4': 27, '5': 33};
