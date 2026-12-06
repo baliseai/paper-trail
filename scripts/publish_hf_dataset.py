@@ -129,6 +129,15 @@ def build_parquets() -> None:
     assert "text" not in docs_tbl.column_names and "content_type" not in docs_tbl.column_names
     print(f"Verified data/documents.parquet ({docs_tbl.num_rows} raw rows, {len(docs_tbl.column_names)} metadata columns)")
 
+    # 4. Sanity-check additive data/reliability.parquet if present (zero held-out leaks)
+    rel_pq = ROOT / "data" / "reliability.parquet"
+    if rel_pq.exists():
+        rel_tbl = pq.read_table(rel_pq)
+        assert rel_tbl.num_rows > 0, "reliability.parquet has 0 rows"
+        for col in rel_tbl.column_names:
+            assert not any(tok in col.lower() for tok in ("answer", "gold", "rubric")) or col == "no_answer", f"Unexpected column {col}"
+        print(f"Verified data/reliability.parquet ({rel_tbl.num_rows} systems, {len(rel_tbl.column_names)} columns)")
+
 
 def stage_dataset(stage_dir: Path) -> None:
     if stage_dir.exists():
@@ -146,6 +155,8 @@ def stage_dataset(stage_dir: Path) -> None:
         (ROOT / "data" / "questions.parquet", stage_dir / "data" / "questions.parquet"),
         (ROOT / "data" / "documents.parquet", stage_dir / "data" / "documents.parquet"),
         (ROOT / "data" / "leaderboard.parquet", stage_dir / "data" / "leaderboard.parquet"),
+        (ROOT / "data" / "reliability.parquet", stage_dir / "data" / "reliability.parquet"),
+        (ROOT / "data" / "reliability-subset.json", stage_dir / "data" / "reliability-subset.json"),
         (ROOT / "scripts" / "download_documents.py", stage_dir / "scripts" / "download_documents.py"),
         (ROOT / "scripts" / "run_custom.py", stage_dir / "scripts" / "run_custom.py"),
         (ROOT / "scripts" / "grade_open.py", stage_dir / "scripts" / "grade_open.py"),
