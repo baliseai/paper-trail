@@ -92,6 +92,7 @@ html{scroll-behavior:smooth}
   .lb .sys,.lb .sys.hc,.lb .sys.n{min-width:0!important;max-width:none}
   .lb td,.lb th{padding:8px 5px;font-size:12px}
   .lb .score{display:block!important;min-width:40px!important;text-align:right}
+  .lb .score-td{text-align:right}
   .lb .score b{font-size:14.5px}
   .lb .stack{display:none!important}
   .lb th:nth-child(5){text-align:right}
@@ -224,12 +225,20 @@ th{font:600 11px/1.3 var(--f-body);letter-spacing:.04em;text-transform:uppercase
 td{padding:8.5px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right}
-.lb td{font-variant-numeric:tabular-nums;padding:7px 4px;font-size:13.5px}
-.lb th{padding:7px 4px}
+.lb td{font-variant-numeric:tabular-nums;padding:8px 6px;font-size:13.5px}
+.lb th{padding:8px 6px}
+.lb td:first-child,.lb th:first-child{padding-left:10px}
+.lb td:last-child,.lb th:last-child{padding-right:10px}
 .lb td.r{white-space:nowrap}
-.lb .score{grid-template-columns:44px 44px;min-width:92px;gap:5px}
-.lb .sys.hc{min-width:104px;max-width:160px;white-space:normal}
-.lb .sys.n{min-width:106px;max-width:165px;white-space:normal}
+.lb .score{grid-template-columns:44px 48px;min-width:98px;gap:6px}
+.lb .sys.hc{min-width:112px;max-width:170px;white-space:normal}
+.lb .sys.hc b{white-space:nowrap}
+.lb .hc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.lb .hc-tags .tag{margin:0}
+.lb .hc-tags small{flex-basis:100%;margin-top:2px}
+.lb .rel-mini{display:inline-flex;align-items:center;margin-top:4px;padding:1.5px 6px;border-radius:4px;font:600 10px/1.35 var(--f-mono);background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 22%,transparent);text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s}
+.lb .rel-mini:hover{background:color-mix(in srgb,var(--ok-soft) 72%,var(--ok) 12%);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.lb .sys.n{min-width:106px;max-width:168px;white-space:normal}
 .lb td.layer .tag{white-space:normal;line-height:1.2;max-width:140px}
 .lb td.cpwn{font-size:12.5px}
 .lb tbody tr.main-row{cursor:pointer}
@@ -259,7 +268,6 @@ td.r,th.r{text-align:right}
 .lb .layer .tag,.lb .layer-inline .tag{margin-right:0}
 .lb .layer-inline{display:none}
 .lb .sys.n b{white-space:nowrap}
-.lb .sys.hc{min-width:0;white-space:nowrap}
 .lb td.layer .tag{white-space:normal;line-height:1.3;max-width:150px}
 @media (max-width:680px){.lb .sys.n b{white-space:normal}}
 .lb tr.grp-row td{background:var(--soft);padding:9px 10px;border-bottom:1px solid var(--line);cursor:default}
@@ -444,8 +452,6 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .rel-cat td.rc-mid{background:var(--soft);border-color:var(--line)}
 .rel-cat td.rc-warn{background:var(--part-soft);border-color:color-mix(in srgb,var(--part) 45%,transparent)}
 .rel-cat td.rc-bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
-.tag.rel{background:var(--ok-soft);color:var(--ok);text-decoration:none;font-family:var(--f-mono)}
-.tag.rel:hover{opacity:.85}
 footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;gap:6px}
 </style>
 </head>
@@ -1529,16 +1535,16 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
       const methBadge = `<span class="tag meth" title="Run via ${esc(meth)}">${esc(meth)}</span>`;
       const paretoBadge = s.pareto_cost ? `<span class="tag pareto" title="Full stack on the Cost–Strict Score Pareto frontier: ${esc(agentOf(s))} · ${esc(modelOf(s))} · ${esc(layerOf(s))} (${fmtUsd(s.cost_per_q_usd)}/q)">★ Pareto</span>` : '';
       const relRow = DATA.relById && DATA.relById.get(s.id);
-      const relBadge = relRow ? `<a class="tag rel" href="#reliability" onclick="event.stopPropagation()" title="Reliability-30 (${relRow.trials_per_question}× trials): ${relRow.strict_mean.toFixed(1)} ± ${relRow.strict_sd.toFixed(1)} Strict, E[pass⁵]=${relRow.pass_k['5']}%, ${relRow.counts.wrong}/${relRow.total_runs} wrong">±${relRow.strict_sd.toFixed(1)} · p⁵ ${Math.round(relRow.pass_k['5'])}%</a>` : '';
+      const relBadge = relRow ? `<a class="rel-mini" href="#reliability" onclick="event.stopPropagation()" title="Reliability-30 (${relRow.trials_per_question}× trials): ${relRow.strict_mean.toFixed(1)} ± ${relRow.strict_sd.toFixed(1)} Strict, E[pass⁵]=${relRow.pass_k['5']}%, ${relRow.counts.wrong}/${relRow.total_runs} wrong">±${relRow.strict_sd.toFixed(1)} · p⁵ ${Math.round(relRow.pass_k['5'])}%</a>` : '';
       const costCell = s.cost_per_q_usd != null
         ? `${fmtUsd(s.cost_per_q_usd)}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
         : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
       let html = `${head}<tr class="main-row${isOpen ? ' open' : ''}" data-sys="${esc(s.id)}">
         <td class="rank"><span class="caret">▸</span>${ranks[i] + 1}${tied ? '=' : ''}</td>
         <td class="sys n"><b>${esc(modelOf(s))}</b>${effBadge}<small>${esc(s.model_detail)}</small></td>
-        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b>${methBadge}${paretoBadge}${relBadge}${toBadge}<span class="layer-inline">${layerTag(s)}</span></td>
+        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b><div class="hc-tags">${methBadge}${paretoBadge}${toBadge}</div><span class="layer-inline">${layerTag(s)}</span></td>
         <td class="layer">${layerTag(s)}</td>
-        <td><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${latest ? '<small class="muted">First attempts</small>' : ''}</td>
+        <td class="score-td"><div class="score"><b class="num">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${relBadge}${latest ? '<small class="muted">First attempts</small>' : ''}</td>
         <td class="cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
         <td class="r">${hcVal.toFixed(1)}</td>
         <td class="r">${fmtT(s.median_s)}</td>
@@ -1581,6 +1587,7 @@ footer{padding-block:52px 60px;color:var(--muted);font-size:13px;display:grid;ga
             `<div class="dstat"><span>Time limit / stopped at it</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '—'}${ca ? ` (${ca} strict finished)` : ''}</b></div>`}
             <div class="dstat"><span>Answers over 10 min</span><b>${s.over_600s ?? '—'}</b></div>
             <div class="dstat"><span>Judges unanimous</span><b>${s.criterion_unanimity_pct != null ? `${s.criterion_unanimity_pct}% of criteria` : '—'}</b></div>
+            ${relRow ? `<div class="dstat"><span>Reliability-30 (${relRow.trials_per_question}× trials)</span><b>${relRow.strict_mean.toFixed(1)} ± ${relRow.strict_sd.toFixed(1)}</b><span>E[pass⁵] ${relRow.pass_k['5']}% · ${relRow.counts.wrong}W · <a href="#reliability">details →</a></span></div>` : ''}
           </div></div>
         </div>${s.conditions ? `<p class="note" style="margin-top:12px">${esc(s.conditions)}</p>` : ''}${effSweep}</td></tr>`;
       }
