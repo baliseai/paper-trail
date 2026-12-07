@@ -76,7 +76,7 @@ For the submission format and run rules, see
 | `questions` (default) | `test` | 150 | Every v2.1 question, its kind, open/held-out flag, difficulty, and the answer and source files for the 25 open ones |
 | `documents` | `corpus` | 9,832 | Raw library manifest: path, folder, subfolder, title, source collection, nasa.gov source URL, size, pages, sha256 (no extracted text or pre-assigned types) |
 | `leaderboard` | `v2_1` | 31 | One row per measured v2.1 configuration (150 questions, rubric-v2 grader, Strict −1 primary): agent/harness, model, context layer, test method, Strict (−1) and no-penalty scores (overall, by kind, Hardest 11, open, held-out 125), latency, tokens, and estimated public API cost/q |
-| `reliability` | `v2_1` | 10 | Additive **Reliability-30** multi-trial variance tier (10 frontier configurations × 30 balanced questions × 10 independent trials = 3,000 graded runs): Strict Mean ± SD, min/max floor, `pass^k` (`k=1, 5, 10`), exact `pass¹⁰`, flip rate, category stability (Kinds 1–5 + Hardest 11), latency, and tokens |
+| `reliability` | `v2_1` | 11 | Additive **Reliability-30** multi-trial variance tier (11 frontier configurations × 30 balanced questions × 10 independent trials = 3,300 graded runs): Strict Mean ± SD, min/max floor, `pass^k` (`k=1, 5, 10`), exact `pass¹⁰`, flip rate, category stability (Kinds 1–5 + Hardest 11), latency, and tokens |
 
 Other files:
 
@@ -272,7 +272,7 @@ its answers are graded.
 
 ## Reliability-30 multi-trial variance (`reliability`, `v2_1`)
 
-A single benchmark run hides stochastic variance. The additive **Reliability-30** tier runs each configuration independently **10 times** across the frozen balanced 30-question slice (`data/reliability-subset.json`, 6 questions per kind including all Hardest 11) under the same read-only 1-hour rules and `v2.1-r6` three-lab rubrics (**3,000 graded runs** across 10 frontier configurations, without altering the spec-frozen `v2.1.0` 150-question leaderboard). Interactive charts are on [baliseresearch.com/paper-trail/#reliability](https://baliseresearch.com/paper-trail/#reliability).
+A single benchmark run hides stochastic variance. The additive **Reliability-30** tier runs each configuration independently **10 times** across the frozen balanced 30-question slice (`data/reliability-subset.json`, 6 questions per kind including all Hardest 11) under the same read-only 1-hour rules and `v2.1-r6` three-lab rubrics (**3,300 graded runs** across 11 frontier configurations, without altering the spec-frozen `v2.1.0` 150-question leaderboard). Interactive charts are on [baliseresearch.com/paper-trail/#reliability](https://baliseresearch.com/paper-trail/#reliability).
 
 | # | Model (Vertesia agent · medium) | Strict Mean ± SD | Min–Max | Wrong / 300 | E[pass⁵] | Exact pass¹⁰ | Flips / 30 | Median (s) |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -280,12 +280,13 @@ A single benchmark run hides stochastic variance. The additive **Reliability-30*
 | 2 | Gemini 4 Neon | **97.2 ± 2.4** | 93.3–100.0 | 0 | 88.3% | 80.0% (24/30) | 6 | 160 |
 | 3 | Claude Fable 5.2 | **96.7 ± 3.0** | 91.7–100.0 | 0 | 84.0% | 73.3% (22/30) | 8 | 80 |
 | 4 | Claude Opus 5.5 | **95.0 ± 2.2** | 91.7–98.3 | 0 | 82.0% | 73.3% (22/30) | 7 | 64 |
-| 5 | Qwen 4 Max | **91.8 ± 4.9** | 81.7–98.3 | 3 | 74.3% | 60.0% (18/30) | 12 | 108 |
-| 6 | GPT 6.2 Sol | **91.3 ± 2.1** | 88.3–95.0 | 0 | 77.0% | 70.0% (21/30) | 7 | 67 |
-| 7 | Mistral Large 4.0 | **89.2 ± 5.2** | 81.7–96.7 | 5 | 71.2% | 63.3% (19/30) | 11 | 188 |
-| 8 | DeepSeek V4.1 Flash | **87.0 ± 5.2** | 75.0–93.3 | 5 | 72.7% | 63.3% (19/30) | 11 | 82 |
-| 9 | Claude Sonnet 5.5 | **86.5 ± 5.4** | 76.7–91.7 | 10 | 71.7% | 63.3% (19/30) | 11 | 44 |
-| 10 | Amazon Ergo 1.0 | **86.2 ± 6.0** | 78.3–95.0 | 7 | 61.5% | 43.3% (13/30) | 17 | 101 |
+| 5 | MiniMax M4 | **94.2 ± 5.0** | 83.3–100.0 | 3 | 78.6% | 66.7% (20/30) | 10 | 133 |
+| 6 | Qwen 4 Max | **91.8 ± 4.9** | 81.7–98.3 | 3 | 74.3% | 60.0% (18/30) | 12 | 108 |
+| 7 | GPT 6.2 Sol | **91.3 ± 2.1** | 88.3–95.0 | 0 | 77.0% | 70.0% (21/30) | 7 | 67 |
+| 8 | Mistral Large 4.0 | **89.2 ± 5.2** | 81.7–96.7 | 5 | 71.2% | 63.3% (19/30) | 11 | 188 |
+| 9 | DeepSeek V4.1 Flash | **87.0 ± 5.2** | 75.0–93.3 | 5 | 72.7% | 63.3% (19/30) | 11 | 82 |
+| 10 | Claude Sonnet 5.5 | **86.5 ± 5.4** | 76.7–91.7 | 10 | 71.7% | 63.3% (19/30) | 11 | 44 |
+| 11 | Amazon Ergo 1.0 | **86.2 ± 6.0** | 78.3–95.0 | 7 | 61.5% | 43.3% (13/30) | 17 | 101 |
 
 `reliability` columns: `rank`, `id`, `model_label`, `harness_short`, `reasoning_effort`, `context_layer`, `n_questions`, `trials_per_question`, `total_runs`, `strict_mean`, `strict_sd`, `strict_min`, `strict_max`, `no_penalty_mean`, `no_penalty_sd`, `correct`, `partial`, `wrong`, `no_answer`, `pass1_pct`, `pass5_pct`, `pass10_pct`, `pass_all_exact`, `pass_all_exact_pct`, `flips`, `flip_rate_pct`, `timeouts`, `infra_errors`, `infra_error_rate_pct`, `median_s`, `p90_s`, `input_tokens_per_q`, `cached_input_per_q`, `output_tokens_per_q`, `kind1_mean`, `kind1_sd` … `kind5_mean`, `kind5_sd`, `hardcore_mean`, `hardcore_sd`.
 
@@ -352,7 +353,7 @@ otherwise the file name), `title_from`, `source`, `source_url`, `ntrs_id`, `byte
 
 ## Limitations
 
-- **Run-to-run variance.** The full 150-question leaderboard uses a single run per question (treat differences of a point or two as ties). To measure consistency directly, the additive `reliability` (`Reliability-30`) tier runs 10 independent trials across 30 balanced questions (`3,000` graded runs across 10 frontier configurations).
+- **Run-to-run variance.** The full 150-question leaderboard uses a single run per question (treat differences of a point or two as ties). To measure consistency directly, the additive `reliability` (`Reliability-30`) tier runs 10 independent trials across 30 balanced questions (`3,300` graded runs across 11 frontier configurations).
 - **One library, one domain.** US government agreements, contracts, audits, directives and technical reports, in English. Results may not transfer to other document collections or languages.
 - **Automated rubric grading.** Three independent models from three labs check every atomic criterion and a fixed rule computes the grade (98–99.8% criterion unanimity; at most 1 grade flip across 150 questions on independent re-grading). Held-out rubrics and answers stay private so scores remain uncontaminated.
 - **Fixed date.** Answers about what is active, expiring or due depend on the reference date of 23 November 2026.

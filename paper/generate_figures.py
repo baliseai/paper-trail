@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate publication-grade vector PDF figures for the Paper Trail v2.1 technical report.
 
-Primary metric: Strict (-1) score = 100*(correct + 0.5*partial - wrong)/n across all 29 configurations
-(28 published in docs/data/leaderboard.json + Claude Code + raw Amazon S3 baseline).
-Every number is computed directly from docs/data/leaderboard.json plus exact <=600s retrospective
-censoring totals verified from paper-trail-private.
+Primary metric: Strict (-1) score = 100*(correct + 0.5*partial - wrong)/n across all 31 configurations
+in docs/data/leaderboard.json, plus the additive Reliability-30 multi-trial variance figure from
+docs/data/reliability.json. Every number is computed directly from the published JSONs plus exact
+<=600s retrospective censoring totals verified from paper-trail-private.
 """
 from __future__ import annotations
 
@@ -49,6 +49,8 @@ _FALLBACK_CENSORED_600_STRICT = {
     "studio-muse-wonder-1.0-medium": (72.6667, 24),
     "studio-gpt-5.6-sol-medium": (85.3333, 2),
     "studio-muse-spark-1.3-medium": (79.3333, 9),
+    "studio-amazon-ergo-1.0-medium": (85.0000, 9),
+    "studio-minimax-m4-medium": (88.6667, 13),
 }
 
 
@@ -125,9 +127,9 @@ def fig_layers():
          exact_strict(by_id["claude-alone"]), exact_strict(by_id["claude-vertesia"]), C_EVERGREEN, "pair"),
         ("Copilot Chat (Auto): SharePoint → + context",
          exact_strict(by_id["copilot-chat-alone"]), exact_strict(by_id["copilot-chat-vertesia"]), C_EVERGREEN, "pair"),
-        ("17 models on Vertesia agent + context (60m cap)",
+        ("19 models on Vertesia agent + context (60m cap)",
          sorted([exact_strict(s) for s in SYSTEMS if s["id"].startswith("studio-")]), None, C_SLATE, "multi"),
-        ("17 models, retrospective ≤10m bound",
+        ("19 models, retrospective ≤10m bound",
          sorted([v[0] for v in CENSORED_600_STRICT.values()]), None, "#5689a8", "multi"),
         ("Opus 5.5: Claude.ai (10m) vs. Vertesia agent (≤10m)",
          exact_strict(by_id["claude-vertesia"]), CENSORED_600_STRICT["studio-claude-opus-5.5-medium"][0], C_GOLD, "pair"),
@@ -164,7 +166,7 @@ def fig_layers():
     for sy, stxt, scol in [
         (9.0, "RAG & Raw S3\nvs. Context Layer", C_TEAL),
         (5.5, "SharePoint\n(as-run 10m)", C_EVERGREEN),
-        (2.5, "Model span\n(17 models)", C_SLATE),
+        (2.5, "Model span\n(19 models)", C_SLATE),
         (0.5, "Harness\n(≤10m bound)", C_GOLD),
     ]:
         ax.text(-16.5, sy, stxt, ha="left", va="center", fontsize=7.0, fontweight="bold",
@@ -188,11 +190,11 @@ def fig_layers():
 
 
 def fig_deadline():
-    """Figure 2: Retrospective 10-minute strict (-1) censoring across all 17 API models."""
+    """Figure 2: Retrospective 10-minute strict (-1) censoring across all 19 API models."""
     api = [s for s in SYSTEMS if s["id"] in CENSORED_600_STRICT]
     api.sort(key=lambda s: CENSORED_600_STRICT[s["id"]][0])
 
-    fig, ax = plt.subplots(figsize=(8.4, 4.7))
+    fig, ax = plt.subplots(figsize=(8.4, 5.1))
     y = np.arange(len(api))
 
     for yi, s in zip(y, api):
@@ -223,7 +225,7 @@ def fig_deadline():
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.legend(loc="upper left", fontsize=7.8, frameon=True, facecolor="#ffffff", edgecolor="#dcd8cd")
-    ax.set_title("Retrospective 10-Minute Censoring Sensitivity Across All 17 API Models (Strict −1)",
+    ax.set_title("Retrospective 10-Minute Censoring Sensitivity Across All 19 API Models (Strict −1)",
                  fontsize=10.0, fontweight="bold", pad=10, color=C_EVERGREEN)
     fig.tight_layout()
     fig.savefig(OUT / "fig_deadline.pdf", bbox_inches="tight")
@@ -278,7 +280,7 @@ def fig_kinds():
         "Managed Vector RAG (OpenAI/Bedrock)": [_kmean(rag_grp, k) for k in kinds],
     }
     layers = [
-        ("Vertesia context layer (n=17 API, 60m)", "Vertesia context layer", C_EVERGREEN, "o", "-"),
+        ("Vertesia context layer (n=19 API, 60m)", "Vertesia context layer", C_EVERGREEN, "o", "-"),
         ("SharePoint + Vertesia context (n=4 Browser, 10m)", "SharePoint + Vertesia context", C_TEAL, "s", "-"),
         ("Raw Amazon S3 · Claude Code (n=1, 60m)", "Raw Amazon S3 (Claude Code)", "#4d6b62", "P", "-."),
         ("Google Drive search (n=1 Browser, 10m)", "Google Drive search", C_GOLD, "^", "--"),
@@ -322,7 +324,7 @@ def fig_kinds():
     ax.spines["right"].set_visible(False)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7.5,
               frameon=True, facecolor="#ffffff", edgecolor="#dcd8cd")
-    ax.set_title("Mean Strict (−1) Score by Question Kind and Context Layer (29 Configurations)",
+    ax.set_title("Mean Strict (−1) Score by Question Kind and Context Layer (31 Configurations)",
                  fontsize=10.1, fontweight="bold", pad=10, color=C_EVERGREEN)
     fig.tight_layout()
     fig.savefig(OUT / "fig_kinds.pdf", bbox_inches="tight")
@@ -333,7 +335,7 @@ def fig_pareto():
     """Figure 4: Two-panel full-stack Strict (-1) Pareto frontier (Cost / q and Median Latency, Log X)."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 4.2))
 
-    # Left panel: Marginal API inference cost / q (USD, log X) — 13 priced Vertesia API stacks (>=70 Strict)
+    # Left panel: Marginal API inference cost / q (USD, log X) — all priced API stacks (>=70 Strict)
     api = [s for s in SYSTEMS if s.get("cost_per_q_usd") is not None and exact_strict(s) >= 70.0]
     api_sorted = sorted(api, key=lambda s: (s["cost_per_q_usd"], -exact_strict(s)))
     front_c, best = [], -999.0
@@ -357,32 +359,34 @@ def fig_pareto():
 
     cost_labels = {
         "studio-deepseek-v4.1-flash-medium": ("DeepSeek V4.1 Flash\n($0.031)", (7, -6), "left"),
-        "studio-mistral-large-4.0-medium": ("Mistral 4.0 ($0.18)", (-8, 5), "right"),
-        "studio-qwen4-max-medium": ("Qwen 4 Max ($0.22)", (-8, 7), "right"),
-        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5 ($0.23)", (8, -5), "left"),
-        "studio-claude-opus-5.5-medium": ("Opus 5.5 ($0.54)", (-8, -5), "right"),
-        "studio-gemini-4-neon-medium": ("Neon ($0.63)", (-8, 5), "right"),
-        "studio-gemini-4-hydrogen-medium": ("Hydrogen ($0.65)", (8, 4), "left"),
-        "studio-claude-fable-5.2-medium": ("Fable 5.2 ($1.45)", (-2, -13), "center"),
+        "studio-minimax-m4-medium": ("MiniMax M4 ($0.16)", (-7, 9), "right"),
+        "studio-mistral-large-4.0-medium": ("Mistral 4.0", (-7, -5), "right"),
+        "studio-claude-sonnet-5.5-medium": ("Sonnet 5.5 ($0.23)", (7, -2), "left"),
+        "studio-amazon-ergo-1.0-medium": ("Ergo 1.0", (7, -4), "left"),
+        "studio-claude-opus-5.5-medium": ("Opus 5.5 ($0.54)", (-10, -14), "right"),
+        "studio-gemini-4-neon-medium": ("Neon ($0.63)", (-10, 6), "right"),
+        "studio-gemini-4-hydrogen-medium": ("Hydrogen ($0.65)", (10, 5), "left"),
+        "studio-claude-fable-5.2-medium": ("Fable 5.2\n($1.45)", (6, -10), "left"),
         "studio-grok-4.7-medium": ("Grok 4.7", (6, -4), "left"),
+        "claude-code-opus-5.5-s3": ("Claude Code · S3\n($0.48, 77.3)", (-8, 2), "right"),
     }
     for s in api:
         if s["id"] in cost_labels:
             txt, (dx, dy), ha = cost_labels[s["id"]]
             ax1.annotate(txt, (s["cost_per_q_usd"], exact_strict(s)), xytext=(dx, dy),
                          textcoords="offset points", ha=ha, va="center",
-                         fontsize=7.0, fontweight="bold" if s["id"] in fc_ids else "normal",
+                         fontsize=6.9, fontweight="bold" if s["id"] in fc_ids else "normal",
                          color=C_EVERGREEN if s["id"] in fc_ids else "#444444")
 
     ax1.set_xscale("log")
     ax1.xaxis.set_minor_formatter(NullFormatter())
-    ax1.set_xlim(0.024, 2.3)
+    ax1.set_xlim(0.024, 2.8)
     ax1.set_xticks([0.03, 0.05, 0.1, 0.2, 0.5, 1.0])
     ax1.set_xticklabels(["$0.03", "$0.05", "$0.10", "$0.20", "$0.50", "$1.00"], fontsize=7.6)
-    ax1.set_ylim(85.5, 101.0)
+    ax1.set_ylim(74.0, 101.2)
     ax1.set_xlabel("Est. Marginal Inference Cost / Question (USD, log)", fontsize=8.2)
     ax1.set_ylabel("Paper Trail v2.1 Strict Score (−1)", fontsize=8.3)
-    ax1.set_title("(a) Cost–Strict Score Frontier (13 Priced Stacks ≥70)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
+    ax1.set_title(f"(a) Cost–Strict Score Frontier ({len(api)} Priced Stacks ≥70)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
@@ -428,9 +432,9 @@ def fig_pareto():
 
     by_lat = {s["id"]: s for s in lat}
     lat_labels = {
-        "chatgpt-vertesia": ("ChatGPT + Ctx\n(29s)", (-8, 16), "left"),
-        "studio-claude-sonnet-5.5-medium": ("Sonnet (44s)", (2, 16), "center"),
-        "claude-vertesia": ("Claude.ai + Ctx (68s)", (-6, -34), "center"),
+        "chatgpt-vertesia": ("ChatGPT + Ctx\n(29s)", (-6, -24), "center"),
+        "studio-claude-sonnet-5.5-medium": ("Sonnet (44s)", (-2, 16), "center"),
+        "claude-vertesia": ("Claude.ai + Ctx (68s)", (6, -34), "center"),
         "studio-claude-opus-5.5-medium": ("Opus (80s)", (0, 21), "center"),
         "studio-claude-fable-5.2-medium": ("Fable (99s)", (10, 11), "left"),
         "studio-gemini-4-hydrogen-medium": ("Hydrogen (179s)", (8, 3), "left"),
@@ -466,7 +470,7 @@ def fig_pareto():
     ax2.set_xticklabels(["20s", "30s", "50s", "100s", "200s", "500s"], fontsize=7.6)
     ax2.set_ylim(-15, 118)
     ax2.set_xlabel("Median Latency / Question (seconds, log)", fontsize=8.2)
-    ax2.set_title("(b) Latency–Strict Score Frontier (All 29 Stacks)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
+    ax2.set_title(f"(b) Latency–Strict Score Frontier (All {len(lat)} Stacks)", fontsize=9.1, fontweight="bold", color=C_EVERGREEN)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
@@ -485,9 +489,102 @@ def fig_pareto():
     plt.close(fig)
 
 
+def fig_reliability():
+    """Figure 5: Two-panel Reliability-30 multi-trial variance (Trial Strip + pass^k decay)."""
+    rel_path = ROOT / "docs" / "data" / "reliability.json"
+    if not rel_path.exists():
+        return
+    rel = json.loads(rel_path.read_text(encoding="utf-8"))
+    sys_list = rel.get("systems") or []
+    if not sys_list:
+        return
+
+    pal = [
+        "#0f3128", "#1f6f54", "#2a6f97", "#6b4c9a", "#a25236",
+        "#c97b16", "#2b8a8a", "#5f6864", "#b5483a", "#7c6348", "#3b5998",
+    ]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 4.4), gridspec_kw={"width_ratios": [1.12, 1.0]})
+
+    # Left panel: 10-trial distribution strip (Strict -1)
+    y_pos = np.arange(len(sys_list))[::-1]
+    min_x = min(72, int(min(s["strict_min"] for s in sys_list) // 5) * 5)
+    for i, (y, s) in enumerate(zip(y_pos, sys_list)):
+        col = pal[i % len(pal)]
+        mean, sd = s["strict_mean"], s["strict_sd"]
+        lo, hi = s["strict_min"], s["strict_max"]
+        ax1.plot([lo, hi], [y, y], color=col, lw=1.6, alpha=0.55, zorder=2)
+        ax1.plot([lo, lo], [y - 0.16, y + 0.16], color=col, lw=1.3, alpha=0.7, zorder=2)
+        ax1.plot([hi, hi], [y - 0.16, y + 0.16], color=col, lw=1.3, alpha=0.7, zorder=2)
+        ax1.add_patch(plt.Rectangle((max(min_x, mean - sd), y - 0.22),
+                                    min(100, mean + sd) - max(min_x, mean - sd), 0.44,
+                                    facecolor=col, alpha=0.18, edgecolor="none", zorder=2))
+        seen: dict[float, int] = {}
+        for v in s.get("strict_trials") or []:
+            rk = round(v, 1)
+            cnt = seen.get(rk, 0)
+            seen[rk] = cnt + 1
+            dy = 0.0 if cnt == 0 else (1 if cnt % 2 == 1 else -1) * ((cnt + 1) // 2) * 0.09
+            ax1.scatter([v], [y + dy], s=14, color=col, edgecolors="#ffffff", lw=0.45, zorder=4)
+        ax1.scatter([mean], [y], marker="D", s=34, color=col, edgecolors="#ffffff", lw=0.8, zorder=5)
+        w = s["counts"]["wrong"]
+        w_tag = "0W" if w == 0 else f"{w}W"
+        ax1.text(101.0, y, f"{mean:.1f}±{sd:.1f} ({w_tag})", ha="left", va="center",
+                 fontsize=6.8, fontweight="bold" if w == 0 else "normal",
+                 color=C_EVERGREEN if w == 0 else "#555555")
+
+    ax1.set_yticks(y_pos)
+    ax1.set_yticklabels([s["model_label"] for s in sys_list], fontsize=7.6)
+    ax1.set_xlim(min_x - 1, 113.5)
+    ax1.set_xticks([75, 80, 85, 90, 95, 100])
+    ax1.set_xlabel("Strict (−1) Score Across 10 Independent Trials", fontsize=8.2)
+    ax1.set_title(f"(a) Trial Distribution Strip ({len(sys_list)} Models × 10 Trials)", fontsize=9.0, fontweight="bold", color=C_EVERGREEN)
+    ax1.grid(axis="y", visible=False)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+
+    # Right panel: pass^k enterprise reliability decay (k = 1..10)
+    ks = list(range(1, (rel.get("trials_per_question") or 10) + 1))
+    ends = []
+    for i, s in enumerate(sys_list):
+        col = pal[i % len(pal)]
+        ys = [s["pass_k"][str(k)] for k in ks]
+        ax2.plot(ks, ys, color=col, lw=1.9, zorder=3)
+        ax2.scatter([1, 5, ks[-1]], [ys[0], ys[4], ys[-1]], s=18, color=col, edgecolors="#ffffff", lw=0.6, zorder=4)
+        ends.append((ys[-1], s["model_label"], col))
+
+    # Collision-free right-aligned end labels
+    ends.sort(key=lambda t: -t[0])
+    placed_y: list[float] = []
+    min_gap = 2.6
+    for y_val, lbl, col in ends:
+        yy = y_val
+        if placed_y and placed_y[-1] - yy < min_gap:
+            yy = placed_y[-1] - min_gap
+        placed_y.append(yy)
+        short = lbl.replace("Gemini 4 ", "G4 ").replace("Claude ", "").replace("DeepSeek ", "DS ").replace("Mistral Large ", "Mistral ").replace("Amazon ", "")
+        ax2.text(ks[-1] + 0.25, yy, f"{short} ({y_val:.0f}%)", ha="left", va="center",
+                 fontsize=6.6, fontweight="bold", color=col)
+
+    ax2.set_xlim(0.7, ks[-1] + 4.5)
+    ax2.set_xticks([1, 2, 3, 5, 8, 10])
+    ax2.set_xticklabels([f"k={k}" for k in [1, 2, 3, 5, 8, 10]], fontsize=7.6)
+    min_p = max(35, int(min(s["pass_k"][str(ks[-1])] for s in sys_list) // 10) * 10 - 5)
+    ax2.set_ylim(min_p, 101)
+    ax2.set_ylabel("E[pass$^k$] (% exact-correct k× in a row)", fontsize=8.1)
+    ax2.set_xlabel("Consecutive Independent Runs (k)", fontsize=8.2)
+    ax2.set_title("(b) Enterprise pass$^k$ Reliability Decay (k = 1…10)", fontsize=9.0, fontweight="bold", color=C_EVERGREEN)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+
+    fig.tight_layout(w_pad=1.6)
+    fig.savefig(OUT / "fig_reliability.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     fig_layers()
     fig_deadline()
     fig_kinds()
     fig_pareto()
-    print("Generated 4 Strict (-1) vector PDF figures in", OUT)
+    fig_reliability()
+    print("Generated 5 Strict (-1) vector PDF figures in", OUT)

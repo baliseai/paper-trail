@@ -45,6 +45,7 @@ STEM_TO_LEADERBOARD_ID = {
     "mistral-large-4.0": "studio-mistral-large-4.0-medium",
     "deepseek-v4.1-flash": "studio-deepseek-v4.1-flash-medium",
     "amazon-ergo-1.0": "studio-amazon-ergo-1.0-medium",
+    "minimax-m4": "studio-minimax-m4-medium",
 }
 
 
