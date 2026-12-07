@@ -63,6 +63,7 @@ STUDIO_MODELS = [
     ("glm-5.3", "GLM 5.3"),
     ("deepseek-v4.1-flash", "DeepSeek V4.1 Flash"),
     ("amazon-ergo-1.0", "Amazon Ergo 1.0"),
+    ("minimax-m4", "MiniMax M4"),
 ]
 STUDIO_TIME_LIMIT_S = 3600
 ASSISTANT_TIME_LIMIT_S = 600
@@ -322,6 +323,7 @@ PRICING_USD_PER_1M = {
     "Grok 4.7": (2.00, 0.50, 6.00),
     "Qwen 4 Max": (1.42, 0.071, 4.27),
     "Amazon Ergo 1.0": (1.00, 0.03, 3.00),
+    "MiniMax M4": (0.80, 0.05, 3.10),
     "Mistral Large 4.0": (0.70, 0.07, 2.10),
     "Kimi K3": (0.19, 0.182, 16.00),
     "DeepSeek V4.1 Flash": (0.05, 0.018, 0.57),

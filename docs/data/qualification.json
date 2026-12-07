@@ -6,6 +6,31 @@
  "note": "Screened on the 25 open questions with the Vertesia agent at medium effort. 70% qualifies for the full 150. GLM 5.3 and Inkling 2 Small were screened again on the current agent with the current rules (one hour per question, rubric grader); the other rows show their first screening (10-minute cap, earlier grader). Every qualified model has completed the full 150.",
  "systems": [
   {
+   "id": "qual-minimax-m4",
+   "harness_label": "Vertesia Agent System",
+   "content_system": "Vertesia",
+   "model_label": "MiniMax M4",
+   "model_detail": "medium · OpenRouter",
+   "score": 96.0,
+   "strict": 92.0,
+   "correct": 24,
+   "partial": 0,
+   "wrong": 1,
+   "no_answer": 0,
+   "timeouts": 0,
+   "by_kind": {
+    "1": 100.0,
+    "2": 100.0,
+    "3": 100.0,
+    "4": 100.0,
+    "5": 80.0
+   },
+   "median_s": 102.4,
+   "input_tokens_per_q": 761404,
+   "status": "qualified",
+   "status_label": "Qualified · full 150 complete"
+  },
+  {
    "id": "qual-glm-5.3",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
