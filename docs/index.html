@@ -357,6 +357,7 @@ td.r,th.r{text-align:right}
 .tag.ext{background:var(--part-soft);color:var(--part)}
 .tag.to{background:var(--bad-soft);color:var(--bad)}
 .tag.eff{background:var(--soft);color:var(--muted);margin-left:5px;font-weight:500}
+.tag.open{background:var(--accent-soft);color:var(--accent);margin-left:5px;font-weight:600;font-size:10px;padding:2px 6px}
 .tag.pareto{background:var(--gold-soft);color:var(--evergreen);font-weight:700;font-size:10px;padding:2px 6px}
 .lb .rel-mini{display:inline-flex;align-items:center;margin-top:4px;padding:1.5px 6px;border-radius:4px;font:600 10px/1.35 var(--f-mono);background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 22%,transparent);text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s}
 .lb .rel-mini:hover{background:color-mix(in srgb,var(--ok-soft) 72%,var(--ok) 12%);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
@@ -707,6 +708,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <input class="search compact" id="lb-search" type="search" placeholder="Search model, agent, context…" aria-label="Filter configurations">
         <span class="fselect"><label for="f-cs">Context</label><select id="f-cs"><option value="all">All</option></select></span>
         <span class="fselect"><label for="f-harness">Agent</label><select id="f-harness"><option value="all">All</option></select></span>
+        <span class="fselect"><label for="f-weights">Weights</label><select id="f-weights">
+          <option value="all">All</option>
+          <option value="open">Open weights</option>
+          <option value="closed">Proprietary</option>
+        </select></span>
         <span class="fselect" id="f-slice-wrap"><label for="f-slice">Slice</label><select id="f-slice"><option value="overall">All 150</option></select></span>
         <span class="fselect" id="f-group-wrap"><label for="f-group">Group</label><select id="f-group">
           <option value="none">Ranked</option>
@@ -753,7 +759,8 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="presets" aria-label="Preset stack comparisons">
       <span class="plbl">Compare presets:</span>
       <button class="preset-btn" type="button" data-preset="opus-layers">Opus 5.5 across context layers</button>
-      <button class="preset-btn" type="button" data-preset="cost-frontier">Cost frontier ($0.03 vs $0.54 vs $0.65)</button>
+      <button class="preset-btn" type="button" data-preset="cost-frontier">Cost frontier ($0.03 vs $0.16 vs $0.65)</button>
+      <button class="preset-btn" type="button" data-preset="open-weights">Open weights top 3</button>
       <button class="preset-btn" type="button" data-preset="copilot-lift">Copilot Cowork: before vs after</button>
       <span class="muted" style="margin-left:auto;font-size:11.5px">Click any row for K1–K5 breakdown · click headers to sort</span>
     </div>
@@ -1361,6 +1368,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     search: '',
     harness: 'all',
     cs: 'all',
+    weights: 'all',
     sortKey: 'score',
     sortDir: 'desc',
     expTab: 'examples',
@@ -1383,6 +1391,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     if (['none','stack','layer'].includes(p.get('group'))) state.group = p.get('group');
     if (p.get('cs')) state.cs = p.get('cs');
     if (p.get('agent')) state.harness = p.get('agent');
+    if (['open','closed'].includes(p.get('weights'))) state.weights = p.get('weights');
     if (p.get('q')) state.search = p.get('q');
     if (['score','model','layer','hardcore','median','cost'].includes(p.get('sort'))) state.sortKey = p.get('sort');
     if (['asc','desc'].includes(p.get('dir'))) state.sortDir = p.get('dir');
@@ -1408,6 +1417,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     if (state.group !== 'none') p.set('group', state.group);
     if (state.cs !== 'all') p.set('cs', state.cs);
     if (state.harness !== 'all') p.set('agent', state.harness);
+    if (state.weights !== 'all') p.set('weights', state.weights);
     if (state.search.trim()) p.set('q', state.search.trim());
     if (state.sortKey !== 'score' || state.sortDir !== 'desc') { p.set('sort', state.sortKey); p.set('dir', state.sortDir); }
     if (compared.length) p.set('cmp', compared.join(','));
@@ -1538,7 +1548,8 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     return list.filter(s =>
       (state.harness === 'all' || agentOf(s) === state.harness)
       && (state.cs === 'all' || layerOf(s) === state.cs)
-      && (!q || `${modelOf(s)} ${s.model_detail || ''} ${agentOf(s)} ${layerOf(s)} ${s.test_method || ''}`.toLowerCase().includes(q))
+      && (state.weights === 'all' || (state.weights === 'open' ? !!s.open_weights : !s.open_weights))
+      && (!q || `${modelOf(s)} ${s.model_detail || ''} ${agentOf(s)} ${layerOf(s)} ${s.test_method || ''} ${s.open_weights ? 'open weights' : 'proprietary'}`.toLowerCase().includes(q))
     );
   }
   function groupByConfig(list) {
@@ -1582,6 +1593,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
     $('#f-cs').value = state.cs;
     $('#f-harness').value = state.harness;
+    $('#f-weights').value = state.weights;
     $('#f-slice').value = state.slice;
     $('#f-group').value = state.group;
     $('#lb-search').value = state.search;
@@ -1648,7 +1660,8 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     btn.onclick = () => {
       const presets = {
         'opus-layers': ['claude-code-opus-5.5-bedrock-kb-mcp', 'claude-code-opus-5.5-s3', 'studio-claude-opus-5.5-medium'],
-        'cost-frontier': ['studio-deepseek-v4.1-flash-medium', 'studio-claude-opus-5.5-medium', 'studio-gemini-4-hydrogen-medium'],
+        'cost-frontier': ['studio-deepseek-v4.1-flash-medium', 'studio-minimax-m4-medium', 'studio-gemini-4-hydrogen-medium'],
+        'open-weights': ['studio-minimax-m4-medium', 'studio-mistral-large-4.0-medium', 'studio-deepseek-v4.1-flash-medium'],
         'copilot-lift': ['copilot-cowork-alone', 'copilot-cowork-vertesia']
       };
       compared.length = 0;
@@ -1681,7 +1694,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
   function renderBoard() {
     const lb = DATA.lb;
-    const isFiltered = state.harness !== 'all' || state.cs !== 'all' || state.search.trim() !== '' || state.slice !== 'overall' || state.group !== 'none';
+    const isFiltered = state.harness !== 'all' || state.cs !== 'all' || state.weights !== 'all' || state.search.trim() !== '' || state.slice !== 'overall' || state.group !== 'none';
     $('#f-reset').hidden = !isFiltered;
     const filtered = filterSystems([...lb.systems]);
     const cfgMap = groupByConfig(filtered);
@@ -1777,9 +1790,10 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
       const mobLine = `${agentOf(s)} · ${layerShort(s)} · H11 ${hcVal.toFixed(0)} · ${fmtT(s.median_s)}${s.cost_per_q_usd != null ? ` · ${fmtUsd(s.cost_per_q_usd)}` : ''}`;
 
+      const openBadge = s.open_weights ? `<span class="tag open" title="Open-weight model">Open</span>` : '';
       let html = `${head}<tr class="main-row${isOpen ? ' open' : ''}" data-sys="${esc(s.id)}">
         <td class="rank"><span class="caret">▸</span>${rnk}${tiedSet.has(rnk) ? '=' : ''}</td>
-        <td class="sys n"><b>${esc(modelOf(s))}</b>${effBadge}<small>${esc(s.model_detail)}</small><span class="mob-meta">${esc(mobLine)}</span></td>
+        <td class="sys n"><b>${esc(modelOf(s))}</b>${openBadge}${effBadge}<small>${esc(s.model_detail)}</small><span class="mob-meta">${esc(mobLine)}</span></td>
         <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b><div class="hc-tags">${paretoBadge}<small class="muted">${esc(meth)}</small>${toBadge}</div></td>
         <td>${layerBadge(s)}</td>
         <td class="score-td"><div class="score"><b class="num${sc < 0 ? ' neg' : ''}">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${relBadge}${latest ? '<small class="muted">First attempts</small>' : ''}</td>
@@ -2341,6 +2355,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   $('#lb-search').addEventListener('input', e => { state.search = e.target.value; renderActiveWorkspace(); });
   $('#f-cs').onchange = e => { state.cs = e.target.value; renderActiveWorkspace(); };
   $('#f-harness').onchange = e => { state.harness = e.target.value; renderActiveWorkspace(); };
+  $('#f-weights').onchange = e => { state.weights = e.target.value; renderActiveWorkspace(); };
   $('#f-slice').onchange = e => {
     state.slice = e.target.value;
     if (state.slice !== 'overall' && state.metric === 'held_out') {
@@ -2352,8 +2367,8 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   $('#f-group').onchange = e => { state.group = e.target.value; renderBoard(); };
   $('#f-effort').onchange = e => { state.effort = e.target.value; renderBoard(); };
   $('#f-reset').onclick = () => {
-    state.harness = state.cs = 'all'; state.search = ''; state.slice = 'overall'; state.group = 'none';
-    $('#f-harness').value = $('#f-cs').value = 'all'; $('#lb-search').value = ''; $('#f-slice').value = 'overall'; $('#f-group').value = 'none';
+    state.harness = state.cs = state.weights = 'all'; state.search = ''; state.slice = 'overall'; state.group = 'none';
+    $('#f-harness').value = $('#f-cs').value = $('#f-weights').value = 'all'; $('#lb-search').value = ''; $('#f-slice').value = 'overall'; $('#f-group').value = 'none';
     renderActiveWorkspace();
   };
   $('#share-view').onclick = async () => {

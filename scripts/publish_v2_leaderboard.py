@@ -310,6 +310,14 @@ def load_grades(private: Path, run_id: str, n_run: int) -> tuple[dict, dict] | N
 
 # Public API list prices (USD per 1M tokens: fresh_input, cached_input_read, output; as of 2026-12-02)
 PRICING_SOURCE = "Public API list prices (USD per 1M tokens: fresh input / cached read / output)"
+# Models whose weights are publicly released (or announced open-weight flagships).
+OPEN_WEIGHT_MODELS = {
+    "MiniMax M4",
+    "Mistral Large 4.0",
+    "DeepSeek V4.1 Flash",
+    "Kimi K3",
+    "GLM 5.3",
+}
 PRICING_USD_PER_1M = {
     "Claude Fable 5.2": (8.00, 0.20, 40.00),
     "Claude Opus 5.5": (4.00, 0.20, 20.00),
@@ -379,6 +387,7 @@ def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
         "model": f"{meta['model_label']}, {eff} effort" if eff else meta["model_label"],
         "model_name": meta["model_label"],
         "model_label": meta["model_label"],
+        "open_weights": ml in OPEN_WEIGHT_MODELS,
         "reasoning_effort": eff,
         "model_detail": meta["model_detail"],
         "n_questions": n_questions,
