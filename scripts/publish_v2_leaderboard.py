@@ -48,6 +48,7 @@ STUDIO_MODELS = [
     ("claude-opus-5.5", "Claude Opus 5.5"),
     ("claude-fable-5.2", "Claude Fable 5.2"),
     ("claude-sonnet-5.5", "Claude Sonnet 5.5"),
+    ("claude-haiku-5.5", "Claude Haiku 5.5"),
     ("gemini-4-neon", "Gemini 4 Neon"),
     ("gemini-4-carbon", "Gemini 4 Carbon"),
     ("gemini-4-hydrogen", "Gemini 4 Hydrogen"),
@@ -60,10 +61,17 @@ STUDIO_MODELS = [
     ("mistral-large-4.0", "Mistral Large 4.0"),
     ("kimi-k3", "Kimi K3"),
     ("qwen4-max", "Qwen 4 Max"),
+    ("qwen4-35b-a3b", "Qwen4 35B-A3B"),
     ("glm-5.3", "GLM 5.3"),
+    ("glm-5.4", "GLM 5.4"),
     ("deepseek-v4.1-flash", "DeepSeek V4.1 Flash"),
     ("amazon-ergo-1.0", "Amazon Ergo 1.0"),
     ("minimax-m4", "MiniMax M4"),
+]
+# Additional reasoning-effort variants for models also tested above medium effort.
+STUDIO_EXTRA_EFFORTS = [
+    ("glm-5.4", "GLM 5.4", "high"),
+    ("qwen4-35b-a3b", "Qwen4 35B-A3B", "high"),
 ]
 STUDIO_TIME_LIMIT_S = 3600
 ASSISTANT_TIME_LIMIT_S = 600
@@ -317,11 +325,13 @@ OPEN_WEIGHT_MODELS = {
     "DeepSeek V4.1 Flash",
     "Kimi K3",
     "GLM 5.3",
+    "Qwen4 35B-A3B",
 }
 PRICING_USD_PER_1M = {
     "Claude Fable 5.2": (8.00, 0.20, 40.00),
     "Claude Opus 5.5": (4.00, 0.20, 20.00),
     "Claude Sonnet 5.5": (2.00, 0.10, 10.00),
+    "Claude Haiku 5.5": (0.10, 0.01, 0.50),
     "Gemini 4 Neon": (3.00, 0.15, 15.00),
     "Gemini 4 Carbon": (2.00, 0.10, 10.00),
     "Gemini 4 Hydrogen": (1.50, 0.075, 7.50),
@@ -330,6 +340,8 @@ PRICING_USD_PER_1M = {
     "GPT 6.2 Sol": (2.00, 0.10, 10.00),
     "Grok 4.7": (2.00, 0.50, 6.00),
     "Qwen 4 Max": (1.42, 0.071, 4.27),
+    "Qwen4 35B-A3B": (0.02, 0.001, 0.14),
+    "GLM 5.4": (1.40, 0.26, 4.40),
     "Amazon Ergo 1.0": (1.00, 0.03, 3.00),
     "MiniMax M4": (0.80, 0.05, 3.10),
     "Mistral Large 4.0": (0.70, 0.07, 2.10),
@@ -487,6 +499,14 @@ def main() -> int:
                        reasoning_effort=None if slug in NO_EFFORT_MODELS else "medium", content_system="Vertesia",
                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S)
                   for slug, label in STUDIO_MODELS]
+    candidates += [dict(run=f"studio-{slug}-{eff}-{args.studio_suffix}", id=f"studio-{slug}-{eff}",
+                        name=f"Vertesia Agent System · {label} {eff}",
+                        harness_label=STUDIO_HARNESS,
+                        harness_detail="Vertesia general agent, read-only tools", model_label=label,
+                        model_detail=f"{eff} effort",
+                        reasoning_effort=eff, content_system="Vertesia",
+                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S)
+                   for slug, label, eff in STUDIO_EXTRA_EFFORTS]
     candidates += [dict(a, time_limit_s=ASSISTANT_TIME_LIMIT_S) for a in ASSISTANTS]
     candidates += [dict(b) for b in BASELINES]
 
@@ -575,7 +595,8 @@ def main() -> int:
         if meta.get("slug"):
             ts = token_set(answers, grades_by_id)
             if ts:
-                tokens[f"{meta['slug']}|medium"] = ts
+                tok_eff = meta.get("reasoning_effort") or "medium"
+                tokens[f"{meta['slug']}|{tok_eff}"] = ts
         print(f"ok   {row['id']:<26} {row['score']:5.1f}  C/P/W/N {row['correct']}/{row['partial']}/"
               f"{row['wrong']}/{row['no_answer']}  run {run_path.parent.parent.name}/runs/{run_path.name}")
 
@@ -629,7 +650,7 @@ def main() -> int:
         if s["score_wrong_minus1"] > best_sc:
             s["pareto_cost"] = True
             best_sc = s["score_wrong_minus1"]
-    lb["pricing_as_of"] = "2026-12-02"
+    lb["pricing_as_of"] = args.as_of
     lb["pricing_source"] = PRICING_SOURCE
     lb["pricing_usd_per_1m"] = {k: {"input": v[0], "cache_read": v[1], "output": v[2]} for k, v in PRICING_USD_PER_1M.items()}
 

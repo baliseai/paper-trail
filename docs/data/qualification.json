@@ -6,11 +6,36 @@
  "note": "Screened on the 25 open questions with the Vertesia agent at medium effort. 70% qualifies for the full 150. GLM 5.3 and Inkling 2 Small were screened again on the current agent with the current rules (one hour per question, rubric grader); the other rows show their first screening (10-minute cap, earlier grader). Every qualified model has completed the full 150.",
  "systems": [
   {
+   "id": "qual-qwen4-35b-a3b",
+   "harness_label": "Vertesia Agent System",
+   "content_system": "Vertesia",
+   "model_label": "Qwen4 35B-A3B",
+   "model_detail": "medium \u00b7 OpenRouter",
+   "score": 96.0,
+   "strict": 96.0,
+   "correct": 23,
+   "partial": 2,
+   "wrong": 0,
+   "no_answer": 0,
+   "timeouts": 0,
+   "by_kind": {
+    "1": 100.0,
+    "2": 100.0,
+    "3": 90.0,
+    "4": 90.0,
+    "5": 100.0
+   },
+   "median_s": 92.9,
+   "input_tokens_per_q": 473107,
+   "status": "qualified",
+   "status_label": "Qualified \u00b7 full 150 complete (medium + high)"
+  },
+  {
    "id": "qual-minimax-m4",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "MiniMax M4",
-   "model_detail": "medium · OpenRouter",
+   "model_detail": "medium \u00b7 OpenRouter",
    "score": 96.0,
    "strict": 92.0,
    "correct": 24,
@@ -28,14 +53,39 @@
    "median_s": 102.4,
    "input_tokens_per_q": 761404,
    "status": "qualified",
-   "status_label": "Qualified · full 150 complete"
+   "status_label": "Qualified \u00b7 full 150 complete"
+  },
+  {
+   "id": "qual-glm-5.4",
+   "harness_label": "Vertesia Agent System",
+   "content_system": "Vertesia",
+   "model_label": "GLM 5.4",
+   "model_detail": "medium \u00b7 OpenRouter",
+   "score": 92.0,
+   "strict": 88.0,
+   "correct": 22,
+   "partial": 2,
+   "wrong": 1,
+   "no_answer": 0,
+   "timeouts": 0,
+   "by_kind": {
+    "1": 100.0,
+    "2": 90.0,
+    "3": 80.0,
+    "4": 100.0,
+    "5": 90.0
+   },
+   "median_s": 90.3,
+   "input_tokens_per_q": 583425,
+   "status": "qualified",
+   "status_label": "Qualified \u00b7 full 150 complete (medium + high)"
   },
   {
    "id": "qual-glm-5.3",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "GLM 5.3",
-   "model_detail": "medium · OpenRouter",
+   "model_detail": "medium \u00b7 OpenRouter",
    "score": 88.0,
    "strict": 84.0,
    "correct": 21,
@@ -53,14 +103,39 @@
    "median_s": 99.2,
    "input_tokens_per_q": 931358,
    "status": "qualified",
-   "status_label": "Qualified · full 150 complete"
+   "status_label": "Qualified \u00b7 full 150 complete"
+  },
+  {
+   "id": "qual-claude-haiku-5.5",
+   "harness_label": "Vertesia Agent System",
+   "content_system": "Vertesia",
+   "model_label": "Claude Haiku 5.5",
+   "model_detail": "medium \u00b7 Bedrock",
+   "score": 88.0,
+   "strict": 76.0,
+   "correct": 22,
+   "partial": 0,
+   "wrong": 3,
+   "no_answer": 0,
+   "timeouts": 0,
+   "by_kind": {
+    "1": 100.0,
+    "2": 100.0,
+    "3": 80.0,
+    "4": 100.0,
+    "5": 60.0
+   },
+   "median_s": 64.3,
+   "input_tokens_per_q": 392136,
+   "status": "qualified",
+   "status_label": "Qualified \u00b7 full 150 complete"
   },
   {
    "id": "qual-qwen4-max",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "Qwen 4 Max",
-   "model_detail": "medium · OpenRouter",
+   "model_detail": "medium \u00b7 OpenRouter",
    "score": 82.0,
    "strict": 82.0,
    "correct": 17,
@@ -78,14 +153,14 @@
    "median_s": 175.2,
    "input_tokens_per_q": 857635,
    "status": "qualified",
-   "status_label": "Qualified · full 150 complete"
+   "status_label": "Qualified \u00b7 full 150 complete"
   },
   {
    "id": "qual-kimi-k3",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "Kimi K3",
-   "model_detail": "medium · OpenRouter",
+   "model_detail": "medium \u00b7 OpenRouter",
    "score": 74.0,
    "strict": 74.0,
    "correct": 16,
@@ -103,14 +178,14 @@
    "median_s": 96.5,
    "input_tokens_per_q": 434396,
    "status": "qualified",
-   "status_label": "Qualified · full 150 complete"
+   "status_label": "Qualified \u00b7 full 150 complete"
   },
   {
    "id": "qual-deepseek-v4.1-flash",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "DeepSeek V4.1 Flash",
-   "model_detail": "medium · OpenRouter",
+   "model_detail": "medium \u00b7 OpenRouter",
    "score": 72.0,
    "strict": 72.0,
    "correct": 16,
@@ -128,14 +203,14 @@
    "median_s": 166.9,
    "input_tokens_per_q": 889961,
    "status": "qualified",
-   "status_label": "Qualified · full 150 complete"
+   "status_label": "Qualified \u00b7 full 150 complete"
   },
   {
    "id": "qual-mistral-large-4.0",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "Mistral Large 4.0",
-   "model_detail": "medium · OpenRouter",
+   "model_detail": "medium \u00b7 OpenRouter",
    "score": 70.0,
    "strict": 66.0,
    "correct": 14,
@@ -153,14 +228,14 @@
    "median_s": 162.5,
    "input_tokens_per_q": 753923,
    "status": "qualified",
-   "status_label": "Qualified · full 150 complete"
+   "status_label": "Qualified \u00b7 full 150 complete"
   },
   {
    "id": "qual-grok-4.7",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "Grok 4.7",
-   "model_detail": "medium · VertexAI",
+   "model_detail": "medium \u00b7 VertexAI",
    "score": 70.0,
    "strict": 62.0,
    "correct": 14,
@@ -178,14 +253,14 @@
    "median_s": 137.9,
    "input_tokens_per_q": 1361046,
    "status": "qualified",
-   "status_label": "Qualified · full 150 complete"
+   "status_label": "Qualified \u00b7 full 150 complete"
   },
   {
    "id": "qual-inkling-2-small",
    "harness_label": "Vertesia Agent System",
    "content_system": "Vertesia",
    "model_label": "Inkling 2 Small",
-   "model_detail": "medium · OpenRouter",
+   "model_detail": "medium \u00b7 OpenRouter",
    "score": 30.0,
    "strict": 18.0,
    "correct": 7,
