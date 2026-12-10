@@ -14,7 +14,7 @@ Use this runbook from any fresh terminal or OpenCode session in this repository 
 - **Standard effort:** **`medium`** across all models/harnesses for apples-to-apples comparison.
 - **Web search:** **OFF** everywhere. Answer strictly from the 9,832-file library.
 - **Time limit.** The standard limit is 3,600 seconds. Declare the browser per-attempt deadline before starting. Browser timeouts qualify for one retry under the Track B and C procedure below.
-- **Ingestion rules:** Defining/editing document schemas ahead of evaluation (without tuning on questions/answers) is **allowed** (`schema_mode: "auto" | "human_authored"`). Setting/editing per-document metadata or manually categorizing/retyping documents by hand or in bulk is **not allowed** (`no_human_categorization: true`).
+- **Ingestion rules:** Defining/editing document schemas ahead of evaluation (without tuning on questions/answers) is **allowed**. Declare `schema_mode: "auto"` (system auto-discovered schemas or default un-schematized indexing), `"human_authored"` (custom schemas authored from the raw corpus), or `"reference"` (shared Paper Trail reference schemas). Setting/editing per-document metadata or manually categorizing/retyping documents by hand or in bulk is **not allowed** (`no_human_categorization: true`).
 
 ---
 

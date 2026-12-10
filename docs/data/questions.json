@@ -482,7 +482,7 @@
   "split": "open",
   "hardcore": false,
   "solved_by": 30,
-  "answer": "Three Space Act Agreement files across two centers (two reimbursable at GRC, one non-reimbursable at MSFC): NASA Glenn (GRC) reimbursable umbrella SAA3-1889 (PAM 43849, aeronautical R&D/propulsion, runs to Jan 2031) plus reimbursable Annex 1 SAA3-1889-01 (PAM 43850, NPSS gas-turbine performance/weight tool, $85,196), and NASA Marshall (MSFC) non-reimbursable umbrella SAA8-2544529 (PAM 44529, commercial space transportation technical exchange, runs to Dec 2030).",
+  "answer": "Three reimbursable Space Act Agreement files across two centers (two at GRC, one at MSFC): NASA Glenn (GRC) reimbursable umbrella SAA3-1889 (PAM 43849, aeronautical R&D/propulsion, runs to Jan 2031) plus reimbursable Annex 1 SAA3-1889-01 (PAM 43850, NPSS gas-turbine performance/weight tool, $143,196), and NASA Marshall (MSFC) reimbursable umbrella SAA8-2544529 (PAM 44529, commercial space transportation technical exchange, runs to Dec 2030).",
   "source_files": [
    "Agreements/Active/GRC/43849_SAA3-1889.pdf",
    "Agreements/Active/GRC/43850_SAA3-1889-01.pdf",

@@ -17,6 +17,7 @@ ROOT = os.path.dirname(HERE)
 QUESTIONS_PATH = os.path.join(ROOT, "docs", "data", "questions.json")
 RELIABILITY_SPEC_PATH = os.path.join(ROOT, "data", "reliability-subset.json")
 DOCUMENTS_PATH = os.path.join(ROOT, "docs", "data", "documents.json")
+VALID_SCHEMA_MODES = ("auto", "human_authored", "reference")
 
 
 def load_json(path):
@@ -64,6 +65,13 @@ def main():
         else:
             if not isinstance(ing.get("no_human_categorization"), bool):
                 errors.append("system.ingestion.no_human_categorization must be true or false (boolean).")
+            sm = ing.get("schema_mode")
+            if sm not in VALID_SCHEMA_MODES:
+                errors.append(
+                    "system.ingestion.schema_mode must be one of: "
+                    + ", ".join(VALID_SCHEMA_MODES)
+                    + f" (got {sm!r})."
+                )
             desc = ing.get("description")
             if not isinstance(desc, str) or not desc.strip() or desc.startswith("How the library was ingested"):
                 errors.append("system.ingestion.description must describe how the library was ingested.")

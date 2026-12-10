@@ -137,5 +137,38 @@ class GradeOpenTest(unittest.TestCase):
         self.assertEqual(grade_open.settle(["correct", "partial", "wrong"]), ("wrong", False))
 
 
+class ValidateSubmissionTest(unittest.TestCase):
+    def _write_sub(self, tmp, schema_mode):
+        tpl = json.loads((ROOT / "submission-template.json").read_text(encoding="utf-8"))
+        tpl["system"].update({
+            "name": "Example System",
+            "harness": "Example Harness",
+            "model": "example-model",
+            "content_system": "Example Store",
+            "retrieval": "Example Search",
+            "run_date": "2026-12-10",
+            "ingestion": {
+                "no_human_categorization": True,
+                "schema_mode": schema_mode,
+                "description": "Automated ingestion of all 9,832 raw files.",
+            },
+        })
+        p = tmp / f"sub-{schema_mode}.json"
+        p.write_text(json.dumps(tpl), encoding="utf-8")
+        return p
+
+    def test_schema_mode_validation(self):
+        tmp = Path(tempfile.mkdtemp())
+        for valid in ("auto", "human_authored", "reference"):
+            p = self._write_sub(tmp, valid)
+            res = run("validate_submission.py", str(p))
+            self.assertEqual(res.returncode, 0, f"Expected {valid} to pass: {res.stdout} {res.stderr}")
+        for invalid in ("invalid_mode", "", None):
+            p = self._write_sub(tmp, invalid)
+            res = run("validate_submission.py", str(p))
+            self.assertNotEqual(res.returncode, 0, f"Expected {invalid!r} to fail")
+            self.assertIn("schema_mode", res.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

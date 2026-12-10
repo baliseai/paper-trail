@@ -10,7 +10,7 @@
   "run_date": "2026-11-23",
   "ingestion": {
    "no_human_categorization": null,
-   "schema_mode": "auto or human_authored (no tuning on benchmark questions/answers)",
+   "schema_mode": "auto, human_authored, or reference (no tuning on benchmark questions/answers)",
    "description": "How the library was ingested and processed: where it was loaded, conversion and OCR, how document types and schemas were defined, and confirming no manual per-document metadata edits or retyping (see Ingestion rules)"
   }
  },

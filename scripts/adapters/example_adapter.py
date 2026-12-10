@@ -18,7 +18,7 @@ SYSTEM = {
     "retrieval": "How the harness searches and reads it",
     "ingestion": {
         "no_human_categorization": None,  # set to True or False
-        "schema_mode": "auto or human_authored",
+        "schema_mode": "auto | human_authored | reference",
         "description": "How the library was ingested and processed",
     },
 }

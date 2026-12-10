@@ -342,7 +342,7 @@ def main():
     ap.add_argument("--split", default=None, choices=["open", "held_out"], help="Run only one split (e.g. --split open for the 25-question qualification round)")
     ap.add_argument("--trials", type=int, default=1, help="Independent trials per question for latency variance & consistency (default: 1; use 5 or 10 with --suite reliability-30)")
     ap.add_argument("--exclude-tools", default=None, help="Path to JSON array of tool names to exclude (e.g. read-only write-tool exclusion list)")
-    ap.add_argument("--schema-mode", default="auto", choices=["auto", "human_authored"])
+    ap.add_argument("--schema-mode", default="auto", choices=["auto", "human_authored", "reference"])
     ap.add_argument("--no-human-cat", dest="no_human_cat", action="store_true", default=True)
     ap.add_argument("--human-cat", dest="no_human_cat", action="store_false")
     ap.add_argument("--ingestion-desc", default="Library synced into Vertesia project; automatic intake classification and extraction.")

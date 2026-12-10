@@ -176,8 +176,11 @@ by the system—never set or corrected on documents by hand.
   library—provided the schemas are not tuned on the benchmark questions or answers.
 - Product settings that are not about individual documents: choosing models, connecting the store, turning on OCR.
 
-Declare how you ingested the library—including whether schemas were auto-generated or human-authored (`schema_mode`)
-and confirming zero manual document categorization or metadata edits—in the `ingestion` block of your submission.
+Declare how you ingested the library—confirming zero manual document categorization or metadata edits (`no_human_categorization`) and setting `schema_mode` to one of:
+
+- `auto` — schemas were discovered/generated automatically by the system from the raw files (or default un-schematized indexing was used).
+- `human_authored` — custom document types/schemas were authored by a person from the raw corpus without consulting benchmark questions or answers.
+- `reference` — the system used shared Paper Trail reference schemas rather than discovering or authoring its own.
 
 ## How answers are graded
 
