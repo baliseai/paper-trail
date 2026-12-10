@@ -34,7 +34,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{muted}\textit{Paper Trail v2.1 --- Balise Research}}
+\fancyhead[L]{\small\color{muted}\textit{Paper Trail v2.1 (Rev.\ 2) --- Balise Research}}
 \fancyhead[R]{\small\color{muted}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -48,7 +48,7 @@
   \small\url{https://huggingface.co/datasets/baliseai/paper-trail}
 }
 
-\date{December 10, 2026 \quad (Dataset \texttt{v2.1.0} Spec-Frozen $\cdot$ Grader \texttt{rubric-v2} $\cdot$ Rubrics \texttt{2.1-r6})}
+\date{December 10, 2026 \quad (\textbf{Rev.\ 2})\\[2pt]\small Dataset \texttt{v2.1.0} Spec-Frozen $\cdot$ Grader \texttt{rubric-v2} $\cdot$ Rubrics \texttt{2.1-r6}}
 
 \begin{document}
 \maketitle
@@ -403,6 +403,12 @@ Readers should weigh seven methodological boundaries:
   \item \textbf{Corpus scope and link rot.} All 9,832 documents are US federal English records from NASA with synthetic filing noise; findings may not generalize to non-English corpora, spreadsheets, or live enterprise chat. Some \texttt{nasa.gov} links may rot over time (4,332 files carry SHA-256 hashes).
   \item \textbf{Remaining commercial and open-source baselines.} While this release adds managed vector RAG (OpenAI \texttt{file\_search}, AWS Bedrock Knowledge Base MCP) and a raw-object-storage coding agent (Claude Code + Amazon~S3), adding an independent non-Vertesia commercial ECM/enterprise-search index and an open-source BM25+OCR pipeline remain immediate v2.2 priorities.
 \end{enumerate}
+
+\paragraph{Paper revision history.} The Paper Trail \texttt{v2.1.0} benchmark specification (9,832-file manifest, 150 questions, \texttt{rubric-v2}, and \texttt{2.1-r6} rubrics) is unchanged across report revisions:
+\begin{itemize}
+  \item \textbf{Rev.\ 1 (December 8, 2026):} Initial release snapshot covering 31 configurations (19 API models across 12 labs) and the 11-model Reliability-30 multi-trial sweep (3,300 runs).
+  \item \textbf{Rev.\ 2 (December 10, 2026; this document):} Appended five three-lab graded configurations (36 total across 22 API models)---GLM~5.4 (\texttt{medium} and \texttt{high}), Qwen4~35B-A3B (\texttt{medium} and \texttt{high}), and Claude~Haiku~5.5 (\texttt{medium})---quantifying \texttt{medium}-to-\texttt{high} reasoning-effort scaling ($+7.7$ to $+14.0$ Strict) and the 3B-active open-weight Cost--Strict Pareto frontier (\$0.0059/q). Subsequent model additions are published directly on the living v2.1 leaderboard at \url{https://baliseresearch.com/paper-trail/} and Hugging Face (\texttt{baliseai/paper-trail}) rather than triggering per-model PDF revisions.
+\end{itemize}
 
 \section{Conclusion}
 Paper Trail v2.1 (\texttt{v2.1.0} spec-frozen) evaluates 36 end-to-end document-AI stacks across 22 API models (12 labs), 8 harnesses, and 7 context layers over 9,832 raw public NASA records and 150 workplace-style questions using a criterion-level three-lab rubric grader (\texttt{2.1-r6}) and a \textbf{Strict ($-1$)} primary score that penalizes wrong answers relative to honest abstention. Across four SharePoint browser assistants, adding access to Vertesia's structured context layer raised Strict scores by \textbf{+39.3 to +86.0 points} (held-out $+38.0$ to $+91.2$), lifting ChatGPT~(GPT~6.2) from $34.3$ to $89.0$ ($36 \to 3$ wrong) and lifting Kind~3 native SharePoint scores out of negative territory ($-15.6 \to +71.9$). Managed vector RAG baselines (OpenAI \texttt{file\_search} at $24.7$; AWS Bedrock KB MCP at $22.3$) scored below native SharePoint and trailed the exact same frontier models on a structured context layer by \textbf{+72.0 to +74.7 Strict points}, while brute-forcing raw Amazon~S3 with Claude Code~(Opus~5.5) reached $77.3$ at $4.7\times$ median latency (376\,s vs.\ 80\,s, 4 one-hour timeouts, and up to 15.5M input tokens on one question). Across 24 API configurations (22 models) on one structured context layer and agent, Strict scores spanned \textbf{35.7 points} ($63.3$ to $99.0$) at a 60-minute cap and \textbf{38.0 points} ($58.7$ to $96.7$) under a retrospective 10-minute bound, with open-weight models dominating the sub-\$0.20/q Cost--Strict Pareto frontier---from 3B-active Qwen4~35B-A3B high ($87.0$ at \$0.0059/q) through DeepSeek~V4.1~Flash ($91.7$ at \$0.031/q) to MiniMax~M4 ($96.7$ at \$0.164/q)---and reasoning-effort sweeps (\texttt{medium} $\to$ \texttt{high}) adding $+7.7$ Strict on GLM~5.4 and $+14.0$ on Qwen4~35B-A3B. Complementing single-run scores, our additive Reliability-30 multi-trial suite (Section~\ref{sec:reliability}) exposes wide differences in worst-case floor, wrong-answer discipline, and $\mathrm{pass}^k$ stability concentrated in Kind~3 counting and listing. By releasing the raw manifest, open answers, Reliability-30 subset, rubric prompts, Parquet datasets, and an authenticated grading workflow, we invite independent model, harness, and context-layer teams to benchmark full document-AI stacks on common ground.
