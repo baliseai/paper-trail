@@ -64,21 +64,24 @@ def extract_timing_breakdown(inspect_json):
 
     wf_start = _ts(details.get("started_at"))
     u_idx = next((i for i, t in enumerate(tasks) if t.get("taskType") == "input"), None)
-    if u_idx is None:
-        # Non-interactive runs pass the prompt in initial workflow data (no separate input task).
-        u_t = wf_start
-        startup_s = 0.0 if wf_start is not None else None
-        candidate_tasks = tasks
-    else:
-        u_t = _ts(tasks[u_idx].get("started_at"))
-        startup_s = round(max(0.0, u_t - wf_start), 2) if (u_t and wf_start) else None
-        candidate_tasks = tasks[u_idx + 1 :]
-
+    candidate_tasks = tasks if u_idx is None else tasks[u_idx + 1 :]
     active_tasks = [
         t for t in candidate_tasks
         if t.get("taskType") in ("llm_call", "tool_call") and t.get("started_at") and t.get("completed_at")
     ]
-    if not active_tasks or u_t is None:
+    if not active_tasks:
+        return None
+
+    if u_idx is None:
+        # Non-interactive runs pass the prompt in initial workflow data (no separate input task):
+        # treat pre-Turn-1 tool catalog setup as startup_s so active_s matches interactive runs.
+        u_t = min(_ts(t["started_at"]) for t in active_tasks)
+        startup_s = round(max(0.0, u_t - wf_start), 2) if (u_t and wf_start) else None
+    else:
+        u_t = _ts(tasks[u_idx].get("started_at"))
+        startup_s = round(max(0.0, u_t - wf_start), 2) if (u_t and wf_start) else None
+
+    if u_t is None:
         return None
 
     end_t = max(_ts(t["completed_at"]) for t in active_tasks)

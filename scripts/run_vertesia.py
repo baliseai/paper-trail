@@ -394,6 +394,7 @@ def main():
     ap.add_argument("--non-interactive", action="store_true", default=False, help="Run agent with interactive=false (single-shot task, skips interactive citation verifier)")
     ap.add_argument("--generate-topic", action="store_true", default=False, help="Enable background topic generation (disabled by default to avoid uncached side calls)")
     ap.add_argument("--generate-lessons", action="store_true", default=False, help="Enable background lessons generation (disabled by default to avoid uncached side calls)")
+    ap.add_argument("--agent-commit", default=None, help="Deployed Vertesia/Studio commit SHA recorded in system metadata for single-commit auditability")
     ap.add_argument("--schema-mode", default="auto", choices=["auto", "human_authored", "reference"])
     ap.add_argument("--no-human-cat", dest="no_human_cat", action="store_true", default=True)
     ap.add_argument("--human-cat", dest="no_human_cat", action="store_false")
@@ -447,29 +448,44 @@ def main():
 
     lock = threading.Lock()
 
+    try:
+        zeno_url_meta = _resolve_zeno_url(args.profile)
+    except Exception:
+        zeno_url_meta = None
+
     def save_checkpoint():
         all_done = [done_by_key[(q["id"], t)] for (q, t) in tasks if (q["id"], t) in done_by_key]
         # A subset run (--ids or --split) on an existing file keeps the answers it did not rerun.
         selected = {(q["id"], t) for (q, t) in tasks}
         all_done += [a for k, a in kept_outside.items() if k not in selected]
         traced = [a["timing"] for a in all_done if a.get("timing")]
-        payload = {
-            "system": {
-                "name": args.name,
-                "harness": "Vertesia Agent System",
-                "harness_version": "sys:GeneralAgent",
-                "model": args.model,
-                "reasoning_effort": args.effort,
-                "content_system": "Vertesia",
-                "retrieval": "Vertesia index (built in)",
-                "run_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                "trials_per_question": args.trials,
-                "ingestion": {
-                    "no_human_categorization": args.no_human_cat,
-                    "schema_mode": args.schema_mode,
-                    "description": args.ingestion_desc,
-                },
+        sys_meta = {
+            "name": args.name,
+            "harness": "Vertesia Agent System",
+            "harness_version": "sys:GeneralAgent",
+            "model": args.model,
+            "reasoning_effort": args.effort,
+            "content_system": "Vertesia",
+            "retrieval": "Vertesia index (built in)",
+            "run_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "trials_per_question": args.trials,
+            "vertesia_profile": args.profile,
+            "zeno_server_url": zeno_url_meta,
+            "inference_profile": args.inference_profile,
+            "interactive": not args.non_interactive,
+            "generate_topic": args.generate_topic,
+            "generate_lessons": args.generate_lessons,
+            "excluded_tools_count": len(excluded_tools) if excluded_tools else 0,
+            "ingestion": {
+                "no_human_categorization": args.no_human_cat,
+                "schema_mode": args.schema_mode,
+                "description": args.ingestion_desc,
             },
+        }
+        if args.agent_commit:
+            sys_meta["agent_commit"] = args.agent_commit
+        payload = {
+            "system": sys_meta,
             "answers": [
                 done_by_key.get(
                     (q["id"], 1),
