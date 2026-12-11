@@ -621,7 +621,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       <aside class="findings-card" aria-label="Headline benchmark findings">
         <div class="findings-head">
           <span>Headline findings</span>
-          <small>150 questions · Strict (−1)</small>
+          <small>150 questions · Strict (−1) · max 100</small>
         </div>
         <div class="fitem">
           <div class="fitem-top"><b class="good" id="kf-lift">+39 to +86 pts</b><span class="fk">Context layer lift</span></div>
@@ -629,7 +629,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         </div>
         <div class="fitem">
           <div class="fitem-top"><b id="kf-rag">22.3–24.7 vs 99.0</b><span class="fk">Managed RAG vs Context layer</span></div>
-          <p id="kf-rag-desc"><strong>Bedrock KB (22.3)</strong> and <strong>OpenAI Vector Store (24.7)</strong> lose 27–30 pts to wrong answers; top structured stacks reach <strong>97.0–99.0</strong>.</p>
+          <p id="kf-rag-desc"><strong>Bedrock KB (22.3)</strong> and <strong>OpenAI Vector Store (24.7)</strong> lose 27–30 pts to wrong answers; top structured stacks reach <strong>97.0–99.0 / 100</strong>.</p>
         </div>
         <div class="fitem">
           <div class="fitem-top"><b id="kf-cost">91.7 @ $0.031/q</b><span class="fk">Cost frontier</span></div>
@@ -641,7 +641,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="corpus-strip" aria-label="Benchmark scope">
       <span><b>9,832</b> raw NASA docs (178,937 pp)</span>
       <span><b>150</b> questions (25 open · 125 held out)</span>
-      <span><b id="nsys-fact">30</b> configurations (11 labs · 7 layers)</span>
+      <span><b id="nsys-fact">36</b> configurations (12 labs · 7 layers)</span>
       <span><b>3-lab</b> blind rubric (Anthropic · OpenAI · Google)</span>
     </div>
   </header>
@@ -731,12 +731,12 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   <!-- Compact 1-line grading + disclosure bar -->
   <div class="meta-strip" aria-label="Grading summary and layer guide">
     <span class="gpills">
-      <b style="color:var(--evergreen)">Strict (−1):</b>
+      <b style="color:var(--evergreen)">Strict (−1) / 100:</b>
       <span class="gpill ok">+1 Correct</span>
       <span class="gpill part">+0.5 Partial</span>
       <span class="gpill none">0 No answer</span>
       <span class="gpill bad">−1 Wrong</span>
-      <span>· 3-lab blind rubric · 1h limit</span>
+      <span>· normalized −100 to 100 · 3-lab blind rubric · 1h limit</span>
     </span>
     <span class="meta-links">
       <button type="button" id="toggle-layerkey">How layers work</button>
@@ -779,9 +779,9 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <th class="sortable" data-sort="model">Model<span class="sarr">↕</span></th>
         <th>Agent / harness</th>
         <th class="sortable" data-sort="layer">Context layer<span class="sarr">↕</span></th>
-        <th class="sortable active" data-sort="score" id="scorehead">Strict (−1)<span class="sarr">↓</span></th>
-        <th id="cpwnhead">C / P / W / N</th>
-        <th class="r sortable" data-sort="hardcore">Hard 11<span class="sarr">↕</span></th>
+        <th class="sortable active" data-sort="score" id="scorehead" title="Normalized score out of 100 (scale −100 to +100)">Strict (−1) / 100<span class="sarr">↓</span></th>
+        <th id="cpwnhead" title="Correct / Partial / Wrong / No answer (out of 150 questions)">C / P / W / N</th>
+        <th class="r sortable" data-sort="hardcore" title="Hardest 11 subset score (out of 100)">Hard 11<span class="sarr">↕</span></th>
         <th class="r sortable" data-sort="median">Median<span class="sarr">↕</span></th>
         <th class="r sortable" data-sort="cost">Cost / q<span class="sarr">↕</span></th>
         <th class="r" title="Compare up to 3 stacks side by side">Cmp</th>
@@ -1719,8 +1719,8 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       return cmp || (scoreOf(b) - scoreOf(a)) || (b.correct - a.correct);
     });
 
-    const mLbl = state.metric === 'strict' ? 'Strict (−1)' : state.metric === 'held_out' ? 'Held-out (−1)' : 'No penalty (0)';
-    const suf = state.metric === 'score' ? ' (0)' : ' (−1)';
+    const mLbl = state.metric === 'strict' ? 'Strict (−1) / 100' : state.metric === 'held_out' ? 'Held-out / 100' : 'No penalty / 100';
+    const suf = state.metric === 'score' ? ' / 100' : ' (−1) / 100';
     const scoreTitle = state.slice === 'overall' ? mLbl : state.slice === 'hardcore' ? `Hardest 11${suf}` : `K${state.slice}${suf}`;
     $('#scorehead').innerHTML = `${esc(scoreTitle)}<span class="sarr"></span>`;
     $('#cpwnhead').textContent = state.slice === 'overall' ? 'C / P / W / N' : 'Overall C/P/W/N';
