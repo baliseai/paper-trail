@@ -42,6 +42,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -108,12 +109,12 @@ def _resolve_zeno_url(profile):
     raise RuntimeError(f"Could not resolve zeno_server_url for Vertesia profile '{profile}' in ~/.vertesia/")
 
 
-def _get_bearer_token(profile):
+def _get_bearer_token(profile, force_refresh=False):
     tp = _TOKEN_CACHE["profile"] or profile
     with _TOKEN_LOCK:
         now = time.time()
-        if not _TOKEN_CACHE["value"] or _TOKEN_CACHE.get("active_profile") != tp or (now - _TOKEN_CACHE["fetched_at"]) > 1200:
-            if _TOKEN_CACHE["value"]:
+        if force_refresh or not _TOKEN_CACHE["value"] or _TOKEN_CACHE.get("active_profile") != tp or (now - _TOKEN_CACHE["fetched_at"]) > 900:
+            if force_refresh or _TOKEN_CACHE["value"]:
                 subprocess.run(["vertesia", "-p", tp, "auth", "refresh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
             tok = subprocess.check_output(["vertesia", "-p", tp, "auth", "token"], text=True, stderr=subprocess.DEVNULL, timeout=20).strip()
             _TOKEN_CACHE["value"] = tok
@@ -122,24 +123,51 @@ def _get_bearer_token(profile):
         return _TOKEN_CACHE["value"]
 
 
-def _start_agent_with_excluded_tools(profile, env_id, model, inference_profile, excluded_tools, timeout=45):
+def _start_agent_api(
+    profile,
+    env_id,
+    model,
+    inference_profile,
+    excluded_tools=None,
+    interactive=True,
+    prompt=None,
+    generate_topic=False,
+    generate_lessons=False,
+    timeout=45,
+):
     zeno_url = _resolve_zeno_url(profile)
-    tok = _get_bearer_token(profile)
     cfg = {"inference_profile": inference_profile} if inference_profile else {"environment": env_id, "model": model}
     payload = {
         "interaction": "sys:GeneralAgent",
-        "interactive": True,
+        "interactive": interactive,
+        "generate_topic": generate_topic,
+        "generate_lessons": generate_lessons,
         "config": cfg,
-        "excluded_tools": excluded_tools,
     }
-    req = urllib.request.Request(
-        f"{zeno_url}/api/v1/agents",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    if not interactive and prompt is not None:
+        payload["data"] = {"task": prompt, "instruction": prompt, "user_prompt": prompt}
+    if excluded_tools:
+        payload["excluded_tools"] = excluded_tools
+    body = json.dumps(payload).encode("utf-8")
+    for attempt in range(2):
+        tok = _get_bearer_token(profile, force_refresh=(attempt > 0))
+        req = urllib.request.Request(
+            f"{zeno_url}/api/v1/agents",
+            data=body,
+            headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 401 and attempt == 0:
+                continue
+            raise
+
+
+def _start_agent_with_excluded_tools(profile, env_id, model, inference_profile, excluded_tools, timeout=45):
+    return _start_agent_api(profile, env_id, model, inference_profile, excluded_tools=excluded_tools, interactive=True, timeout=timeout)
 
 
 def extract_sources(text):
@@ -156,20 +184,35 @@ def _after_question(msgs):
     return msgs[idx[-1] + 1:] if idx else msgs
 
 
-def run_one_question(q, profile, env_id, model, inference_profile, time_limit=600, ref_date="23 November 2026", excluded_tools=None):
+def run_one_question(
+    q,
+    profile,
+    env_id,
+    model,
+    inference_profile,
+    time_limit=600,
+    ref_date="23 November 2026",
+    excluded_tools=None,
+    non_interactive=False,
+    generate_topic=False,
+    generate_lessons=False,
+):
     qid = q["id"]
     prompt = f"Treat today as {ref_date}. {q['question']}"
-    start_cmd = ["-p", profile, "agents", "start", "sys:GeneralAgent", "--no-stream", "--json"]
-    if inference_profile:
-        start_cmd += ["--inference-profile", inference_profile]
-    else:
-        start_cmd += ["-e", env_id, "-m", model]
-
+    t0 = time.time()
     try:
-        if excluded_tools:
-            started = _start_agent_with_excluded_tools(profile, env_id, model, inference_profile, excluded_tools, timeout=45)
-        else:
-            started = json.loads(run_cli(start_cmd, timeout=45))
+        started = _start_agent_api(
+            profile,
+            env_id,
+            model,
+            inference_profile,
+            excluded_tools=excluded_tools,
+            interactive=not non_interactive,
+            prompt=prompt if non_interactive else None,
+            generate_topic=generate_topic,
+            generate_lessons=generate_lessons,
+            timeout=45,
+        )
         rid = started["id"]
     except Exception as e:
         return {
@@ -179,25 +222,26 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
             "run_id": None, "error": f"start_failed: {str(e)[:200]}"
         }
 
-    for _ in range(25):
-        try:
-            insp = json.loads(run_cli(["-p", profile, "agents", "inspect", rid, "--json"], timeout=30))
-            if insp["run"].get("activity_state") == "idle":
-                break
-        except Exception:
-            pass
-        time.sleep(2)
+    if not non_interactive:
+        for _ in range(25):
+            try:
+                insp = json.loads(run_cli(["-p", profile, "agents", "inspect", rid, "--json"], timeout=30))
+                if insp["run"].get("activity_state") == "idle":
+                    break
+            except Exception:
+                pass
+            time.sleep(2)
 
-    t0 = time.time()
-    try:
-        run_cli(["-p", profile, "agents", "message", rid, prompt], timeout=45)
-    except Exception as e:
-        return {
-            "id": qid, "answer": "", "sources": [], "seconds": round(time.time() - t0, 1),
-            "input_tokens": None, "cached_input_tokens": None, "output_tokens": None,
-            "tool_calls": None, "llm_calls": None, "hit_time_limit": False,
-            "run_id": rid, "error": f"message_failed: {str(e)[:200]}"
-        }
+        t0 = time.time()
+        try:
+            run_cli(["-p", profile, "agents", "message", rid, prompt], timeout=45)
+        except Exception as e:
+            return {
+                "id": qid, "answer": "", "sources": [], "seconds": round(time.time() - t0, 1),
+                "input_tokens": None, "cached_input_tokens": None, "output_tokens": None,
+                "tool_calls": None, "llm_calls": None, "hit_time_limit": False,
+                "run_id": rid, "error": f"message_failed: {str(e)[:200]}"
+            }
 
     time.sleep(8)
     hit_limit = False
@@ -232,7 +276,12 @@ def run_one_question(q, profile, env_id, model, inference_profile, time_limit=60
                 and "I'm ready" not in (m.get("message") or "")
                 and "Ready when you are" not in (m.get("message") or "")
             ]
-            if (st == "idle" and (ans_msgs or turns >= 2)) or terminated_msg or status in ("completed", "failed", "terminated", "canceled", "cancelled"):
+            done_check = (
+                terminated_msg or status in ("completed", "failed", "terminated", "canceled", "cancelled")
+                if non_interactive
+                else (st == "idle" and (ans_msgs or turns >= 2)) or terminated_msg or status in ("completed", "failed", "terminated", "canceled", "cancelled")
+            )
+            if done_check:
                 time.sleep(3)
                 final_d = json.loads(run_cli(["-p", profile, "agents", "inspect", rid, "--details", "--messages", "-l", "300", "--json"], timeout=45))
                 break
@@ -342,6 +391,9 @@ def main():
     ap.add_argument("--split", default=None, choices=["open", "held_out"], help="Run only one split (e.g. --split open for the 25-question qualification round)")
     ap.add_argument("--trials", type=int, default=1, help="Independent trials per question for latency variance & consistency (default: 1; use 5 or 10 with --suite reliability-30)")
     ap.add_argument("--exclude-tools", default=None, help="Path to JSON array of tool names to exclude (e.g. read-only write-tool exclusion list)")
+    ap.add_argument("--non-interactive", action="store_true", default=False, help="Run agent with interactive=false (single-shot task, skips interactive citation verifier)")
+    ap.add_argument("--generate-topic", action="store_true", default=False, help="Enable background topic generation (disabled by default to avoid uncached side calls)")
+    ap.add_argument("--generate-lessons", action="store_true", default=False, help="Enable background lessons generation (disabled by default to avoid uncached side calls)")
     ap.add_argument("--schema-mode", default="auto", choices=["auto", "human_authored", "reference"])
     ap.add_argument("--no-human-cat", dest="no_human_cat", action="store_true", default=True)
     ap.add_argument("--human-cat", dest="no_human_cat", action="store_false")
@@ -446,7 +498,20 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = {
-            ex.submit(run_one_question, q, args.profile, args.env, args.model, args.inference_profile, args.time_limit, "23 November 2026", excluded_tools): (q, t)
+            ex.submit(
+                run_one_question,
+                q,
+                args.profile,
+                args.env,
+                args.model,
+                args.inference_profile,
+                args.time_limit,
+                "23 November 2026",
+                excluded_tools,
+                args.non_interactive,
+                args.generate_topic,
+                args.generate_lessons,
+            ): (q, t)
             for (q, t) in todo
         }
         completed = len(done_by_key)

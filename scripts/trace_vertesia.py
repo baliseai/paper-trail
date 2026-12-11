@@ -62,16 +62,20 @@ def extract_timing_breakdown(inspect_json):
     if not tasks:
         return None
 
+    wf_start = _ts(details.get("started_at"))
     u_idx = next((i for i, t in enumerate(tasks) if t.get("taskType") == "input"), None)
     if u_idx is None:
-        return None
-
-    u_t = _ts(tasks[u_idx].get("started_at"))
-    wf_start = _ts(details.get("started_at"))
-    startup_s = round(max(0.0, u_t - wf_start), 2) if (u_t and wf_start) else None
+        # Non-interactive runs pass the prompt in initial workflow data (no separate input task).
+        u_t = wf_start
+        startup_s = 0.0 if wf_start is not None else None
+        candidate_tasks = tasks
+    else:
+        u_t = _ts(tasks[u_idx].get("started_at"))
+        startup_s = round(max(0.0, u_t - wf_start), 2) if (u_t and wf_start) else None
+        candidate_tasks = tasks[u_idx + 1 :]
 
     active_tasks = [
-        t for t in tasks[u_idx + 1 :]
+        t for t in candidate_tasks
         if t.get("taskType") in ("llm_call", "tool_call") and t.get("started_at") and t.get("completed_at")
     ]
     if not active_tasks or u_t is None:
