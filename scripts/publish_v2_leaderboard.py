@@ -54,6 +54,7 @@ STUDIO_MODELS = [
     ("gemini-4-hydrogen", "Gemini 4 Hydrogen"),
     ("gpt-6.2-sol", "GPT 6.2 Sol"),
     ("gpt-6.2-astra", "GPT 6.2 Astra"),
+    ("gpt-6.3-astra", "GPT 6.3 Astra"),
     ("gpt-5.6-sol", "GPT 5.6 Sol"),
     ("muse-wonder-1.0", "Muse Wonder 1.0"),
     ("muse-spark-1.3", "Muse Spark 1.3"),
@@ -213,10 +214,11 @@ def answered(a: dict) -> bool:
     return bool((a.get("answer") or "").strip()) or a.get("seconds") is not None or bool(a.get("hit_time_limit"))
 
 
-def find_run(run_id: str, private: Path) -> tuple[Path, dict] | None:
-    """The copy with the most answers among ./runs and <private>/runs."""
+def find_run(run_id: str, private: Path, extra_dir: Path | None = None) -> tuple[Path, dict] | None:
+    """The copy with the most answers among extra_dir (if given), ./runs, and <private>/runs."""
     best = None
-    for d in (ROOT / "runs", private / "runs"):
+    dirs = ([extra_dir] if extra_dir else []) + [ROOT / "runs", private / "runs"]
+    for d in dirs:
         p = d / f"{run_id}.json"
         if not p.exists():
             continue
@@ -297,8 +299,8 @@ def token_set(answers: list[dict], grades_by_id: dict[str, str]) -> dict | None:
     }
 
 
-def load_grades(private: Path, run_id: str, n_run: int) -> tuple[dict, dict] | None:
-    gdir = private / "grades"
+def load_grades(private: Path, run_id: str, n_run: int, grades_dir: Path | None = None) -> tuple[dict, dict] | None:
+    gdir = grades_dir or (private / "grades")
     pub_p, priv_p = gdir / f"{run_id}.rubric.public.json", gdir / f"{run_id}.rubric.private.json"
     for p in (pub_p, priv_p):
         if not p.exists():
@@ -336,6 +338,7 @@ PRICING_USD_PER_1M = {
     "Gemini 4 Carbon": (2.00, 0.10, 10.00),
     "Gemini 4 Hydrogen": (1.50, 0.075, 7.50),
     "Gemini 4 Argon": (2.00, 0.10, 10.00),
+    "GPT 6.3 Astra": (8.00, 0.40, 40.00),
     "GPT 6.2 Astra": (8.00, 0.40, 40.00),
     "GPT 6.2 Sol": (2.00, 0.10, 10.00),
     "Grok 4.7": (2.00, 0.50, 6.00),
@@ -371,8 +374,9 @@ def drive_timeout_reruns(row: dict) -> list[dict]:
     ]
 
 
-def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
+def row_from(meta: dict, s: dict, metrics: dict, n_questions: int, run_meta: dict | None = None) -> dict:
     eff = meta.get("reasoning_effort")
+    run_meta = run_meta or {}
     is_api = meta["id"].startswith("studio-") or metrics.get("input_tokens_per_q") is not None
     ml = meta["model_label"]
     inp = metrics.get("input_tokens_per_q")
@@ -387,6 +391,7 @@ def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
     row = {
         "id": meta["id"],
         "name": meta["name"],
+        "run_date": run_meta.get("run_date"),
         "assistant": meta["harness_label"],
         "harness": meta["harness_label"],
         "harness_label": meta["harness_label"],
@@ -418,6 +423,10 @@ def row_from(meta: dict, s: dict, metrics: dict, n_questions: int) -> dict:
         "pareto_cost": False,
         **{k: v for k, v in metrics.items() if k not in ("token_records", "over_limit")},
     }
+    if run_meta.get("agent_commit"):
+        row["agent_commit"] = str(run_meta["agent_commit"])
+    if run_meta.get("interactive") is not None:
+        row["interactive"] = bool(run_meta["interactive"])
     notes = []
     if meta.get("conditions"):
         notes.append(meta["conditions"].format(**row))
@@ -446,9 +455,9 @@ def scan_public(text: str, where: str) -> None:
 def table(systems: list[dict]) -> str:
     def k(v):
         return "—" if v is None else f"{v / 1000:.0f}K" if v >= 10000 else f"{v / 1000:.1f}K"
-    lines = ["| # | Model | Agent / harness | Effort | Context layer | Strict (−1) | No penalty (0) | Hardest 11 (−1) | Held-out 125 (−1) | "
+    lines = ["| # | Model | Agent / harness | Effort | Context layer | Run date | Strict (−1) | No penalty (0) | Hardest 11 (−1) | Held-out 125 (−1) | "
              "C / P / W / N | Median s | Input tokens / q | Output tokens / q |",
-             "|--:|---|---|:-:|---|--:|--:|--:|--:|:-:|--:|--:|--:|"]
+             "|--:|---|---|:-:|---|:-:|--:|--:|--:|--:|:-:|--:|--:|--:|"]
     rank, prev = 0, None
     for i, s in enumerate(systems, 1):
         sc_key = f"{s['score_wrong_minus1']:.1f}"
@@ -458,7 +467,7 @@ def table(systems: list[dict]) -> str:
         held = s.get("held_out_strict", s["held_out"])
         lines.append(
             f"| {rank} | {s['model_label']} | {s['harness_short']} | {s['reasoning_effort'] or '—'} | "
-            f"{s['context_layer']} | {s['score_wrong_minus1']:.1f} | {s['score']:.1f} | {h11:.1f} | "
+            f"{s['context_layer']} | {s.get('run_date') or '—'} | {s['score_wrong_minus1']:.1f} | {s['score']:.1f} | {h11:.1f} | "
             f"{held:.1f} | {s['correct']} / {s['partial']} / {s['wrong']} / {s['no_answer']} | "
             f"{s['median_s'] if s['median_s'] is not None else '—'} | {k(s.get('input_tokens_per_q'))} | "
             f"{k(s.get('output_tokens_per_q'))} |")
@@ -479,7 +488,11 @@ def write_table(path: Path, tbl: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--studio-suffix", required=True,
-                    help="suffix of the Vertesia agent system ids: studio-<model>-medium-<suffix> (e.g. v21h, v21r4)")
+                    help="suffix of the Vertesia agent system ids: studio-<model>-medium-<suffix> (e.g. v21h, v21r4, v22r1)")
+    ap.add_argument("--studio-runs-dir", type=Path, default=None,
+                    help="optional directory containing Vertesia agent run JSONs (default: <private-repo>/runs)")
+    ap.add_argument("--studio-grades-dir", type=Path, default=None,
+                    help="optional directory containing Vertesia agent rubric grade JSONs (default: <private-repo>/grades)")
     ap.add_argument("--private-repo", type=Path, default=DEFAULT_PRIVATE, help="path to the private grading repo")
     ap.add_argument("--as-of", default=dt.date.today().isoformat(), help="results date shown on the site")
     ap.add_argument("--dry-run", action="store_true", help="print the rows, write nothing")
@@ -516,12 +529,19 @@ def main() -> int:
 
     systems, tokens, per_q, skipped = [], {}, {}, []
     for meta in candidates:
-        found = find_run(meta["run"], private)
+        is_studio = bool(meta.get("slug"))
+        found = find_run(meta["run"], private, extra_dir=args.studio_runs_dir if is_studio else None)
         if not found:
             warn(f"{meta['run']}: run file missing; skipped")
             skipped.append(meta["run"])
             continue
         run_path, run = found
+        run_sys = run.get("system") or {}
+        run_meta = {
+            "run_date": run_sys.get("run_date") or run.get("run_date"),
+            "agent_commit": run_sys.get("agent_commit"),
+            "interactive": run_sys.get("interactive"),
+        }
         answers = run.get("answers", [])
         n_run = sum(1 for a in answers if answered(a))
         # An archived assistant checkpoint can be shorter than its published run. Its complete
@@ -531,7 +551,8 @@ def main() -> int:
             warn(f"{meta['run']}: run has {n_run} of {n_q} answers; skipped")
             skipped.append(meta["run"])
             continue
-        g = load_grades(private, meta["run"], n_q if previous else n_run)
+        g = load_grades(private, meta["run"], n_q if previous else n_run,
+                        grades_dir=args.studio_grades_dir if is_studio else None)
         if not g:
             skipped.append(meta["run"])
             continue
@@ -545,6 +566,8 @@ def main() -> int:
             if not (previous["n_questions"] == n_q and previous["content_system"] == meta["content_system"]
                     and previous["model_label"] == meta["model_label"]):
                 sys.exit(f"Cannot reconcile the partial checkpoint of {meta['run']} with its published row metadata")
+            if not run_meta["run_date"] and previous.get("run_date"):
+                run_meta["run_date"] = previous["run_date"]
             prev_metrics = {
                 "median_s": previous.get("median_s"),
                 "p90_s": previous.get("p90_s"),
@@ -559,7 +582,7 @@ def main() -> int:
                 "tool_calls_mean": previous.get("tool_calls_mean"),
                 "steps_mean": previous.get("steps_mean"),
             }
-            row = row_from(meta, pub["summary"], prev_metrics, n_q)
+            row = row_from(meta, pub["summary"], prev_metrics, n_q, run_meta=run_meta)
             if previous.get("conditions") and "conditions" not in row:
                 row["conditions"] = previous["conditions"]
             _spts = {"correct": 1.0, "partial": 0.5, "wrong": -1.0, "no_answer": 0.0}
@@ -578,7 +601,7 @@ def main() -> int:
             warn(f"{meta['run']}: {metrics['over_limit']} answers ran past the {meta['time_limit_s']} s limit")
         if meta["harness_label"] in ("Claude.ai", "ChatGPT") and metrics["reruns"] > MAX_RERUNS:
             warn(f"{meta['run']}: {metrics['reruns']} second attempts; the page says at most {MAX_RERUNS}")
-        row = row_from(meta, pub["summary"], metrics, n_q)
+        row = row_from(meta, pub["summary"], metrics, n_q, run_meta=run_meta)
         _spts = {"correct": 1.0, "partial": 0.5, "wrong": -1.0, "no_answer": 0.0}
         _sp = lambda sub: round(100.0 * sum(_spts[g["grade"]] for g in sub) / len(sub), 1)
         _glist = priv["grades"]

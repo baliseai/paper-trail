@@ -75,6 +75,8 @@ def build_parquets() -> None:
             "rank": rank,
             "id": s["id"],
             "name": s["name"],
+            "run_date": s.get("run_date"),
+            "agent_commit": s.get("agent_commit"),
             "harness_label": s["harness_label"],
             "harness_short": s.get("harness_short") or s["harness_label"],
             "test_method": s.get("test_method") or ("API" if s.get("input_tokens_per_q") is not None else "Browser"),
