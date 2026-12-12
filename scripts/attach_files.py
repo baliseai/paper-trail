@@ -65,7 +65,7 @@ def to_text(path, ext):
     return None
 
 
-def fetch(e):
+def fetch(e, profile=None):
     names = list(dict.fromkeys(LINK.findall(e.get("answer") or "")))
     files = []
     for name in names:
@@ -75,9 +75,9 @@ def fetch(e):
             continue
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "f." + ext)
+            cmd = ["vertesia"] + (["-p", profile] if profile else []) + ["agents", "artifacts", "download", name, "--run-id", e["run_id"], "-o", p]
             for _ in range(3):
-                subprocess.run(["vertesia", "agents", "artifacts", "download", name, "--run-id", e["run_id"], "-o", p],
-                               capture_output=True, text=True, timeout=120)
+                subprocess.run(cmd, capture_output=True, text=True, timeout=120)
                 if os.path.exists(p) and os.path.getsize(p) > 0:
                     break
             if not os.path.exists(p) or os.path.getsize(p) == 0:
@@ -94,11 +94,22 @@ def fetch(e):
 
 
 def main():
-    for path in sys.argv[1:]:
+    args = sys.argv[1:]
+    profile = None
+    paths = []
+    i = 0
+    while i < len(args):
+        if args[i] in ("-p", "--profile") and i + 1 < len(args):
+            profile = args[i + 1]
+            i += 2
+        else:
+            paths.append(args[i])
+            i += 1
+    for path in paths:
         d = json.load(open(path))
         todo = [e for e in d["answers"] if e.get("run_id") and LINK.search(e.get("answer") or "") and "files" not in e]
         with cf.ThreadPoolExecutor(6) as ex:
-            for e, files in zip(todo, ex.map(fetch, todo)):
+            for e, files in zip(todo, ex.map(lambda item: fetch(item, profile=profile), todo)):
                 if files:
                     e["files"] = files
         json.dump(d, open(path, "w"), indent=1, ensure_ascii=False)
