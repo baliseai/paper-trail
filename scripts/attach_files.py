@@ -65,7 +65,7 @@ def to_text(path, ext):
     return None
 
 
-def fetch(e, profile=None):
+def fetch(e, profile=None, env=None):
     names = list(dict.fromkeys(LINK.findall(e.get("answer") or "")))
     files = []
     for name in names:
@@ -77,7 +77,7 @@ def fetch(e, profile=None):
             p = os.path.join(d, "f." + ext)
             cmd = ["vertesia"] + (["-p", profile] if profile else []) + ["agents", "artifacts", "download", name, "--run-id", e["run_id"], "-o", p]
             for _ in range(3):
-                subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+                subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=120)
                 if os.path.exists(p) and os.path.getsize(p) > 0:
                     break
             if not os.path.exists(p) or os.path.getsize(p) == 0:
@@ -96,20 +96,32 @@ def fetch(e, profile=None):
 def main():
     args = sys.argv[1:]
     profile = None
+    token_profile = None
     paths = []
     i = 0
     while i < len(args):
         if args[i] in ("-p", "--profile") and i + 1 < len(args):
             profile = args[i + 1]
             i += 2
+        elif args[i] == "--token-profile" and i + 1 < len(args):
+            token_profile = args[i + 1]
+            i += 2
         else:
             paths.append(args[i])
             i += 1
+    env = None
+    if token_profile:
+        tok = subprocess.check_output(["vertesia", "-p", token_profile, "auth", "token"], text=True, stderr=subprocess.DEVNULL, timeout=20).strip()
+        env = dict(os.environ, VERTESIA_TOKEN=tok)
     for path in paths:
         d = json.load(open(path))
-        todo = [e for e in d["answers"] if e.get("run_id") and LINK.search(e.get("answer") or "") and "files" not in e]
+        todo = [
+            e for e in d["answers"]
+            if e.get("run_id") and LINK.search(e.get("answer") or "")
+            and ("files" not in e or any(f.get("error") == "not downloadable" for f in (e.get("files") or [])))
+        ]
         with cf.ThreadPoolExecutor(6) as ex:
-            for e, files in zip(todo, ex.map(lambda item: fetch(item, profile=profile), todo)):
+            for e, files in zip(todo, ex.map(lambda item: fetch(item, profile=profile, env=env), todo)):
                 if files:
                     e["files"] = files
         json.dump(d, open(path, "w"), indent=1, ensure_ascii=False)
