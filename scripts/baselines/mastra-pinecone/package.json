@@ -6,7 +6,8 @@
   "scripts": {
     "ingest": "tsx ingest.ts",
     "run:rag": "tsx run_mastra_pinecone.ts --mode rag",
-    "run:workspace": "tsx run_mastra_pinecone.ts --mode workspace"
+    "run:workspace": "tsx run_mastra_pinecone.ts --mode workspace",
+    "run:vertesia": "tsx run_mastra_pinecone.ts --mode vertesia"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.121",
@@ -15,6 +16,7 @@
     "@mastra/pinecone": "^1.1.5",
     "@mastra/rag": "^2.8.3",
     "@pinecone-database/pinecone": "latest",
+    "@vertesia/client": "1.6.0",
     "ai": "^7.1.6",
     "dotenv": "^16.4.7",
     "zod": "^3.24.2"

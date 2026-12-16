@@ -37,6 +37,7 @@ import { createVectorQueryTool } from "@mastra/rag";
 import { anthropic } from "@ai-sdk/anthropic";
 import { openai } from "@ai-sdk/openai";
 import { embed } from "ai";
+import { createVertesiaContextTools } from "./vertesia_tools.js";
 
 const REFERENCE_DATE = "23 November 2026";
 const DEFAULT_QUESTIONS = path.join(ROOT, "docs/data/questions.json");
@@ -84,27 +85,47 @@ function parseArgs(argv: string[]) {
       opts[key] = val;
     }
   }
-  const mode = (opts.mode || "rag") as "rag" | "workspace";
-  if (mode !== "rag" && mode !== "workspace") {
-    throw new Error(`Invalid --mode ${mode}; expected "rag" or "workspace"`);
+  const mode = (opts.mode || "rag") as "rag" | "workspace" | "vertesia";
+  if (mode !== "rag" && mode !== "workspace" && mode !== "vertesia") {
+    throw new Error(`Invalid --mode ${mode}; expected "rag", "workspace", or "vertesia"`);
   }
   const model = opts.model || "claude-opus-5-5";
   const effort = opts.effort || "medium";
   const workers = Number(opts.workers || "4");
   const timeLimit = Number(opts["time-limit"] || "3600");
-  const maxSteps = Number(opts["max-steps"] || (mode === "workspace" ? "80" : "40"));
+  const maxSteps = Number(opts["max-steps"] || (mode === "rag" ? "40" : "80"));
   const split = opts.split || "";
   const ids = opts.ids ? opts.ids.split(",").map((s) => s.trim()).filter(Boolean) : [];
   const outDir = path.resolve(opts["out-dir"] || DEFAULT_OUT_DIR);
+  const vertesiaUrl = opts["vertesia-url"] || "https://api.dev1.vertesia.io";
+  const vertesiaProfile = opts["vertesia-profile"] || "dev1-api";
   const systemId =
     opts["system-id"] ||
     (mode === "rag"
       ? "mastra-pinecone-rag-opus-5.5-medium-v21"
-      : "mastra-workspace-pinecone-opus-5.5-medium-v21");
-  return { mode, model, effort, workers, timeLimit, maxSteps, split, ids, outDir, systemId };
+      : mode === "workspace"
+        ? "mastra-workspace-pinecone-opus-5.5-medium-v21"
+        : "mastra-vertesia-opus-5.5-medium-v21");
+  return { mode, model, effort, workers, timeLimit, maxSteps, split, ids, outDir, systemId, vertesiaUrl, vertesiaProfile };
 }
 
-function buildInstructions(mode: "rag" | "workspace"): string {
+function buildInstructions(mode: "rag" | "workspace" | "vertesia"): string {
+  if (mode === "vertesia") {
+    return (
+      `Treat today as ${REFERENCE_DATE}. ` +
+      `You are answering an enterprise benchmark question strictly from a 9,832-document NASA library ` +
+      `indexed in the Vertesia context layer, accessed exclusively through the four read-only Vertesia tools ` +
+      `(\`vertesia_list_content_types\`, \`vertesia_get_content_type\`, \`vertesia_search_documents\`, \`vertesia_fetch_document\`).\n` +
+      `Rules:\n` +
+      `1. Answer ONLY from evidence retrieved from the Vertesia context layer. Do NOT use outside knowledge.\n` +
+      `2. Start by checking \`vertesia_list_content_types\` and \`vertesia_get_content_type\` when you need structured field names for filtering, counting, or aggregating.\n` +
+      `3. Use \`vertesia_search_documents\` strategically:\n` +
+      `   - Use \`dsl\` mode with native Elasticsearch/OpenSearch \`query\` + \`aggs\` (and \`size: 0\` or paged \`size\`) for exact counts, totals, date ranges, and structured property filters, as well as \`match_phrase\` over \`text\`.\n` +
+      `   - Remember that some files (e.g., scans, backups, older agreements) may be classified as \`GenericDocument\` or have missing extracted properties — cross-check with \`full_text\` / \`text\` searches as well as structured property queries.\n` +
+      `4. Use \`vertesia_fetch_document\` to read full relevant documents or verify exact clauses, modifications, dates, and numbers directly in the source text before finalizing your answer.\n` +
+      `5. Cite exact filenames/locations from the retrieved documents. If after thorough searching the answer is genuinely absent from the library, clearly state that rather than guessing.`
+    );
+  }
   if (mode === "rag") {
     return (
       `Treat today as ${REFERENCE_DATE}. ` +
@@ -296,9 +317,11 @@ async function runOne(
 
 async function main() {
   const cfg = parseArgs(process.argv.slice(2));
-  if (!process.env.PINECONE_API_KEY) throw new Error("PINECONE_API_KEY missing in .env");
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY missing in .env");
-  if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY missing in .env");
+  if (cfg.mode !== "vertesia") {
+    if (!process.env.PINECONE_API_KEY) throw new Error("PINECONE_API_KEY missing in .env");
+    if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY missing in .env");
+  }
 
   const allQuestions: Question[] = JSON.parse(fs.readFileSync(DEFAULT_QUESTIONS, "utf-8"));
   const allDocs: { path: string }[] = JSON.parse(fs.readFileSync(DEFAULT_DOCUMENTS, "utf-8"));
@@ -312,65 +335,81 @@ async function main() {
     targetQuestions = allQuestions.filter((q) => q.split === cfg.split);
   }
 
-  const pinecone = new PineconeVector({
-    id: "pinecone",
-    apiKey: process.env.PINECONE_API_KEY,
-    cloud: "aws",
-    region: "us-east-1",
-  });
-
-  const idxStats = await pinecone.describeIndex({ indexName: INDEX_NAME });
-  console.log(`Connected to Pinecone index "${INDEX_NAME}" (vectors=${idxStats.count ?? "?"})`);
-
   let agent: Agent;
-  if (cfg.mode === "rag") {
-    const pineconeSearchTool = createVectorQueryTool({
-      id: "pinecone_search",
-      description:
-        "Semantic vector search over the 9,832-document NASA library stored in Pinecone Serverless. " +
-        "Returns topK matching chunks with exact file path metadata (`path`, `top_folder`, `filename`). " +
-        "Supports optional Pinecone metadata filter JSON (e.g. `{\"top_folder\": \"Agreements\"}`).",
-      vectorStore: pinecone as any,
-      indexName: INDEX_NAME,
-      model: openai.embedding(EMBED_MODEL),
-      enableFilter: true,
-      includeSources: false,
+  if (cfg.mode === "vertesia") {
+    const vTools = createVertesiaContextTools({
+      serverUrl: cfg.vertesiaUrl,
+      profile: cfg.vertesiaProfile,
+      apiKey: process.env.VERTESIA_API_KEY,
     });
+    console.log(`Connected to Vertesia context layer (${cfg.vertesiaUrl}, profile=${cfg.vertesiaProfile})`);
     agent = new Agent({
-      id: "paper-trail-mastra-pinecone-rag",
-      name: "Mastra Pinecone RAG Agent",
-      instructions: buildInstructions("rag"),
+      id: "paper-trail-mastra-vertesia",
+      name: "Mastra + Vertesia Context Layer Agent",
+      instructions: buildInstructions("vertesia"),
       model: anthropic(cfg.model),
-      tools: { pinecone_search: pineconeSearchTool },
+      tools: vTools,
     });
   } else {
-    const workspace = new Workspace({
-      id: "papertrail-workspace",
-      filesystem: new LocalFilesystem({
-        basePath: DEFAULT_TEXT_DIR,
-        readOnly: true,
-      }),
-      vectorStore: pinecone as any,
-      searchIndexName: INDEX_NAME,
-      embedder: async (text: string) => {
-        const { embedding } = await embed({
-          model: openai.embedding(EMBED_MODEL),
-          value: text,
-        });
-        return embedding;
-      },
-      tools: {
-        [WORKSPACE_TOOLS.SEARCH.INDEX]: { enabled: false },
-      },
+    const pinecone = new PineconeVector({
+      id: "pinecone",
+      apiKey: process.env.PINECONE_API_KEY!,
+      cloud: "aws",
+      region: "us-east-1",
     });
-    await workspace.init();
-    agent = new Agent({
-      id: "paper-trail-mastra-workspace-pinecone",
-      name: "Mastra Workspace + Pinecone Agent",
-      instructions: buildInstructions("workspace"),
-      model: anthropic(cfg.model),
-      workspace,
-    });
+
+    const idxStats = await pinecone.describeIndex({ indexName: INDEX_NAME });
+    console.log(`Connected to Pinecone index "${INDEX_NAME}" (vectors=${idxStats.count ?? "?"})`);
+
+    if (cfg.mode === "rag") {
+      const pineconeSearchTool = createVectorQueryTool({
+        id: "pinecone_search",
+        description:
+          "Semantic vector search over the 9,832-document NASA library stored in Pinecone Serverless. " +
+          "Returns topK matching chunks with exact file path metadata (`path`, `top_folder`, `filename`). " +
+          "Supports optional Pinecone metadata filter JSON (e.g. `{\"top_folder\": \"Agreements\"}`).",
+        vectorStore: pinecone as any,
+        indexName: INDEX_NAME,
+        model: openai.embedding(EMBED_MODEL),
+        enableFilter: true,
+        includeSources: false,
+      });
+      agent = new Agent({
+        id: "paper-trail-mastra-pinecone-rag",
+        name: "Mastra Pinecone RAG Agent",
+        instructions: buildInstructions("rag"),
+        model: anthropic(cfg.model),
+        tools: { pinecone_search: pineconeSearchTool },
+      });
+    } else {
+      const workspace = new Workspace({
+        id: "papertrail-workspace",
+        filesystem: new LocalFilesystem({
+          basePath: DEFAULT_TEXT_DIR,
+          readOnly: true,
+        }),
+        vectorStore: pinecone as any,
+        searchIndexName: INDEX_NAME,
+        embedder: async (text: string) => {
+          const { embedding } = await embed({
+            model: openai.embedding(EMBED_MODEL),
+            value: text,
+          });
+          return embedding;
+        },
+        tools: {
+          [WORKSPACE_TOOLS.SEARCH.INDEX]: { enabled: false },
+        },
+      });
+      await workspace.init();
+      agent = new Agent({
+        id: "paper-trail-mastra-workspace-pinecone",
+        name: "Mastra Workspace + Pinecone Agent",
+        instructions: buildInstructions("workspace"),
+        model: anthropic(cfg.model),
+        workspace,
+      });
+    }
   }
 
   const outPath = path.join(cfg.outDir, `${cfg.systemId}.json`);
@@ -390,25 +429,45 @@ async function main() {
         name:
           cfg.mode === "rag"
             ? "Mastra Agent + Pinecone · Claude Opus 5.5 medium"
-            : "Mastra Workspace + Pinecone · Claude Opus 5.5 medium",
+            : cfg.mode === "workspace"
+              ? "Mastra Workspace + Pinecone · Claude Opus 5.5 medium"
+              : "Mastra + Vertesia context layer · Claude Opus 5.5 medium",
         harness: "Mastra",
-        harness_version: "@mastra/core@1.89.0, @mastra/rag@2.8.3, @mastra/pinecone@1.1.5",
+        harness_version:
+          cfg.mode === "vertesia"
+            ? "@mastra/core@1.89.0, @vertesia/client@1.6.0"
+            : "@mastra/core@1.89.0, @mastra/rag@2.8.3, @mastra/pinecone@1.1.5",
         model: cfg.model,
         reasoning_effort: cfg.effort,
-        content_system: cfg.mode === "rag" ? "Pinecone Serverless" : "Mastra Workspace + Pinecone",
+        content_system:
+          cfg.mode === "rag"
+            ? "Pinecone Serverless"
+            : cfg.mode === "workspace"
+              ? "Mastra Workspace + Pinecone"
+              : "Vertesia",
         retrieval:
           cfg.mode === "rag"
             ? `Mastra @mastra/rag createVectorQueryTool over Pinecone Serverless (${INDEX_NAME}, ${EMBED_MODEL} 1536-dim, recursive 1800/200 chunks, raw path metadata)`
-            : `Mastra Workspace read-only LocalFilesystem (list_files, read_file, file_stat, grep) + Pinecone Serverless vector search (${INDEX_NAME}, ${EMBED_MODEL} 1536-dim)`,
+            : cfg.mode === "workspace"
+              ? `Mastra Workspace read-only LocalFilesystem (list_files, read_file, file_stat, grep) + Pinecone Serverless vector search (${INDEX_NAME}, ${EMBED_MODEL} 1536-dim)`
+              : "Vertesia context layer via @vertesia/client read-only tools (list_content_types, get_content_type, search_documents with hybrid/OpenSearch DSL, fetch_document)",
         run_date: today,
         trials_per_question: 1,
         max_steps: cfg.maxSteps,
-        ingestion: {
-          no_human_categorization: true,
-          schema_mode: "auto",
-          description:
-            "Raw-only local text extraction (pdftotext + tesseract OCR for scanned PDFs/images) of the exact 9,832 NASA manifest files, recursively chunked (1800 chars, 200 overlap) with raw path metadata only into Pinecone Serverless (text-embedding-3-small 1536-dim). Zero manual categorization or metadata edits.",
-        },
+        ingestion:
+          cfg.mode === "vertesia"
+            ? {
+                no_human_categorization: true,
+                schema_mode: "auto",
+                description:
+                  "Library synced into Vertesia project; automatic intake classification and extraction (same Vertesia context layer used by Vertesia Agent System rows).",
+              }
+            : {
+                no_human_categorization: true,
+                schema_mode: "auto",
+                description:
+                  "Raw-only local text extraction (pdftotext + tesseract OCR for scanned PDFs/images) of the exact 9,832 NASA manifest files, recursively chunked (1800 chars, 200 overlap) with raw path metadata only into Pinecone Serverless (text-embedding-3-small 1536-dim). Zero manual categorization or metadata edits.",
+              },
       },
       answers: allQuestions.map((q) => ({ id: q.id, answer: "", seconds: null, hit_time_limit: false })),
     };

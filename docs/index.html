@@ -536,6 +536,19 @@ tr.open .caret{transform:rotate(90deg)}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:13px 15px;overflow-x:auto;font:12px/1.55 var(--f-mono);margin:0;white-space:pre-wrap;word-break:break-word}
 .cite-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .note{font-size:13px;color:var(--muted)}
+.notes-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.notes-head a{font:600 13.5px/1 var(--f-body);text-decoration:none}
+.notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.notes-grid{grid-template-columns:minmax(0,1fr)}}
+.note-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px 18px;box-shadow:var(--shadow);text-decoration:none;color:inherit;display:grid;gap:8px;align-content:start;transition:border-color .15s,transform .15s}
+.note-card:hover{border-color:color-mix(in srgb,var(--ink) 32%,var(--line));transform:translateY(-2px)}
+.note-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 11.5px/1.2 var(--f-mono);color:var(--muted)}
+.note-card .pill.research{background:var(--gold-soft);color:var(--evergreen)}
+.note-card .pill.release{background:var(--clay-soft);color:var(--clay)}
+.note-card .pill.benchmark{background:var(--accent-soft);color:var(--accent)}
+.note-card h3{font-size:16.5px;line-height:1.28}
+.note-card p{font-size:13px;color:var(--muted);line-height:1.5}
+.note-more{font:600 12.5px/1 var(--f-body);color:var(--clay);margin-top:2px}
 footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;gap:6px;border-top:1px solid var(--line);margin-top:20px}
 
 /* Mobile ergonomics — 2-line leaderboard rows preserve Agent/Context/Hard11/Median/Cost */
@@ -587,6 +600,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   </a>
   <div class="brand-crumbs">
     <a href="https://baliseresearch.com/">All research</a>
+    <a href="https://baliseresearch.com/blog/">Research notes</a>
     <a class="hide-sm" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit</a>
     <a href="https://github.com/baliseai/paper-trail" aria-label="GitHub"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="hide-xs">GitHub</span></a>
     <a class="hide-sm" href="https://huggingface.co/datasets/baliseai/paper-trail"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9.2" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M5.2 15.5c-.8.7-.9 1.9-.2 2.6.7.7 1.9.6 2.6-.2M18.8 15.5c.8.7.9 1.9.2 2.6-.7.7-1.9.6-2.6-.2"/></svg>Hugging Face</a>
@@ -604,7 +618,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <p class="eyebrow">Balise Research · Context Layer Benchmark · v2.1.0</p>
         <h1>Paper Trail</h1>
         <p class="lede-lead"><b>A full-stack benchmark for enterprise document work</b> — 150 real knowledge questions over 9,832 raw agreements, audits, contracts, policies, and scans.</p>
-        <p class="lede">Every run starts from the untouched folder tree, names all three layers — <b>context layer</b>, <b>agent harness</b>, and <b>model</b> — and is blind-graded under a strict <b>−1 wrong-answer penalty</b>.</p>
+        <p class="lede">Every run starts from the untouched folder tree, names all three layers — <b>content / context layer</b> (content repositories, object stores, vector RAG, workspaces, or structured context layers), <b>agent harness</b>, and <b>model</b> — and is blind-graded under a strict <b>−1 wrong-answer penalty</b>.</p>
         <div class="cta-stack">
           <div class="links">
             <a class="btn primary" data-track="pt_hero_leaderboard" href="#leaderboard">Explore leaderboard<svg class="ico btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
@@ -641,7 +655,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="corpus-strip" aria-label="Benchmark scope">
       <span><b>9,832</b> raw NASA docs (178,937 pp)</span>
       <span><b>150</b> questions (25 open · 125 held out)</span>
-      <span><b id="nsys-fact">39</b> configurations (12 labs · 9 layers)</span>
+      <span><b id="nsys-fact">40</b> configurations (12 labs · 9 content &amp; retrieval backends)</span>
       <span><b>3-lab</b> blind rubric (Anthropic · OpenAI · Google)</span>
     </div>
   </header>
@@ -653,6 +667,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   <a href="#explore">Explore benchmark</a>
   <a href="#rules">Methodology</a>
   <a href="#take-part">Run &amp; submit</a>
+  <a href="#notes">Research notes</a>
   <a href="#disclosure">Cite &amp; disclosure</a>
 </nav></div></div>
 
@@ -667,11 +682,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   <div class="layers" id="layerchart"><p class="muted" style="padding:14px 0">Loading controlled comparisons…</p></div>
   <div class="layers-foot">
     <span class="lkey">
-      <span><i class="kdot h"></i>Baseline / native search</span>
-      <span><i class="kdot m"></i>Intermediate layer (SharePoint / Raw S3)</span>
+      <span><i class="kdot h"></i>Vector RAG / content repository</span>
+      <span><i class="kdot m"></i>Intermediate (Workspace / Raw S3 / SP+V)</span>
       <span><i class="kdot f"></i>Structured context layer</span>
     </span>
-    <span>Paper Trail is published by Balise; Vertesia pays for its own evaluations, and all <span class="nsys">39</span> stacks are blind-graded on the same 3-lab rubric. <a href="#disclosure">Funding &amp; conflicts ↓</a></span>
+    <span>Paper Trail is published by Balise; Vertesia pays for its own evaluations, and all <span class="nsys">40</span> stacks are blind-graded on the same 3-lab rubric. <a href="#disclosure">Funding &amp; conflicts ↓</a></span>
   </div>
 </section>
 
@@ -705,8 +720,8 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
     <div class="ws-row" id="ws-filter-row">
       <div class="filterbar" role="group" aria-label="Filter results">
-        <input class="search compact" id="lb-search" type="search" placeholder="Search model, agent, context…" aria-label="Filter configurations">
-        <span class="fselect"><label for="f-cs">Context</label><select id="f-cs"><option value="all">All</option></select></span>
+        <input class="search compact" id="lb-search" type="search" placeholder="Search model, agent, backend…" aria-label="Filter configurations">
+        <span class="fselect"><label for="f-cs">Backend</label><select id="f-cs"><option value="all">All</option></select></span>
         <span class="fselect"><label for="f-harness">Agent</label><select id="f-harness"><option value="all">All</option></select></span>
         <span class="fselect"><label for="f-weights">Weights</label><select id="f-weights">
           <option value="all">All</option>
@@ -717,7 +732,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <span class="fselect" id="f-group-wrap"><label for="f-group">Group</label><select id="f-group">
           <option value="none">Ranked</option>
           <option value="stack">By stack</option>
-          <option value="layer">By context layer</option>
+          <option value="layer">By backend</option>
         </select></span>
         <span class="fselect" id="f-effort-wrap" hidden><label for="f-effort">Effort</label><select id="f-effort">
           <option value="collapsed">Default</option>
@@ -746,11 +761,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   </div>
 
   <details class="cond-details" id="layerkey-details" style="margin:0 0 12px" hidden>
-    <summary>How to read the three layers (Agent / harness · Model · Context layer)</summary>
+    <summary>How to read the three layers (Agent / harness · Model · Content / context layer)</summary>
     <div class="layerkey" aria-label="The three layers of each row">
       <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, an external API/CLI harness (Mastra, Claude Code, OpenAI Responses API), or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
       <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-      <div><b>Context layer</b>Where the documents are searched and read:<br><span class="tag agent">Vertesia context layer</span><span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span><span class="tag with">SharePoint search + Vertesia context layer</span><span class="tag ext">Amazon S3 (raw files)</span><span class="tag ext">Mastra Workspace + Pinecone</span><span class="tag ext">Pinecone Serverless</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span></div>
+      <div><b>Content / context layer</b>Nine backends spanning five distinct architectures — <em>structured context layers</em> (<span class="tag agent">Vertesia context layer</span><span class="tag with">SharePoint + Vertesia</span>), <em>content repositories</em> (<span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span>), <em>object storage</em> (<span class="tag ext">Amazon S3 (raw files)</span>), <em>agent workspaces</em> (<span class="tag ext">Mastra Workspace + Pinecone</span>), and <em>vector RAG</em> (<span class="tag ext">Pinecone Serverless</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span>).</div>
     </div>
   </details>
 
@@ -758,8 +773,8 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   <div id="panel-table" class="ws-panel">
     <div class="presets" aria-label="Preset stack comparisons">
       <span class="plbl">Compare presets:</span>
-      <button class="preset-btn" type="button" data-preset="retrieval-arch">Vector RAG vs Workspace vs Raw S3</button>
-      <button class="preset-btn" type="button" data-preset="opus-layers">Context layers (Opus 5.5)</button>
+      <button class="preset-btn" type="button" data-preset="retrieval-arch">RAG vs Workspace vs Context layer</button>
+      <button class="preset-btn" type="button" data-preset="opus-layers">Retrieval stacks (Opus 5.5)</button>
       <button class="preset-btn" type="button" data-preset="cost-frontier">Cost frontier ($0.03 · $0.13 · $0.58)</button>
       <button class="preset-btn" type="button" data-preset="open-weights">Open weights top 3</button>
       <span class="muted" style="margin-left:auto;font-size:11.5px">Click any row for K1–K5 breakdown · click headers to sort</span>
@@ -778,7 +793,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <th>#</th>
         <th class="sortable" data-sort="model">Model<span class="sarr">↕</span></th>
         <th>Agent / harness</th>
-        <th class="sortable" data-sort="layer">Context layer<span class="sarr">↕</span></th>
+        <th class="sortable" data-sort="layer" title="Content repository, object store, vector RAG, agent workspace, or structured context layer">Content / context layer<span class="sarr">↕</span></th>
         <th class="sortable active" data-sort="score" id="scorehead" title="Normalized score out of 100 (scale −100 to +100)">Strict (−1) / 100<span class="sarr">↓</span></th>
         <th id="cpwnhead" title="Correct / Partial / Wrong / No answer (out of 150 questions)">C / P / W / N</th>
         <th class="r sortable" data-sort="hardcore" title="Hardest 11 subset score (out of 100)">Hard 11<span class="sarr">↕</span></th>
@@ -807,15 +822,15 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <details class="cond-details" id="conditions">
       <summary>Run conditions &amp; context-layer notes <span class="csub">(time limits, Gemini timeout retries, Copilot, second attempts, tokens)</span></summary>
       <div class="rowdefs">
-        <p><span class="tag agent">Vertesia context layer</span> The Vertesia agent reads the library through Vertesia’s context layer. Only the model (or reasoning effort) changes between these rows (21 at medium effort including GPT 6.3 Astra, 2 at high effort — GLM 5.4 and Qwen4 35B-A3B — plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; all 25 evaluated on a single pinned agent commit <code>d02c873037</code> in non-interactive mode, with each row’s exact run date shown under Agent / harness).</p>
-        <p><span class="tag alone">SharePoint search</span> An assistant searches the SharePoint library with its own built-in search.</p>
-        <p><span class="tag alone">Google Drive search</span> Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
-        <p><span class="tag with">SharePoint search + Vertesia context layer</span> Same library and assistant, plus a search tool over Vertesia’s context layer, through a connector, app or plugin.</p>
-        <p><span class="tag ext">Amazon S3 (raw files)</span> Exact 9,832-file raw folder tree synced to a private S3 bucket with zero pre-indexing or pre-extracted text. Claude Code runs headlessly (<code>claude -p</code>, web search off) in a fresh empty temp directory wiped after every question, using read-only <code>aws s3</code> / <code>boto3</code> plus local <code>pdftotext</code>, <code>pypdf</code>, and <code>tesseract</code>.</p>
-        <p><span class="tag ext">Mastra Workspace + Pinecone</span> Same 9,832-file raw local text/OCR extraction (9,819 files extracted, 13 blank/unreadable skipped) and 391,421-vector Pinecone Serverless index as the vector-only Mastra baseline, plus Mastra Workspace’s read-only <code>LocalFilesystem</code> tools (<code>list_files</code>, <code>read_file</code>, <code>file_stat</code>, <code>grep</code>) over the raw folder tree. Zero write tools, zero manual categorization.</p>
-        <p><span class="tag ext">Pinecone Serverless</span> Raw-only local text/OCR extraction (<code>pdftotext</code> + <code>tesseract</code>; 9,819 of 9,832 files extracted), recursively chunked (1,800 chars, 200 overlap) with raw path metadata only and embedded with <code>text-embedding-3-small</code> (391,421 vectors), queried via Mastra’s <code>@mastra/rag</code> <code>createVectorQueryTool</code>.</p>
-        <p><span class="tag ext">OpenAI Vector Store</span> Raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML; 168 .jpg/.tif scans skipped as unsupported) queried via OpenAI Responses API <code>file_search</code> (<code>max_num_results=50</code>, default chunking, web search off).</p>
-        <p><span class="tag ext">Bedrock Knowledge Base</span> Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced over the raw 9,832-file S3 bucket (8,976 indexed; 856 ignored natively as unsupported images or image-only PDFs), queried via Claude Code connected exclusively to AWS’s official Bedrock KB Retrieval MCP Server.</p>
+        <p><span class="tag agent">Vertesia context layer</span> Structured context layer (auto-typed schemas, OCR, hybrid search, OpenSearch DSL/aggregations, and full-document fetch). Evaluated with the Vertesia agent across 25 model/effort rows (21 at medium effort including GPT 6.3 Astra, 2 at high effort — GLM 5.4 and Qwen4 35B-A3B — plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; all 25 on pinned commit <code>d02c873037</code>) and with external <b>Mastra</b> (<code>@mastra/core</code> + Claude Opus 5.5 medium via <code>@vertesia/client</code> read-only tools).</p>
+        <p><span class="tag alone">SharePoint search</span> Content repository: an assistant searches the SharePoint library with its own built-in search.</p>
+        <p><span class="tag alone">Google Drive search</span> Content repository: Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
+        <p><span class="tag with">SharePoint search + Vertesia context layer</span> Repository + structured context layer: same SharePoint library and assistant, plus a search tool over Vertesia’s context layer through a connector, app or plugin.</p>
+        <p><span class="tag ext">Amazon S3 (raw files)</span> Object store: exact 9,832-file raw folder tree synced to a private S3 bucket with zero pre-indexing or pre-extracted text. Claude Code runs headlessly (<code>claude -p</code>, web search off) in a fresh empty temp directory wiped after every question, using read-only <code>aws s3</code> / <code>boto3</code> plus local <code>pdftotext</code>, <code>pypdf</code>, and <code>tesseract</code>.</p>
+        <p><span class="tag ext">Mastra Workspace + Pinecone</span> Agent workspace + vector store: same 9,832-file raw local text/OCR extraction (9,819 files extracted, 13 blank/unreadable skipped) and 391,421-vector Pinecone Serverless index as the vector-only Mastra baseline, plus Mastra Workspace’s read-only <code>LocalFilesystem</code> tools (<code>list_files</code>, <code>read_file</code>, <code>file_stat</code>, <code>grep</code>) over the raw folder tree. Zero write tools, zero manual categorization.</p>
+        <p><span class="tag ext">Pinecone Serverless</span> Vector RAG: raw-only local text/OCR extraction (<code>pdftotext</code> + <code>tesseract</code>; 9,819 of 9,832 files extracted), recursively chunked (1,800 chars, 200 overlap) with raw path metadata only and embedded with <code>text-embedding-3-small</code> (391,421 vectors), queried via Mastra’s <code>@mastra/rag</code> <code>createVectorQueryTool</code>.</p>
+        <p><span class="tag ext">OpenAI Vector Store</span> Vector RAG: raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML; 168 .jpg/.tif scans skipped as unsupported) queried via OpenAI Responses API <code>file_search</code> (<code>max_num_results=50</code>, default chunking, web search off).</p>
+        <p><span class="tag ext">Bedrock Knowledge Base</span> Vector RAG: Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced over the raw 9,832-file S3 bucket (8,976 indexed; 856 ignored natively as unsupported images or image-only PDFs), queried via Claude Code connected exclusively to AWS’s official Bedrock KB Retrieval MCP Server.</p>
       </div>
       <div class="rowdefs">
         <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored <b>67.0 Strict (−1)</b> (72.3 no-penalty) on the first attempt and <b>69.7 Strict (−1)</b> (77.7 no-penalty; 76.0 no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
@@ -840,7 +855,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;max-width:100%">
         <div class="seg tight pillbar" id="fcolor-seg" role="group" aria-label="Color points by">
-          <button class="chip" type="button" data-fc="layer" aria-pressed="true">Color: Context layer</button>
+          <button class="chip" type="button" data-fc="layer" aria-pressed="true">Color: Backend type</button>
           <button class="chip" type="button" data-fc="model" aria-pressed="false">Color: Model lab</button>
         </div>
         <div class="seg tight pillbar" id="fscale-seg" role="group" aria-label="X scale">
@@ -903,7 +918,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <p class="note" style="margin-bottom:12px">Paper Trail spans five workplace task kinds — single-fact lookup (K1), clause reading (K2), exhaustive counting and listing (K3), cross-library synthesis (K4), and multi-step “find, then act” audits (K5) — plus the Hardest 11 subset. Click any column header to sort; click any histogram bar to inspect those questions.</p>
     <div class="scroll"><table class="hm">
       <thead><tr>
-        <th>Agent · model · context layer</th>
+        <th>Agent · model · content / context layer</th>
         <th class="r sortable active" data-hm="score">Overall<span class="sarr">↓</span></th>
         <th class="r sortable" data-hm="1">K1 · Find<span class="sarr">↕</span></th>
         <th class="r sortable" data-hm="2">K2 · Clause<span class="sarr">↕</span></th>
@@ -1205,7 +1220,40 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   </div>
 </section>
 
-<!-- 6. CITE, DISCLOSURE & CHANGELOG -->
+<!-- 6. RESEARCH NOTES & UPDATES -->
+<section id="notes">
+  <div class="notes-head">
+    <div>
+      <h2>Research notes &amp; updates</h2>
+      <p class="note" style="margin-top:4px">Analysis, new model runs, and controlled stack experiments from the Balise Research blog.</p>
+    </div>
+    <a href="https://baliseresearch.com/blog/">All research notes →</a>
+  </div>
+  <div class="notes-grid">
+    <!-- BLOG_LATEST_START -->
+    <a class="note-card" href="https://baliseresearch.com/blog/mastra-rag-workspace-context-layer/">
+      <div class="note-meta"><span class="pill research">Research</span><span>Dec 16, 2026</span><span>Eric Barroca</span></div>
+      <h3>Same Mastra Agent, Same Opus 5.5, Three Backends: 46.3 → 65.0 → 93.0</h3>
+      <p>Holding Mastra and Claude Opus 5.5 fixed on 9,832 NASA documents, moving from Pinecone vector RAG to Mastra Workspace to a structured context layer adds +46.7 Strict points while cutting cost by 61%.</p>
+      <span class="note-more">Read note →</span>
+    </a>
+    <a class="note-card" href="https://baliseresearch.com/blog/deepseek-v41-flash-1214-knowledge-work/">
+      <div class="note-meta"><span class="pill research">Research</span><span>Dec 15, 2026</span><span>Eric Barroca</span></div>
+      <h3>DeepSeek-V4.1-Flash-1214: 93.7 Strict on Paper Trail at $0.033/Query</h3>
+      <p>Across eight public and enterprise knowledge-work benchmarks, DeepSeek’s 1214 release reaches 93.7 Strict on Paper Trail at 15× lower cost than raw S3 — with 0.0 wrong-answer tax across 10× Reliability-30 trials.</p>
+      <span class="note-more">Read note →</span>
+    </a>
+    <a class="note-card" href="https://baliseresearch.com/blog/minimax-m4-open-weights/">
+      <div class="note-meta"><span class="pill research">Research</span><span>Dec 10, 2026</span><span>Eric Barroca</span></div>
+      <h3>MiniMax M4 on Paper Trail: Open-Weights Frontier at $0.13/Query</h3>
+      <p>MiniMax M4 scores 96.3 Strict on Paper Trail with zero wrong answers, landing on the Cost–Strict Pareto frontier between DeepSeek Flash and Gemini 4 Neon.</p>
+      <span class="note-more">Read note →</span>
+    </a>
+    <!-- BLOG_LATEST_END -->
+  </div>
+</section>
+
+<!-- 7. CITE, DISCLOSURE & CHANGELOG -->
 <section id="disclosure">
   <div class="split2" style="margin-top:0">
     <div class="box">
@@ -1228,7 +1276,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       <details class="cond-details" id="changelog" style="margin-top:4px">
         <summary>Version history &amp; changelog <span class="csub">(v2.1.0 spec frozen · v1.0 baseline)</span></summary>
         <div class="rowdefs">
-          <p><b>v2.1 (spec frozen · <code>v2.1.0</code> · December 2026):</b> 150 questions (25 open, 125 held-out; <code>P48–P58</code> replacing 11 previously published items; open key <code>P46</code> synced to 34 verified files), raw-only 9,832-file NASA manifest, criterion-level three-lab rubric grader (<code>rubric-v2</code>, rubrics <code>2.1-r6</code>), primary <b>Strict (−1 wrong)</b> scoring with No-penalty (0) kept alongside, uniform 1-hour limit across API and browser, 39 published configurations across 23 API models (12 labs) and 9 context layers (including single-commit <code>d02c873037</code> Vertesia agent runs, GPT 6.3 Astra, and DIY Mastra + Pinecone RAG and Mastra Workspace + Pinecone baselines, with per-row run dates stored and displayed), full-stack Cost/Latency Pareto frontier, Reliability-30 multi-trial variance tier, SHA-256 artifact manifest (<code>v2.1.0</code> tag on GitHub &amp; Hugging Face), and <a href="paper-trail-v2.1.pdf">paper-trail-v2.1.pdf</a> (Rev. 2, frozen 36-configuration snapshot; subsequent runs appear on the living leaderboard). Benchmark specification is frozen; new submissions continue to be scored against v2.1. Not comparable with v1.0 holistic grades.</p>
+          <p><b>v2.1 (spec frozen · <code>v2.1.0</code> · December 2026):</b> 150 questions (25 open, 125 held-out; <code>P48–P58</code> replacing 11 previously published items; open key <code>P46</code> synced to 34 verified files), raw-only 9,832-file NASA manifest, criterion-level three-lab rubric grader (<code>rubric-v2</code>, rubrics <code>2.1-r6</code>), primary <b>Strict (−1 wrong)</b> scoring with No-penalty (0) kept alongside, uniform 1-hour limit across API and browser, 40 published configurations across 23 API models (12 labs) and 9 content &amp; retrieval backends — spanning content repositories (SharePoint, Google Drive), raw object storage (Amazon S3), vector RAG (Bedrock KB, OpenAI Vector Store, Pinecone Serverless), agent workspaces (Mastra Workspace + Pinecone), and structured context layers (Vertesia, SharePoint + Vertesia), including single-commit <code>d02c873037</code> Vertesia agent runs, GPT 6.3 Astra, and the 3-way Mastra sweep (Pinecone RAG, Mastra Workspace + Pinecone, and Vertesia context layer), with per-row run dates stored and displayed — full-stack Cost/Latency Pareto frontier, Reliability-30 multi-trial variance tier, SHA-256 artifact manifest (<code>v2.1.0</code> tag on GitHub &amp; Hugging Face), and <a href="paper-trail-v2.1.pdf">paper-trail-v2.1.pdf</a> (Rev. 2, frozen 36-configuration snapshot; subsequent runs appear on the living leaderboard). Benchmark specification is frozen; new submissions continue to be scored against v2.1. Not comparable with v1.0 holistic grades.</p>
           <p><b>v1.0 (baseline · archived):</b> Earlier 103-question holistic baseline (20 open, 83 held-out; 23 systems archived in <code>data/results.parquet</code>). Defined the frozen Hardest 11 subset. Not comparable with v2.1. <a href="https://github.com/baliseai/paper-trail/blob/main/CHANGELOG.md">Full CHANGELOG.md</a></p>
         </div>
       </details>
@@ -1241,6 +1289,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   <p>Documents are public NASA records from nasa.gov; the question set, rubric, and grades are by <a href="https://baliseresearch.com/">Balise, Inc.</a> NASA does not endorse this benchmark.</p>
   <p style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
     <a href="https://baliseresearch.com/">Balise Research</a>
+    <a href="https://baliseresearch.com/blog/">Research notes</a>
     <a href="https://baliseresearch.com/paper-trail/submit/">Submit a run</a>
     <a href="https://github.com/baliseai/paper-trail/blob/main/CHANGELOG.md">Changelog</a>
     <a href="https://github.com/baliseai/paper-trail" style="display:inline-flex;align-items:center;gap:5px"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
@@ -1290,7 +1339,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   /* ---------- LAYER & COLOR HELPERS ---------- */
   function group(s) {
     const cs = (s.content_system || '').toLowerCase();
-    if (cs === 'vertesia') return 'agent';
+    if (cs === 'vertesia' && String(s.id || '').startsWith('studio-')) return 'agent';
     if (cs.includes('sharepoint') && cs.includes('+')) return 'with';
     if (cs === 'sharepoint' || cs === 'google drive') return 'alone';
     return 'ext';
@@ -1309,11 +1358,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
   function layerCategory(s) {
     const l = layerOf(s).toLowerCase();
-    if (l === 'vertesia context layer') return { key: 'vertesia', label: 'Vertesia context layer', color: 'var(--cl-vertesia)', shape: 'circle' };
-    if (l.includes('sharepoint') && l.includes('+')) return { key: 'with', label: 'SharePoint + Vertesia', color: 'var(--cl-with)', shape: 'diamond' };
-    if (l.includes('s3') || l.includes('workspace')) return { key: 's3', label: 'Raw S3 / Workspace', color: 'var(--cl-s3)', shape: 'triangle' };
+    if (l === 'vertesia context layer') return { key: 'vertesia', label: 'Structured context layer', color: 'var(--cl-vertesia)', shape: 'circle' };
+    if (l.includes('sharepoint') && l.includes('+')) return { key: 'with', label: 'Repository + context layer', color: 'var(--cl-with)', shape: 'diamond' };
+    if (l.includes('s3') || l.includes('workspace')) return { key: 's3', label: 'Object store / Workspace', color: 'var(--cl-s3)', shape: 'triangle' };
     if (l.includes('vector') || l.includes('bedrock') || l.includes('pinecone')) return { key: 'rag', label: 'Vector RAG', color: 'var(--cl-rag)', shape: 'square' };
-    return { key: 'native', label: 'Native Search (SP / Drive)', color: 'var(--cl-native)', shape: 'ring' };
+    return { key: 'native', label: 'Content repository (SP / Drive)', color: 'var(--cl-native)', shape: 'ring' };
   }
   const layerShort = s => {
     const l = layerOf(s);
@@ -1479,12 +1528,19 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       ['Copilot Cowork', 'Copilot Cowork · Auto: SharePoint alone → +Vertesia']
     ].map(([h, d]) => [pair(find(h, null, SP), find(h, null, SPX)), d]).filter(([p]) => p);
 
+    const mastraSweep = [
+      find('Mastra', 'Claude Opus 5.5', PIN),
+      find('Mastra', 'Claude Opus 5.5', MWS),
+      find('Mastra', 'Claude Opus 5.5', VX)
+    ].filter(Boolean).map(exactStrict);
+
     const opusSweep = [
       find('Claude Code', 'Claude Opus 5.5', BED),
       find('Claude.ai', 'Claude Opus 5.5', SP),
       find('Mastra', 'Claude Opus 5.5', PIN),
       find('Mastra', 'Claude Opus 5.5', MWS),
       find('Claude Code', 'Claude Opus 5.5', S3),
+      find('Mastra', 'Claude Opus 5.5', VX),
       find('Claude.ai', 'Claude Opus 5.5', SPX),
       find('Vertesia agent', 'Claude Opus 5.5', VX)
     ].filter(Boolean).map(exactStrict);
@@ -1501,9 +1557,10 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     const models = Object.values(best).sort((a, b) => a - b);
 
     const hOpus = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Claude.ai', 'Claude Opus 5.5', SPX));
+    const hMastra = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Mastra', 'Claude Opus 5.5', VX));
     const hGpt = pair(find('Vertesia agent', 'GPT 6.2 Sol', VX), find('ChatGPT', null, SPX));
 
-    const allVals = [...CONTENT.flatMap(([p]) => p), ...opusSweep, ...gptSweep, ...models, ...(hOpus || []), ...(hGpt || [])];
+    const allVals = [...CONTENT.flatMap(([p]) => p), ...mastraSweep, ...opusSweep, ...gptSweep, ...models, ...(hOpus || []), ...(hMastra || []), ...(hGpt || [])];
     const minAxis = Math.min(0, Math.floor(Math.min(...allVals) / 10) * 10);
     const pos = v => Math.max(0, Math.min(100, ((v - minAxis) / (100 - minAxis)) * 100));
 
@@ -1526,18 +1583,22 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     };
     const diff = (a, b) => f1(Math.abs(b - a));
     let html = '';
-    CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Context layer (paired)', d, p, `+${diff(p[0], p[1])}`, 'pair'); });
+    CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Backend lift (same harness)', d, p, `+${diff(p[0], p[1])}`, 'pair'); });
+    if (mastraSweep.length === 3) {
+      html += row(false, 'Backend lift (same harness)', 'Mastra · Opus 5.5: Pinecone RAG → Workspace → Vertesia', mastraSweep, `+${diff(mastraSweep[0], mastraSweep.at(-1))}`, 'sweep');
+    }
     if (opusSweep.length > 2) {
-      html += row(true, 'Same model, 4+ layers', 'Claude Opus 5.5: Bedrock KB → SP → Pinecone → Mastra WS → S3 → SP+V → Vertesia', opusSweep, `+${diff(opusSweep[0], opusSweep.at(-1))}`, 'sweep');
+      html += row(true, 'Same model, 4+ backends', 'Claude Opus 5.5: Bedrock KB → SP → Pinecone → WS → S3 → Mastra+V → SP+V → Vertesia', opusSweep, `+${diff(opusSweep[0], opusSweep.at(-1))}`, 'sweep');
     }
     if (gptSweep.length > 2) {
-      html += row(opusSweep.length <= 2, 'Same model, 4+ layers', 'GPT 6.2 / Sol: Vector Store → SharePoint → SP+Vertesia → Vertesia', gptSweep, `+${diff(gptSweep[0], gptSweep.at(-1))}`, 'sweep');
+      html += row(opusSweep.length <= 2, 'Same model, 4+ backends', 'GPT 6.2 / Sol: Vector Store → SharePoint → SP+Vertesia → Vertesia', gptSweep, `+${diff(gptSweep[0], gptSweep.at(-1))}`, 'sweep');
     }
     if (models.length > 1) {
       html += row(true, 'Model spread', `${models.length} models fixed on Vertesia agent + Vertesia context layer`, models, `${diff(models[0], models.at(-1))} pt`, 'models');
     }
     if (hOpus) html += row(true, 'Agent / harness', 'Claude Opus 5.5 on Vertesia context layer: Claude.ai vs. Vertesia agent', [hOpus[1], hOpus[0]], `${diff(hOpus[0], hOpus[1])} pt`, 'harness');
-    if (hGpt) html += row(!hOpus, 'Agent / harness', 'GPT 6.2 on Vertesia context layer: ChatGPT vs. Vertesia agent', [hGpt[1], hGpt[0]], `${diff(hGpt[0], hGpt[1])} pt`, 'harness');
+    if (hMastra) html += row(!hOpus, 'Agent / harness', 'Claude Opus 5.5 on Vertesia context layer: Mastra vs. Vertesia agent', [hMastra[1], hMastra[0]], `${diff(hMastra[0], hMastra[1])} pt`, 'harness');
+    if (hGpt) html += row(!hOpus && !hMastra, 'Agent / harness', 'GPT 6.2 on Vertesia context layer: ChatGPT vs. Vertesia agent', [hGpt[1], hGpt[0]], `${diff(hGpt[0], hGpt[1])} pt`, 'harness');
 
     const ticks = minAxis < 0 ? [minAxis, 0, 25, 50, 75, 100] : [0, 25, 50, 75, 100];
     html += `<div class="lrow laxis"><span></span><div class="ltrack">${ticks.map(v => `<span style="left:${pos(v).toFixed(2)}%">${v}</span>`).join('')}</div><span></span></div>`;
@@ -1670,7 +1731,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   document.querySelectorAll('[data-preset]').forEach(btn => {
     btn.onclick = () => {
       const presets = {
-        'retrieval-arch': ['mastra-pinecone-rag-opus-5.5-medium', 'mastra-workspace-pinecone-opus-5.5-medium', 'claude-code-opus-5.5-s3'],
+        'retrieval-arch': ['mastra-pinecone-rag-opus-5.5-medium', 'mastra-workspace-pinecone-opus-5.5-medium', 'mastra-vertesia-opus-5.5-medium'],
         'opus-layers': ['claude-code-opus-5.5-bedrock-kb-mcp', 'claude-code-opus-5.5-s3', 'studio-claude-opus-5.5-medium'],
         'cost-frontier': ['studio-deepseek-v4.1-flash-medium', 'studio-minimax-m4-medium', 'studio-gemini-4-neon-medium'],
         'open-weights': ['studio-minimax-m4-medium', 'studio-deepseek-v4.1-flash-medium', 'studio-kimi-k3-medium']
@@ -1753,13 +1814,14 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       let sub = '', delta = '';
       if (state.group === 'layer') {
         const agents = [...new Set(members.map(agentOf))];
-        sub = k === 'Vertesia context layer' ? 'Vertesia agent; only the model changes' : agents.join(', ');
+        sub = k === 'Vertesia context layer' && agents.length === 1 ? 'Vertesia agent; only the model changes' : agents.join(', ');
       } else if (k === 'Vertesia agent') {
         sub = `on the Vertesia context layer · ${new Set(members.map(s => s.model_label)).size} models, only the model changes`;
       } else {
         const mods = [...new Set(members.map(modelOf))];
         sub = `${mods.join(', ')} · ${[...new Set(members.map(layerShort))].join(' / ')}`;
-        const a = members.find(s => group(s) === 'alone'), w = members.find(s => group(s) === 'with');
+        const a = members.find(s => group(s) === 'alone') || members.find(s => layerCategory(s).key === 'rag');
+        const w = members.find(s => group(s) === 'with') || members.find(s => layerCategory(s).key === 'vertesia');
         if (a && w) {
           const d = (state.slice === 'overall' && state.metric === 'strict') ? (exactStrict(w) - exactStrict(a)) : (scoreOf(w) - scoreOf(a));
           delta = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} with Vertesia context layer`;
@@ -2598,7 +2660,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       $('#nsys').textContent = DATA.lb.n_systems;
       $('#nsys-fact').textContent = DATA.lb.n_systems;
       document.querySelectorAll('.nsys').forEach(e => e.textContent = DATA.lb.n_systems);
-      $('#nvert').textContent = DATA.lb.systems.filter(s => ['agent', 'with'].includes(group(s))).length;
+      $('#nvert').textContent = DATA.lb.systems.filter(s => ['vertesia', 'with'].includes(layerCategory(s).key)).length;
       if (DATA.lb.as_of) $('#asof').textContent = new Date(`${DATA.lb.as_of}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       $('#metric-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === state.metric));
       populateWorkspaceFilters();

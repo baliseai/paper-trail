@@ -212,6 +212,18 @@ BASELINES = [
                     "read_file, file_stat, grep) over the extracted raw folder tree. Zero write tools, zero manual "
                     "categorization.",
          time_limit_s=STUDIO_TIME_LIMIT_S),
+    dict(run="mastra-vertesia-opus-5.5-medium-v21", id="mastra-vertesia-opus-5.5-medium",
+         name="Mastra · Claude Opus 5.5 medium (Vertesia context layer)",
+         harness_label="Mastra",
+         harness_detail="Mastra Agent (@mastra/core + official @vertesia/client read-only context-layer tools), web search off",
+         test_method="API",
+         model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
+         content_system="Vertesia",
+         retrieval="Official @vertesia/client read-only context-layer tools (list_content_types, get_content_type, search_documents with hybrid + OpenSearch DSL/aggs, fetch_document)",
+         conditions="Same Mastra Agent (@mastra/core) and Claude Opus 5.5 (medium effort) as the Pinecone Serverless "
+                    "and Mastra Workspace baselines, connected to the exact same Vertesia context layer used by the "
+                    "Vertesia agent rows via four read-only schema, hybrid/structured search, and document-fetch tools.",
+         time_limit_s=STUDIO_TIME_LIMIT_S),
 ]
 
 # Anything matching these must never reach the public files.
@@ -484,7 +496,7 @@ def scan_public(text: str, where: str) -> None:
 def table(systems: list[dict]) -> str:
     def k(v):
         return "—" if v is None else f"{v / 1000:.0f}K" if v >= 10000 else f"{v / 1000:.1f}K"
-    lines = ["| # | Model | Agent / harness | Effort | Context layer | Run date | Strict (−1) | No penalty (0) | Hardest 11 (−1) | Held-out 125 (−1) | "
+    lines = ["| # | Model | Agent / harness | Effort | Content / context layer | Run date | Strict (−1) | No penalty (0) | Hardest 11 (−1) | Held-out 125 (−1) | "
              "C / P / W / N | Median s | Input tokens / q | Output tokens / q |",
              "|--:|---|---|:-:|---|:-:|--:|--:|--:|--:|:-:|--:|--:|--:|"]
     rank, prev = 0, None
