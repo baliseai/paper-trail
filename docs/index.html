@@ -758,11 +758,10 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   <div id="panel-table" class="ws-panel">
     <div class="presets" aria-label="Preset stack comparisons">
       <span class="plbl">Compare presets:</span>
-      <button class="preset-btn" type="button" data-preset="opus-layers">Opus 5.5 across context layers</button>
-      <button class="preset-btn" type="button" data-preset="mastra-pinecone">Mastra + Pinecone vs Vertesia</button>
-      <button class="preset-btn" type="button" data-preset="cost-frontier">Cost frontier ($0.03 vs $0.13 vs $0.58)</button>
+      <button class="preset-btn" type="button" data-preset="retrieval-arch">Vector RAG vs Workspace vs Raw S3</button>
+      <button class="preset-btn" type="button" data-preset="opus-layers">Context layers (Opus 5.5)</button>
+      <button class="preset-btn" type="button" data-preset="cost-frontier">Cost frontier ($0.03 · $0.13 · $0.58)</button>
       <button class="preset-btn" type="button" data-preset="open-weights">Open weights top 3</button>
-      <button class="preset-btn" type="button" data-preset="copilot-lift">Copilot Cowork: before vs after</button>
       <span class="muted" style="margin-left:auto;font-size:11.5px">Click any row for K1–K5 breakdown · click headers to sort</span>
     </div>
 
@@ -1671,11 +1670,10 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   document.querySelectorAll('[data-preset]').forEach(btn => {
     btn.onclick = () => {
       const presets = {
+        'retrieval-arch': ['mastra-pinecone-rag-opus-5.5-medium', 'mastra-workspace-pinecone-opus-5.5-medium', 'claude-code-opus-5.5-s3'],
         'opus-layers': ['claude-code-opus-5.5-bedrock-kb-mcp', 'claude-code-opus-5.5-s3', 'studio-claude-opus-5.5-medium'],
-        'mastra-pinecone': ['mastra-pinecone-rag-opus-5.5-medium', 'mastra-workspace-pinecone-opus-5.5-medium', 'studio-claude-opus-5.5-medium'],
         'cost-frontier': ['studio-deepseek-v4.1-flash-medium', 'studio-minimax-m4-medium', 'studio-gemini-4-neon-medium'],
-        'open-weights': ['studio-minimax-m4-medium', 'studio-mistral-large-4.0-medium', 'studio-deepseek-v4.1-flash-medium'],
-        'copilot-lift': ['copilot-cowork-alone', 'copilot-cowork-vertesia']
+        'open-weights': ['studio-minimax-m4-medium', 'studio-deepseek-v4.1-flash-medium', 'studio-kimi-k3-medium']
       };
       compared.length = 0;
       (presets[btn.dataset.preset] || []).forEach(id => {
