@@ -1,0 +1,27 @@
+{
+  "name": "paper-trail-mastra-pinecone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ingest": "tsx ingest.ts",
+    "run:rag": "tsx run_mastra_pinecone.ts --mode rag",
+    "run:workspace": "tsx run_mastra_pinecone.ts --mode workspace"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.121",
+    "@ai-sdk/openai": "^4.0.135",
+    "@mastra/core": "^1.89.0",
+    "@mastra/pinecone": "^1.1.5",
+    "@mastra/rag": "^2.8.3",
+    "@pinecone-database/pinecone": "latest",
+    "ai": "^7.1.6",
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

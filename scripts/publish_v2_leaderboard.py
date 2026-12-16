@@ -85,12 +85,15 @@ STUDIO_HARNESS = "Vertesia Agent System"
 # the page and the README tables show `harness_short` and `context_layer`.
 HARNESS_SHORT = {"Gemini Business": "Gemini Business", STUDIO_HARNESS: "Vertesia agent", "Claude.ai": "Claude.ai", "ChatGPT": "ChatGPT",
                  "Microsoft 365 Copilot Chat": "Copilot Chat", "Microsoft 365 Copilot Cowork": "Copilot Cowork",
-                 "OpenAI Responses API": "OpenAI Responses API", "Claude Code": "Claude Code"}
+                 "OpenAI Responses API": "OpenAI Responses API", "Claude Code": "Claude Code",
+                 "Mastra": "Mastra"}
 CONTEXT_LAYER = {"Google Drive": "Google Drive search", "Vertesia": "Vertesia context layer", ALONE_SP: "SharePoint search",
                  WITH_IDX: "SharePoint search + Vertesia context layer",
                  "OpenAI Vector Store": "OpenAI Vector Store",
                  "Amazon Bedrock Knowledge Base": "Bedrock Knowledge Base",
-                 "Amazon S3": "Amazon S3 (raw files)"}
+                 "Amazon S3": "Amazon S3 (raw files)",
+                 "Pinecone Serverless": "Pinecone Serverless",
+                 "Mastra Workspace + Pinecone": "Mastra Workspace + Pinecone"}
 RERUN_NOTE = ("{n} of the 150 answers are second attempts: the first had read an output file an earlier run left in "
               "the library, or stopped at a connector sign-in.")
 
@@ -182,6 +185,32 @@ BASELINES = [
          conditions="Exact 9,832-file raw folder tree synced to a private S3 bucket with zero pre-indexing or "
                     "pre-extracted text. Each question runs in a fresh empty temp directory wiped immediately "
                     "after completion.",
+         time_limit_s=STUDIO_TIME_LIMIT_S),
+    dict(run="mastra-pinecone-rag-opus-5.5-medium-v21", id="mastra-pinecone-rag-opus-5.5-medium",
+         name="Mastra · Claude Opus 5.5 medium (Pinecone Serverless)",
+         harness_label="Mastra",
+         harness_detail="Mastra Agent (@mastra/core + @mastra/rag createVectorQueryTool), web search off",
+         test_method="API",
+         model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
+         content_system="Pinecone Serverless",
+         retrieval="Mastra @mastra/rag createVectorQueryTool over Pinecone Serverless (391,421 vectors, text-embedding-3-small 1536-dim, recursive 1800/200 chunks, raw path metadata)",
+         conditions="Raw-only local text extraction (pdftotext + tesseract OCR for scanned PDFs and .jpg/.tif scans: "
+                    "9,819 of 9,832 files extracted, 13 blank/unreadable skipped), recursively chunked (1,800 chars, "
+                    "200 overlap) with raw path metadata only into Pinecone Serverless (391,421 vectors). Zero manual "
+                    "categorization or metadata edits.",
+         time_limit_s=STUDIO_TIME_LIMIT_S),
+    dict(run="mastra-workspace-pinecone-opus-5.5-medium-v21", id="mastra-workspace-pinecone-opus-5.5-medium",
+         name="Mastra · Claude Opus 5.5 medium (Mastra Workspace + Pinecone)",
+         harness_label="Mastra",
+         harness_detail="Mastra Workspace Agent (read-only LocalFilesystem + Pinecone vector search), web search off",
+         test_method="API",
+         model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
+         content_system="Mastra Workspace + Pinecone",
+         retrieval="Mastra Workspace read-only LocalFilesystem (list_files, read_file, file_stat, grep) + Pinecone Serverless vector search (391,421 vectors, text-embedding-3-small)",
+         conditions="Exact same 9,832-file raw extraction and 391,421-vector Pinecone Serverless index as the "
+                    "vector-only Mastra baseline, plus Mastra Workspace read-only filesystem tools (list_files, "
+                    "read_file, file_stat, grep) over the extracted raw folder tree. Zero write tools, zero manual "
+                    "categorization.",
          time_limit_s=STUDIO_TIME_LIMIT_S),
 ]
 
