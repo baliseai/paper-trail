@@ -137,7 +137,12 @@ def _start_mock_openai_server(doc_path: str) -> tuple[ThreadingHTTPServer, _Mock
                             },
                         }
                     ],
-                    "usage": {"prompt_tokens": 200, "completion_tokens": 40, "total_tokens": 240},
+                    "usage": {
+                        "prompt_tokens": 200,
+                        "completion_tokens": 40,
+                        "total_tokens": 240,
+                        "prompt_tokens_details": {"cached_tokens": 150},
+                    },
                 }
 
             payload = json.dumps(resp).encode("utf-8")
@@ -342,7 +347,10 @@ class StirrupMCPEndToEndTests(unittest.TestCase):
             self.assertIn(SAMPLE_DOC_PATH, ans["answer"])
             self.assertEqual(ans["sources"], [SAMPLE_DOC_PATH])
             self.assertEqual(ans["input_tokens"], 320)
+            self.assertEqual(ans["cached_input_tokens"], 150)
             self.assertEqual(ans["output_tokens"], 65)
+            self.assertEqual(ans["llm_calls"], 2)
+            self.assertEqual(ans["tool_calls"], 2)
         finally:
             http_server.shutdown()
             http_server.server_close()

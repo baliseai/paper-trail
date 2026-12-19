@@ -472,6 +472,26 @@ def _make_stirrup_components():
     }
 
 
+def _extract_cached_tokens_from_usage(usage: Any) -> int:
+    """Extract cached input token count from LiteLLM / OpenAI / Anthropic / Gemini usage objects."""
+    if usage is None:
+        return 0
+    if isinstance(usage, dict):
+        details = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
+        if isinstance(details, dict) and details.get("cached_tokens"):
+            return int(details["cached_tokens"])
+        if usage.get("cache_read_input_tokens"):
+            return int(usage["cache_read_input_tokens"])
+        return 0
+    details = getattr(usage, "prompt_tokens_details", None) or getattr(usage, "input_tokens_details", None)
+    if details is not None:
+        val = details.get("cached_tokens") if isinstance(details, dict) else getattr(details, "cached_tokens", None)
+        if val:
+            return int(val)
+    val = getattr(usage, "cache_read_input_tokens", None)
+    return int(val) if val else 0
+
+
 def build_llm_client(
     components: dict[str, Any],
     *,
@@ -482,6 +502,7 @@ def build_llm_client(
     context_window: int,
     base_url: str | None,
     api_key_env: str | None,
+    prompt_cache: bool = True,
 ) -> Any:
     reasoning_effort = None if (not effort or effort.lower() == "none") else effort
     api_key = os.environ.get(api_key_env) if api_key_env else None
@@ -489,15 +510,37 @@ def build_llm_client(
         raise ValueError(f"--api-key-env {api_key_env!r} was specified, but that env var is unset.")
 
     if client_kind == "litellm":
-        return components["LiteLLMClient"](
+        import stirrup.clients.litellm_client as lc_mod
+
+        extra_kwargs: dict[str, Any] = {}
+        if prompt_cache and ("anthropic" in model.lower() or "claude" in model.lower()):
+            # Enable Anthropic prompt caching breakpoints via LiteLLM
+            extra_kwargs["cache_control_injection_points"] = [
+                {"location": "message", "role": "system"},
+                {"location": "message", "index": -1},
+            ]
+
+        client = components["LiteLLMClient"](
             model_slug=model,
             max_tokens=max_tokens,
             context_window_tokens=context_window,
             reasoning_effort=reasoning_effort,
             api_key=api_key,
+            kwargs=extra_kwargs or None,
         )
+        client._pt_cached_input_tokens = 0
+        orig_acompletion = lc_mod.acompletion
+
+        async def _tracked_acompletion(*a: Any, **kw: Any) -> Any:
+            resp = await orig_acompletion(*a, **kw)
+            usage = resp.get("usage") if isinstance(resp, dict) else getattr(resp, "usage", None)
+            client._pt_cached_input_tokens += _extract_cached_tokens_from_usage(usage)
+            return resp
+
+        lc_mod.acompletion = _tracked_acompletion
+        return client
     if client_kind == "chat-completions":
-        return components["ChatCompletionsClient"](
+        client = components["ChatCompletionsClient"](
             model=model,
             max_tokens=max_tokens,
             context_window_tokens=context_window,
@@ -505,8 +548,18 @@ def build_llm_client(
             api_key=api_key,
             reasoning_effort=reasoning_effort,
         )
+        client._pt_cached_input_tokens = 0
+        orig_create = client._client.chat.completions.create
+
+        async def _tracked_create(*a: Any, **kw: Any) -> Any:
+            resp = await orig_create(*a, **kw)
+            client._pt_cached_input_tokens += _extract_cached_tokens_from_usage(getattr(resp, "usage", None))
+            return resp
+
+        client._client.chat.completions.create = _tracked_create
+        return client
     if client_kind == "open-responses":
-        return components["OpenResponsesClient"](
+        client = components["OpenResponsesClient"](
             model=model,
             max_tokens=max_tokens,
             context_window_tokens=context_window,
@@ -514,32 +567,46 @@ def build_llm_client(
             api_key=api_key,
             reasoning_effort=reasoning_effort,
         )
+        client._pt_cached_input_tokens = 0
+        orig_create = client._client.responses.create
+
+        async def _tracked_resp_create(*a: Any, **kw: Any) -> Any:
+            resp = await orig_create(*a, **kw)
+            client._pt_cached_input_tokens += _extract_cached_tokens_from_usage(getattr(resp, "usage", None))
+            return resp
+
+        client._client.responses.create = _tracked_resp_create
+        return client
     raise ValueError(f"Unsupported --client {client_kind!r}")
 
 
-def extract_token_usage(metadata: Any) -> tuple[int | None, int | None]:
-    """Sum Stirrup TokenUsage entries (single object or list) into (input_tokens, output_tokens)."""
+def extract_token_usage(metadata: Any) -> tuple[int | None, int | None, int | None]:
+    """Sum Stirrup TokenUsage entries (single object or list) into (input, output, reasoning)."""
     if not isinstance(metadata, dict):
-        return None, None
+        return None, None, None
     raw = metadata.get("token_usage")
     if raw is None:
-        return None, None
+        return None, None, None
     items = raw if isinstance(raw, list) else [raw]
     if not items:
-        return None, None
+        return None, None, None
     total_in = 0
     total_out = 0
+    total_reason = 0
     found = False
     for item in items:
         if hasattr(item, "input") and hasattr(item, "output"):
             total_in += int(item.input)
             total_out += int(item.output)
+            total_reason += int(getattr(item, "reasoning", 0) or 0)
             found = True
         elif isinstance(item, dict) and "input" in item:
             total_in += int(item.get("input") or 0)
-            total_out += int(item.get("answer") or 0) + int(item.get("reasoning") or 0)
+            r = int(item.get("reasoning") or 0)
+            total_out += int(item.get("answer") or 0) + r
+            total_reason += r
             found = True
-    return (total_in, total_out) if found else (None, None)
+    return (total_in, total_out, total_reason) if found else (None, None, None)
 
 
 def fallback_answer_from_history(message_history: list[list[Any]], assistant_cls: type, joined_text_fn) -> str:
@@ -638,14 +705,29 @@ async def answer_question_async(
     valid_paths = load_valid_document_paths(documents_path)
     sources = extract_sources(raw_sources, answer_text, valid_paths)
 
-    input_tokens, output_tokens = extract_token_usage(metadata)
+    input_tokens, output_tokens, reasoning_tokens = extract_token_usage(metadata)
+    cached_input_tokens = getattr(client, "_pt_cached_input_tokens", None)
+    assistant_cls = components["AssistantMessage"]
+    llm_calls = sum(1 for group in history for msg in group if isinstance(msg, assistant_cls))
+    tool_calls = sum(
+        len(v)
+        for k, v in (metadata.items() if isinstance(metadata, dict) else [])
+        if not k.startswith("_") and k != "token_usage" and isinstance(v, list)
+    )
 
-    return {
+    out: dict[str, Any] = {
         "answer": answer_text,
         "sources": sources,
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
+        "llm_calls": llm_calls,
+        "tool_calls": tool_calls,
     }
+    if cached_input_tokens is not None:
+        out["cached_input_tokens"] = int(cached_input_tokens)
+    if reasoning_tokens is not None:
+        out["reasoning_tokens"] = int(reasoning_tokens)
+    return out
 
 
 async def list_tools_async(
@@ -718,6 +800,12 @@ def add_harness_args(ap: argparse.ArgumentParser, *, require_model: bool) -> Non
     ap.add_argument("--oauth-token-file", help="Optional OAuth 2.0 token JSON file to auto-refresh before each question")
     ap.add_argument("--oauth-token-env", help="Env var name to populate from --oauth-token-file (e.g. VERTESIA_MCP_TOKEN)")
     ap.add_argument("--oauth-token-url", help="Optional OAuth 2.0 token endpoint URL (if not stored in token JSON)")
+    ap.add_argument(
+        "--prompt-cache",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable Anthropic prompt-cache breakpoints via LiteLLM and track cached_input_tokens (default: on)",
+    )
     ap.add_argument("--extra-instructions", help="Optional backend-specific read-only usage hint appended to system prompt")
     ap.add_argument("--verbose", action="store_true", help="Print per-turn Stirrup progress to stderr")
 
@@ -772,6 +860,7 @@ def cmd_worker(args: argparse.Namespace) -> int:
         context_window=args.context_window,
         base_url=args.base_url,
         api_key_env=args.api_key_env,
+        prompt_cache=args.prompt_cache,
     )
     result = asyncio.run(
         answer_question_async(
@@ -821,6 +910,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         "--shell-timeout",
         str(args.shell_timeout),
         "--code-exec" if args.code_exec else "--no-code-exec",
+        "--prompt-cache" if args.prompt_cache else "--no-prompt-cache",
     ]
     if args.mcp_config:
         worker_argv += ["--mcp-config", str(Path(args.mcp_config).resolve())]

@@ -135,6 +135,10 @@ def run_one(question, argv, time_limit):
     for field in ("input_tokens", "output_tokens"):
         value = result.get(field)
         record[field] = value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+    for field in ("cached_input_tokens", "reasoning_tokens", "llm_calls", "tool_calls"):
+        value = result.get(field)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            record[field] = int(value)
     return record
 
 
