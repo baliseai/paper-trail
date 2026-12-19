@@ -10,9 +10,13 @@
 <meta property="og:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world knowledge questions and tasks over 9,832 documents.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://baliseresearch.com/paper-trail/">
+<meta property="og:image" content="https://baliseresearch.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Paper Trail: A Benchmark for Context Layers, Content Systems, and Enterprise Agents">
 <meta name="twitter:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world knowledge questions and tasks over 9,832 documents.">
+<meta name="twitter:image" content="https://baliseresearch.com/og-image.png">
 <meta name="theme-color" content="#f8f5ec">
 <script>
 (function(){
@@ -29,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
-/* Balise Forest editorial palette — light & dark themes, unified across baliseresearch.com & /paper-trail/ */
+/* Balise Forest editorial palette: light & dark themes, unified across baliseresearch.com & /paper-trail/ */
 :root{
   --bg:#f8f5ec; --surface:#fffdf6; --ink:#1c332d; --evergreen:#0f3128; --muted:#5f6a64; --line:#d2cec3; --soft:#f1ede1;
   --pill-on:#fffdf6; --pill-shadow:0 1px 2px rgba(20,23,31,.08);
@@ -40,6 +44,7 @@
   --rwpill-fg:#ffffff;
   --seg-new:#0f3128; --seg-write:#2a5044; --seg-read:#c7d4cd; --seg-out:#1c332d;
   --cl-vertesia:#1b6e53; --cl-with:#c97b2b; --cl-s3:#256894; --cl-rag:#a23b2a; --cl-native:#6d7873;
+  --bar-vertesia:#256894; --bar-s3:#c97b2b; --bar-aws:#a84f31; --bar-other:#6d7873;
   --c-gemini:#256894; --c-claude:#a84f31; --c-gpt:#197254; --c-muse:#7b4b94; --c-qwen:#0e7490; --c-mistral:#c25927; --c-deepseek:#3b5bdb; --c-kimi:#4d7c0f; --c-glm:#a16207; --c-grok:#b43b52; --c-amazon:#8c5828;
   --c-fam-0:#256894; --c-fam-1:#a84f31; --c-fam-2:#197254; --c-fam-3:#7b4b94; --c-fam-4:#c25927; --c-fam-5:#0e7490; --c-fam-6:#b43b52; --c-fam-7:#3b5bdb;
   --c-sp:#6d7873; --c-with:#d08422;
@@ -64,6 +69,7 @@
   --rwpill-fg:#111614;
   --seg-new:#eea23f; --seg-write:#c98532; --seg-read:#4a6358; --seg-out:#f6f3e9;
   --cl-vertesia:#5fd499; --cl-with:#eea23f; --cl-s3:#64b5f6; --cl-rag:#f4897a; --cl-native:#9ba6a0;
+  --bar-vertesia:#64b5f6; --bar-s3:#eea23f; --bar-aws:#e08b67; --bar-other:#8a9690;
   --c-gemini:#64b5f6; --c-claude:#eb916b; --c-gpt:#4fd1a1; --c-muse:#c792ea; --c-qwen:#5ccfe6; --c-mistral:#ff9e64; --c-deepseek:#82aaff; --c-kimi:#b8e278; --c-glm:#f6c453; --c-grok:#f27b88; --c-amazon:#deb887;
   --c-fam-0:#64b5f6; --c-fam-1:#eb916b; --c-fam-2:#4fd1a1; --c-fam-3:#c792ea; --c-fam-4:#ff9e64; --c-fam-5:#5ccfe6; --c-fam-6:#f27b88; --c-fam-7:#82aaff;
   --c-sp:#94a39c; --c-with:#eea23f;
@@ -84,6 +90,7 @@
   --rwpill-fg:#111614;
   --seg-new:#eea23f; --seg-write:#c98532; --seg-read:#4a6358; --seg-out:#f6f3e9;
   --cl-vertesia:#5fd499; --cl-with:#eea23f; --cl-s3:#64b5f6; --cl-rag:#f4897a; --cl-native:#9ba6a0;
+  --bar-vertesia:#64b5f6; --bar-s3:#eea23f; --bar-aws:#e08b67; --bar-other:#8a9690;
   --c-gemini:#64b5f6; --c-claude:#eb916b; --c-gpt:#4fd1a1; --c-muse:#c792ea; --c-qwen:#5ccfe6; --c-mistral:#ff9e64; --c-deepseek:#82aaff; --c-kimi:#b8e278; --c-glm:#f6c453; --c-grok:#f27b88; --c-amazon:#deb887;
   --c-fam-0:#64b5f6; --c-fam-1:#eb916b; --c-fam-2:#4fd1a1; --c-fam-3:#c792ea; --c-fam-4:#ff9e64; --c-fam-5:#5ccfe6; --c-fam-6:#f27b88; --c-fam-7:#82aaff;
   --c-sp:#94a39c; --c-with:#eea23f;
@@ -105,7 +112,13 @@ p{margin:0}
 a{color:var(--clay)}
 a:hover{color:var(--evergreen)}
 code,.mono{font-family:var(--f-mono);font-size:.86em}
-.eyebrow{font:700 11px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--clay)}
+.eyebrow{font:700 11px/1.35 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--clay);display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+.ey-item{white-space:nowrap}
+.ey-item + .ey-item::before{content:"·";margin:0 7px;opacity:.7}
+@media (max-width:480px){
+  .eyebrow{font-size:10px;letter-spacing:.09em;gap:3px 10px}
+  .ey-item + .ey-item::before{display:none}
+}
 .muted{color:var(--muted)}
 .num{font-variant-numeric:tabular-nums}
 button,select,input{font:inherit;color:inherit}
@@ -114,17 +127,22 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 ::selection{background:color-mix(in srgb,var(--gold) 42%,transparent)}
 
-/* Balise Research brand strip */
+/* Balise Research brand strip (unified with homepage) */
 .brandbar{border-bottom:1px solid var(--line);background:var(--bg)}
-.brandbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:11px;font-size:13px}
-.brandlink{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--evergreen);font:700 17px/1 var(--f-display);letter-spacing:-.02em;flex:none;white-space:nowrap}
+.brandbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:12px;font-size:13.5px}
+.brandlink{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--evergreen);font:700 18px/1 var(--f-display);letter-spacing:-.02em;flex:none;white-space:nowrap}
 .brandlink svg rect{fill:var(--logo-bg);stroke:var(--logo-stroke);stroke-width:4}
-.brand-sub{font:700 10px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--clay);padding:3px 6px;border-radius:4px;background:var(--clay-soft)}
-.brand-crumbs{display:flex;align-items:center;gap:14px;color:var(--muted);white-space:nowrap}
-.brand-crumbs a{color:var(--muted);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
-.brand-crumbs a:hover{color:var(--evergreen)}
+.brand-sub{font:700 10px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--clay);padding:4px 7px;border-radius:4px;background:var(--clay-soft)}
+.brand-crumbs{display:flex;align-items:center;gap:4px;color:var(--muted);white-space:nowrap}
+.brand-crumbs a{color:var(--muted);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:4px;font:500 13.5px/1 var(--f-body);transition:background .15s,color .15s}
+.brand-crumbs a:hover{color:var(--evergreen);background:var(--soft)}
+.brand-crumbs a[aria-current="page"]{color:var(--evergreen);font-weight:600}
+.brand-crumbs a.nav-cta{background:var(--accent,var(--evergreen));color:var(--accent-ink,#f8f5ec);border:0;font-weight:600;padding:7px 12px;border-radius:5px;transition:filter .15s,background .15s}
+.brand-crumbs a.nav-cta:hover{background:var(--accent-hover,var(--evergreen));filter:brightness(1.06);color:var(--accent-ink,#f8f5ec)}
+:root[data-theme="dark"] .brand-crumbs a.nav-cta{background:var(--gold);color:#111614}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand-crumbs a.nav-cta{background:var(--gold);color:#111614}}
 .ico{width:15px;height:15px;flex:none;vertical-align:-2px}
-.theme-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:var(--r-ctrl);width:28px;height:28px;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .15s,color .15s,border-color .15s}
+.theme-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:var(--r-ctrl);width:28px;height:28px;padding:0;margin-left:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .15s,color .15s,border-color .15s}
 .theme-btn:hover{color:var(--evergreen);background:var(--soft);border-color:color-mix(in srgb,var(--ink) 26%,var(--line))}
 .theme-btn .ico-sun{display:none;color:var(--gold)}
 :root[data-theme="dark"] .theme-btn .ico-moon{display:none}
@@ -149,24 +167,35 @@ html{scroll-behavior:smooth}
 .resource-links a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:2px 0;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
 .resource-links a:hover{color:var(--evergreen);border-bottom-color:var(--evergreen)}
 
-/* Key findings hero card */
-.findings-card{background:var(--surface);border:1px solid var(--line);border-top:2.5px solid var(--accent);border-radius:var(--r-card);padding:18px 20px 16px;box-shadow:var(--shadow);display:grid;gap:12px}
-.findings-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.findings-head span{font:700 10.5px/1 var(--f-mono);letter-spacing:.11em;text-transform:uppercase;color:var(--clay)}
-.findings-head small{font:500 11.5px/1 var(--f-mono);color:var(--muted)}
-.fitem{padding-top:11px;border-top:1px solid var(--line);display:grid;gap:3px}
-.fitem:first-of-type{padding-top:8px}
-.fitem-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.fitem b{font:600 22px/1.1 var(--f-display);color:var(--evergreen);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.fitem b.good{color:var(--ok)}
-.fitem .fk{font:600 11px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.fitem p{font-size:12.5px;line-height:1.45;color:var(--muted)}
-.fitem p strong{color:var(--ink);font-weight:600}
+/* Hero 8-row Context layers chart card (Opus 5.5 fixed) */
+.hero-chart{background:var(--surface);border:1px solid var(--line);border-top:2.5px solid var(--accent);border-radius:var(--r-card);padding:16px 18px 13px;box-shadow:var(--shadow);display:grid;gap:10px}
+.hc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hc-head span{font:700 10.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--clay)}
+.hc-head small{font:500 11px/1 var(--f-mono);color:var(--muted)}
+.hc-rows{display:grid;gap:6px;padding-top:4px;border-top:1px solid var(--line)}
+.hc-row{display:grid;grid-template-columns:minmax(0,158px) minmax(0,1fr) 36px;gap:9px;align-items:center;background:transparent;border:0;padding:3px 4px;margin:0 -4px;border-radius:4px;cursor:pointer;text-align:left;transition:background .12s}
+.hc-row:hover{background:var(--soft)}
+.hc-lbl{min-width:0;line-height:1.2}
+.hc-lbl b{display:block;font:600 12.5px/1.2 var(--f-body);color:var(--evergreen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-lbl small{display:block;font:400 10.5px/1.2 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-track{height:10px;border-radius:3px;background:var(--soft);overflow:hidden}
+.hc-fill{display:block;height:100%;border-radius:3px}
+.hc-val{font:600 12px/1 var(--f-mono);color:var(--evergreen);text-align:right;font-variant-numeric:tabular-nums}
+.hc-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.hc-foot a{font-weight:600;text-decoration:none;white-space:nowrap}
+.hc-foot a:hover{text-decoration:underline}
+.gov-line{font-size:12.5px;line-height:1.45;color:var(--muted)}
+.gov-line a{white-space:nowrap}
+@media (max-width:480px){
+  .hc-row{grid-template-columns:minmax(0,132px) minmax(0,1fr) 34px;gap:7px}
+}
 
-/* Corpus metadata strip */
-.corpus-strip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);font-size:12.5px;color:var(--muted)}
-.corpus-strip span{display:inline-flex;align-items:baseline;gap:6px}
-.corpus-strip b{font:600 13px/1 var(--f-mono);color:var(--evergreen);font-variant-numeric:tabular-nums}
+/* Corpus metadata strip (4-column single row >= 1000px) */
+.corpus-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;align-items:center;padding:11px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);font-size:12.5px;color:var(--muted)}
+.corpus-strip span{display:flex;align-items:baseline;gap:5px;min-width:0;line-height:1.35}
+.corpus-strip b{font:600 13px/1 var(--f-mono);color:var(--evergreen);font-variant-numeric:tabular-nums;flex:none}
+@media (max-width:999px){.corpus-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.corpus-strip{grid-template-columns:minmax(0,1fr);gap:6px}}
 
 /* Sticky section nav (6 focused sections) */
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -222,6 +251,9 @@ section + section{border-top:1px solid var(--line)}
 .search{width:100%;max-width:340px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-ctrl);padding:7px 11px;font-size:13px;color:var(--ink)}
 .search::placeholder{color:var(--muted);opacity:.8}
 .search.compact{max-width:205px;padding:5.5px 10px;font-size:12.5px}
+.filter-drawer{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:11px 13px;display:grid;gap:10px}
+.fbadge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 10.5px/1 var(--f-mono)}
+.btn.sm[aria-expanded="true"]{background:var(--soft);border-color:color-mix(in srgb,var(--ink) 28%,var(--line))}
 
 /* Compact 1-line methodology & info strip */
 .meta-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-ctrl);background:var(--surface);font-size:12px;color:var(--muted);line-height:1.4}
@@ -237,20 +269,20 @@ section + section{border-top:1px solid var(--line)}
 
 /* Controlled comparisons: directional dot-tracks on 0-100 scale */
 .layers{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:10px 22px 6px;box-shadow:var(--shadow)}
-.lrow{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) 64px;gap:8px 18px;align-items:center;padding:11px 0}
+.lrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr) 68px;gap:8px 18px;align-items:center;padding:11px 0}
 .lrow.g{border-top:1px solid var(--line)}
 .llbl b{display:block;font:600 15px/1.3 var(--f-display);color:var(--evergreen)}
-.llbl span{font-size:12.5px;line-height:1.4;color:var(--muted)}
-.ltrack{position:relative;height:26px;margin:0 46px 0 44px}
-.ltrack::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;border-radius:1px;background:var(--line)}
-.lspan{position:absolute;top:10px;height:6px;border-radius:3px;background:var(--accent);opacity:var(--lspan-op)}
-.ldot{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.llbl span{display:block;font-size:12.5px;line-height:1.4;color:var(--muted);text-wrap:balance}
+.ltrack{position:relative;height:26px;margin:0 48px 0 46px}
+.ltrack::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;border-radius:1px;background:var(--line);z-index:0}
+.lspan{position:absolute;top:10px;height:6px;border-radius:3px;background:var(--accent);opacity:var(--lspan-op);z-index:1}
+.ldot{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);z-index:2}
 .ldot.sm{top:8px;width:10px;height:10px;margin-left:-5px}
 .ldot.hollow{background:var(--surface);border:2.5px solid var(--muted)}
 .ldot.mid{top:8px;width:10px;height:10px;margin-left:-5px;background:var(--clay);border:2px solid var(--surface)}
-.lval{position:absolute;top:4px;font:600 12px/18px var(--f-mono);color:var(--ink);white-space:nowrap}
-.lval.l{transform:translateX(calc(-100% - 11px))}
-.lval.r{transform:translateX(11px)}
+.lval{position:absolute;top:4px;font:600 12px/18px var(--f-mono);color:var(--ink);white-space:nowrap;background:var(--surface);padding:0 4px;border-radius:3px;z-index:3}
+.lval.l{transform:translateX(calc(-100% - 8px))}
+.lval.r{transform:translateX(8px)}
 .ldelta{font:600 15.5px var(--f-display);text-align:right;font-variant-numeric:tabular-nums;color:var(--ok);white-space:nowrap}
 .ldelta.soft{color:var(--evergreen)}
 .laxis{padding:0 0 8px}
@@ -343,10 +375,9 @@ td.r,th.r{text-align:right}
 .sys b{font-weight:600;color:var(--evergreen)}
 .sys small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35}
 .sys.n{min-width:128px;max-width:178px}
-.sys.hc{min-width:108px;max-width:165px}
-.lb .hc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
+.sys.hc{min-width:104px;max-width:155px}
+.lb .hc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.3}
 .lb .hc-tags .tag{margin:0}
-.lb .hc-tags small{flex-basis:100%}
 .layer-cell{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.3;color:var(--ink);max-width:175px}
 .layer-dot{width:8px;height:8px;border-radius:999px;flex:none}
 .mob-meta{display:none;font:500 11px/1.35 var(--f-mono);color:var(--muted);margin-top:4px}
@@ -359,6 +390,9 @@ td.r,th.r{text-align:right}
 .tag.eff{background:var(--soft);color:var(--muted);margin-left:5px;font-weight:500}
 .tag.open{background:var(--accent-soft);color:var(--accent);margin-left:5px;font-weight:600;font-size:10px;padding:2px 6px}
 .tag.pareto{background:var(--gold-soft);color:var(--evergreen);font-weight:700;font-size:10px;padding:2px 6px}
+.tag.prov-balise{background:var(--soft);color:var(--muted);font-weight:600;font-size:10.5px;padding:3px 6px;margin:0}
+.tag.prov-self{background:var(--part-soft);color:var(--part);font-weight:600;font-size:10.5px;padding:3px 6px;margin:0}
+.tag.bcnt{background:var(--soft);color:var(--muted);font-family:var(--f-mono);font-size:10px;padding:2px 5px;margin-left:4px;font-weight:500}
 .lb .rel-mini{display:inline-flex;align-items:center;margin-top:4px;padding:1.5px 6px;border-radius:4px;font:600 10px/1.35 var(--f-mono);background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 22%,transparent);text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s}
 .lb .rel-mini:hover{background:color-mix(in srgb,var(--ok-soft) 72%,var(--ok) 12%);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
 .lb tr.grp-row td{background:var(--soft);padding:8px 11px;border-bottom:1px solid var(--line);cursor:default}
@@ -524,6 +558,13 @@ tr.open .caret{transform:rotate(90deg)}
 /* Rules, Run it, Cite */
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:820px){.rules{grid-template-columns:minmax(0,1fr)}}
+.compare-bench{margin-top:28px;display:grid;gap:12px}
+.compare-bench h3{font-size:20px}
+.cmp-bench-tbl th{padding:10px 12px;font-size:11px;background:var(--soft)}
+.cmp-bench-tbl td{padding:10px 12px;font-size:13.5px;line-height:1.48;vertical-align:top}
+.cmp-bench-tbl tr.pt-row td{background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--evergreen)}
+.cmp-bench-tbl tr.pt-row td b{font-weight:700}
+.compare-close{font-size:14.5px;line-height:1.55;color:var(--ink);max-width:74ch}
 .rubric{display:grid;gap:10px}
 .rubric div{display:grid;grid-template-columns:100px 38px minmax(0,1fr);gap:10px;align-items:baseline;font-size:13.5px}
 .rubric .pts{font:600 13.5px var(--f-mono);text-align:right;color:var(--evergreen)}
@@ -549,27 +590,30 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctrl
 .note-card h3{font-size:16.5px;line-height:1.28}
 .note-card p{font-size:13px;color:var(--muted);line-height:1.5}
 .note-more{font:600 12.5px/1 var(--f-body);color:var(--clay);margin-top:2px}
-footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;gap:6px;border-top:1px solid var(--line);margin-top:20px}
+footer{padding-block:34px 48px;color:var(--muted);font-size:13.5px;display:grid;gap:10px;border-top:1px solid var(--line);margin-top:20px}
+footer .frow{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}
+footer .flinks{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--evergreen)}
+footer .fcopy a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
 
-/* Mobile ergonomics — 2-line leaderboard rows preserve Agent/Context/Hard11/Median/Cost */
+/* Mobile ergonomics: 2-line leaderboard rows & clean 390px header wrap */
 @media (max-width:680px){
   .wrap{padding-left:16px;padding-right:16px}
-  .brandbar-in{padding-block:9px}
-  .brand-crumbs{gap:10px;font-size:12px}
+  .brandbar-in{flex-wrap:wrap;row-gap:6px;padding-block:9px}
+  .brand-crumbs{width:100%;justify-content:space-between;gap:4px;flex-wrap:nowrap}
+  .brand-crumbs a{padding:5px 6px;font-size:13px}
+  .brand-crumbs a.nav-cta{padding:5px 9px}
   .hide-sm{display:none!important}
   .hero{padding-block:24px 20px}
   section{padding-block:34px 30px}
   .filterbar{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .search.compact{grid-column:1/-1;max-width:none;width:100%}
+  .search.compact{max-width:none;flex:1 1 160px}
   .fselect{width:100%;justify-content:space-between}
   .fselect select{min-width:0;max-width:100%;text-overflow:ellipsis}
   #qfilters,#dfilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
-  .lb th:nth-child(3),.lb td:nth-child(3),
-  .lb th:nth-child(4),.lb td:nth-child(4),
-  .lb th:nth-child(6),.lb td:nth-child(6),
-  .lb th:nth-child(7),.lb td:nth-child(7),
-  .lb th:nth-child(8),.lb td:nth-child(8),
-  .lb th:nth-child(9),.lb td:nth-child(9){display:none}
+  .lb .col-agent,.lb .col-layer,.lb .col-cpwn,.lb .col-h11,.lb .col-med,.lb .col-cost,.lb .col-runby{display:none}
   .lb .grp-row td,.lb .detail-row td{display:table-cell!important}
   .lb .mob-meta{display:block}
   .lb .sys.n{min-width:0;max-width:none}
@@ -578,12 +622,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   .lb .score-td{text-align:right}
   .lb .score b{font-size:15px}
   .lb .stack{display:none}
-  .lb th:nth-child(5){text-align:right}
+  .lb th.col-score{text-align:right}
   .kbar-row{grid-template-columns:120px minmax(0,1fr) 38px;gap:6px;font-size:11.5px}
 }
-@media (max-width:440px){
-  .brand-crumbs{gap:8px!important}
-  .brand-crumbs .hide-xs{display:none}
+@media (max-width:420px){
+  .brand-crumbs .hide-xs{display:none!important}
 }
 </style>
 </head>
@@ -591,7 +634,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
 <div class="brandbar"><div class="wrap brandbar-in">
   <a class="brandlink" href="https://baliseresearch.com/">
-    <svg width="26" height="26" viewBox="0 0 128 128" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 128 128" aria-hidden="true">
       <rect width="128" height="128" rx="26" fill="#0f3128"/>
       <path d="M28 41.5 C50 40.6 74 39.6 100 38.5 L99.5 57 C74 58.1 50 59.1 28.5 60 Z" fill="#f8f5ec" stroke="#f8f5ec" stroke-width="3" stroke-linejoin="round"/>
       <path d="M28 70 C52 69.2 76 68.3 100.5 67 L100 85.5 C76 86.8 52 87.7 28.5 88.5 Z" fill="#eea23f" stroke="#eea23f" stroke-width="3" stroke-linejoin="round"/>
@@ -599,11 +642,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     Balise <span class="brand-sub">Research</span>
   </a>
   <div class="brand-crumbs">
-    <a href="https://baliseresearch.com/">All research</a>
+    <a href="https://baliseresearch.com/paper-trail/" aria-current="page">Paper Trail</a>
     <a href="https://baliseresearch.com/blog/">Research notes</a>
-    <a class="hide-sm" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit</a>
-    <a href="https://github.com/baliseai/paper-trail" aria-label="GitHub"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="hide-xs">GitHub</span></a>
-    <a class="hide-sm" href="https://huggingface.co/datasets/baliseai/paper-trail"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9.2" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M5.2 15.5c-.8.7-.9 1.9-.2 2.6.7.7 1.9.6 2.6-.2M18.8 15.5c.8.7.9 1.9.2 2.6-.7.7-1.9.6-2.6-.2"/></svg>Hugging Face</a>
+    <a class="hide-xs" href="https://baliseresearch.com/#about">About</a>
+    <a class="hide-sm" href="https://github.com/baliseai/paper-trail" aria-label="GitHub"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+    <a class="nav-cta" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit</a>
     <button class="theme-btn" id="theme-toggle" type="button" data-track="pt_theme_toggle" aria-label="Toggle color theme" title="Toggle color theme">
       <svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -615,14 +658,14 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   <header class="hero">
     <div class="hero-top">
       <div class="hero-copy">
-        <p class="eyebrow">Balise Research · Context Layer Benchmark · v2.1.0</p>
+        <p class="eyebrow"><span class="ey-item">Balise Research</span><span class="ey-item">Context Layer Benchmark</span><span class="ey-item">v2.1.0</span></p>
         <h1>Paper Trail</h1>
-        <p class="lede-lead"><b>A full-stack benchmark for enterprise document work</b> — 150 real knowledge questions over 9,832 raw agreements, audits, contracts, policies, and scans.</p>
-        <p class="lede">Every run starts from the untouched folder tree, names all three layers — <b>content / context layer</b> (content repositories, object stores, vector RAG, workspaces, or structured context layers), <b>agent harness</b>, and <b>model</b> — and is blind-graded under a strict <b>−1 wrong-answer penalty</b>.</p>
+        <p class="lede-lead">The benchmark for enterprise context layers. 150 document tasks, 9,832 real records, every result scored as a full stack.</p>
+        <p class="lede">Most benchmarks hand the model its context. Paper Trail makes the system find it: 9,832 real records, filed the way working archives end up, and 150 tasks that need every matching file.</p>
         <div class="cta-stack">
           <div class="links">
             <a class="btn primary" data-track="pt_hero_leaderboard" href="#leaderboard">Explore leaderboard<svg class="ico btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
-            <a class="btn hide-sm" data-track="pt_hero_submit" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit a run</a>
+            <a class="btn" data-track="pt_hero_submit" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit a run</a>
           </div>
           <div class="resource-links">
             <a data-track="pt_hero_pdf" href="paper-trail-v2.1.pdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Paper (PDF)</a>
@@ -632,73 +675,58 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         </div>
       </div>
 
-      <aside class="findings-card" aria-label="Headline benchmark findings">
-        <div class="findings-head">
-          <span>Headline findings</span>
-          <small>150 questions · Strict (−1) · max 100</small>
+      <aside class="hero-chart" aria-label="Context layers on Claude Opus 5.5 fixed">
+        <div class="hc-head">
+          <span>Context layers · Claude Opus 5.5 fixed</span>
+          <small>Strict (−1) / 100</small>
         </div>
-        <div class="fitem">
-          <div class="fitem-top"><b class="good" id="kf-lift">+39 to +86 pts</b><span class="fk">Context layer lift</span></div>
-          <p id="kf-lift-desc">Same assistant, same model, same library — moving from native SharePoint search to a structured context layer.</p>
+        <div class="hc-rows" id="hero-chart-rows">
+          <button type="button" class="hc-row" data-jump-sys="studio-claude-opus-5.5-medium"><span class="hc-lbl"><b>Vertesia context layer</b><small>Vertesia agent</small></span><span class="hc-track"><i class="hc-fill" style="width:96.7%;background:var(--bar-vertesia)"></i></span><span class="hc-val">96.7</span></button>
+          <button type="button" class="hc-row" data-jump-sys="mastra-vertesia-opus-5.5-medium"><span class="hc-lbl"><b>Vertesia context layer</b><small>Mastra</small></span><span class="hc-track"><i class="hc-fill" style="width:93%;background:var(--bar-vertesia)"></i></span><span class="hc-val">93</span></button>
+          <button type="button" class="hc-row" data-jump-sys="claude-code-opus-5.5-s3"><span class="hc-lbl"><b>Amazon S3 (raw files)</b><small>Claude Code</small></span><span class="hc-track"><i class="hc-fill" style="width:77.3%;background:var(--bar-s3)"></i></span><span class="hc-val">77.3</span></button>
+          <button type="button" class="hc-row" data-jump-sys="mastra-workspace-pinecone-opus-5.5-medium"><span class="hc-lbl"><b>Workspace + Pinecone</b><small>Mastra</small></span><span class="hc-track"><i class="hc-fill" style="width:65%;background:var(--bar-other)"></i></span><span class="hc-val">65</span></button>
+          <button type="button" class="hc-row" data-jump-sys="mastra-pinecone-rag-opus-5.5-medium"><span class="hc-lbl"><b>Pinecone Serverless</b><small>Mastra</small></span><span class="hc-track"><i class="hc-fill" style="width:46.3%;background:var(--bar-other)"></i></span><span class="hc-val">46.3</span></button>
+          <button type="button" class="hc-row" data-jump-sys="claude-alone"><span class="hc-lbl"><b>SharePoint search</b><small>Claude.ai</small></span><span class="hc-track"><i class="hc-fill" style="width:42.3%;background:var(--bar-other)"></i></span><span class="hc-val">42.3</span></button>
+          <button type="button" class="hc-row" data-jump-sys="claude-code-opus-5.5-aws-context-mcp"><span class="hc-lbl"><b>AWS Context</b><small>Claude Code</small></span><span class="hc-track"><i class="hc-fill" style="width:39.7%;background:var(--bar-aws)"></i></span><span class="hc-val">39.7</span></button>
+          <button type="button" class="hc-row" data-jump-sys="claude-code-opus-5.5-bedrock-kb-mcp"><span class="hc-lbl"><b>Bedrock Knowledge Base</b><small>Claude Code</small></span><span class="hc-track"><i class="hc-fill" style="width:22.3%;background:var(--bar-other)"></i></span><span class="hc-val">22.3</span></button>
         </div>
-        <div class="fitem">
-          <div class="fitem-top"><b id="kf-rag">22.3–46.3 vs 99.3</b><span class="fk">Vector RAG vs Context layer</span></div>
-          <p id="kf-rag-desc"><strong>Bedrock KB (22.3)</strong>, <strong>OpenAI Vector Store (24.7)</strong>, and <strong>Pinecone RAG (46.3)</strong> lose 20–30 pts to wrong answers; top structured stacks reach <strong>97.7–99.3 / 100</strong>.</p>
-        </div>
-        <div class="fitem">
-          <div class="fitem-top"><b id="kf-cost">93.7 @ $0.033/q</b><span class="fk">Cost frontier</span></div>
-          <p id="kf-cost-desc"><strong>DeepSeek V4.1 Flash</strong> on a structured context layer beats <strong>Claude Opus 5.5 on raw S3 (77.3 @ $0.48/q)</strong> at 15× lower cost.</p>
+        <div class="hc-foot">
+          <span>Same model, same 150 tasks, 74.4-point spread.</span>
+          <a href="#leaderboard">Full leaderboard ↓</a>
         </div>
       </aside>
     </div>
 
     <div class="corpus-strip" aria-label="Benchmark scope">
-      <span><b>9,832</b> raw NASA docs (178,937 pp)</span>
-      <span><b>150</b> questions (25 open · 125 held out)</span>
-      <span><b id="nsys-fact">41</b> configurations (12 labs · 10 content &amp; retrieval backends)</span>
-      <span><b>3-lab</b> blind rubric (Anthropic · OpenAI · Google)</span>
+      <span><b>9,832</b> real NASA docs (178,937 pages)</span>
+      <span><b>150</b> tasks (25 open · 125 held out)</span>
+      <span><b id="nsys-fact">41</b> configurations (12 labs · 10 backends)</span>
+      <span><b>Three-model jury</b> (Anthropic · OpenAI · Google)</span>
     </div>
+
+    <p class="gov-line">Run by Eric Barroca, also CEO of Vertesia, a system on this leaderboard. Same jury and scoring for every row. <a href="/#about">How it is governed</a></p>
   </header>
 </div>
 
 <div class="bar"><div class="wrap"><nav aria-label="Sections">
-  <a href="#layers">Key findings</a>
   <a href="#leaderboard">Leaderboard</a>
-  <a href="#explore">Explore benchmark</a>
-  <a href="#rules">Methodology</a>
-  <a href="#take-part">Run &amp; submit</a>
-  <a href="#notes">Research notes</a>
-  <a href="#disclosure">Cite &amp; disclosure</a>
+  <a href="#layers">Findings</a>
+  <a href="#explore">Examples</a>
+  <a href="#rules">Method</a>
+  <a href="#take-part">Submit</a>
 </nav></div></div>
 
 <main class="wrap">
 
-<!-- 1. KEY FINDINGS: CONTROLLED COMPARISONS (Promoted above Leaderboard) -->
-<section id="layers">
-  <div class="head">
-    <h2>What moves the score: controlled comparisons</h2>
-    <p>An end-to-end leaderboard cannot tell you on its own whether a score moved because of the model, the agent harness, or the context layer. These controlled comparisons hold two layers fixed and vary only one, isolating how much each layer contributes on the same library and 150 questions (Strict −1).</p>
-  </div>
-  <div class="layers" id="layerchart"><p class="muted" style="padding:14px 0">Loading controlled comparisons…</p></div>
-  <div class="layers-foot">
-    <span class="lkey">
-      <span><i class="kdot h"></i>Vector RAG / content repository</span>
-      <span><i class="kdot m"></i>Intermediate (Workspace / Raw S3 / SP+V)</span>
-      <span><i class="kdot f"></i>Structured context layer</span>
-    </span>
-    <span>Paper Trail is published by Balise; Vertesia pays for its own evaluations, and all <span class="nsys">41</span> stacks are blind-graded on the same 3-lab rubric. <a href="#disclosure">Funding &amp; conflicts ↓</a></span>
-  </div>
-</section>
-
-<!-- 2. UNIFIED RESULTS WORKSPACE (Table · Pareto · Reliability-30 · Category Matrix · Tokens) -->
+<!-- 1. UNIFIED RESULTS WORKSPACE (Table · Pareto · Reliability-30 · Category Matrix · Tokens) -->
 <section id="leaderboard">
   <div class="head">
-    <h2><span id="nsys">—</span> configurations on 150 questions</h2>
-    <p>End-to-end accuracy across 150 enterprise document tasks under a strict <b>−1 wrong-answer penalty</b>. In legal, procurement, and compliance work, a confident wrong answer costs more than saying “I don’t know” — switch between the ranked table, Pareto cost/latency frontier, Reliability-30 multi-trial variance, category heatmap, and token efficiency under one shared filter bar.</p>
-    <p class="note">Question set v2.1, graded <span id="asof">—</span> with the rubric grader. Uniform one-hour time limit per question for all systems (API and browser).</p>
+    <h2><span id="nsys">41</span> configurations on 150 tasks</h2>
+    <p>Scored under Strict (−1): wrong answers deduct a full point, so abstaining beats guessing. One-hour per-question limit for API/CLI runs; 10-minute cap for browser assistants (with a one-hour diagnostic check noted on Gemini Business).</p>
+    <p class="note">Question set v2.1, graded <span id="asof">–</span> with the three-model rubric jury.</p>
   </div>
 
-  <!-- Workspace toolbar -->
+  <!-- Compact workspace toolbar -->
   <div class="ws-bar">
     <div class="ws-row">
       <div class="seg tight tabs" id="ws-tabs" role="tablist" aria-label="Results views">
@@ -708,19 +736,29 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <button class="chip" type="button" role="tab" data-tab="matrix" aria-pressed="false">Category matrix</button>
         <button class="chip" type="button" role="tab" data-tab="tokens" aria-pressed="false">Tokens</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;max-width:100%">
-        <div class="seg tight pillbar" id="metric-seg" role="group" aria-label="Score metric">
-          <button class="chip" type="button" data-m="strict" aria-pressed="true" title="Primary score: Correct +1, Partial +0.5, No answer 0, Wrong −1">Strict (−1)</button>
-          <button class="chip" type="button" data-m="held_out" aria-pressed="false" title="Strict (−1) score on the 125 held-out questions">Held-out 125</button>
-          <button class="chip" type="button" data-m="score" aria-pressed="false" title="No wrong-answer penalty: Correct +1, Partial +0.5, Wrong 0, No answer 0">No penalty (0)</button>
-        </div>
-        <button class="btn sm" type="button" id="share-view" title="Copy shareable link to current view and filters">Share view</button>
+      <div class="seg tight pillbar" id="metric-seg" role="group" aria-label="Score metric">
+        <button class="chip" type="button" data-m="strict" aria-pressed="true" title="Primary score: Correct +1, Partial +0.5, No answer 0, Wrong −1">Strict (−1)</button>
+        <button class="chip" type="button" data-m="held_out" aria-pressed="false" title="Strict (−1) score on the 125 held-out questions">Held-out 125</button>
+        <button class="chip" type="button" data-m="score" aria-pressed="false" title="No wrong-answer penalty: Correct +1, Partial +0.5, Wrong 0, No answer 0">No penalty (0)</button>
       </div>
     </div>
 
     <div class="ws-row" id="ws-filter-row">
-      <div class="filterbar" role="group" aria-label="Filter results">
+      <div class="seg tight pillbar" id="view-mode-seg" role="group" aria-label="Leaderboard view presets">
+        <button class="chip" type="button" data-vmode="layers" aria-pressed="true" id="vmode-layers-btn">Context layers</button>
+        <button class="chip" type="button" data-vmode="models" aria-pressed="false" id="vmode-models-btn">Models (<span id="nmodels">25</span>)</button>
+        <button class="chip" type="button" data-vmode="all" aria-pressed="false" id="vmode-all-btn">All <span class="nsys">41</span></button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0;max-width:100%">
         <input class="search compact" id="lb-search" type="search" placeholder="Search model, agent, backend…" aria-label="Filter configurations">
+        <button class="btn sm" type="button" id="toggle-filters" aria-expanded="false" aria-controls="filter-drawer">Filters <span class="fbadge" id="f-badge" hidden>0</span></button>
+        <button class="btn sm" type="button" id="f-reset" hidden>Reset</button>
+        <button class="btn sm" type="button" id="share-view" title="Copy shareable link to current view and filters">Share</button>
+      </div>
+    </div>
+
+    <div class="filter-drawer" id="filter-drawer" hidden>
+      <div class="filterbar" role="group" aria-label="Filter results">
         <span class="fselect"><label for="f-cs">Backend</label><select id="f-cs"><option value="all">All</option></select></span>
         <span class="fselect"><label for="f-harness">Agent</label><select id="f-harness"><option value="all">All</option></select></span>
         <span class="fselect"><label for="f-weights">Weights</label><select id="f-weights">
@@ -734,30 +772,26 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
           <option value="stack">By stack</option>
           <option value="layer">By backend</option>
         </select></span>
-        <span class="fselect" id="f-effort-wrap" hidden><label for="f-effort">Effort</label><select id="f-effort">
-          <option value="collapsed">Default</option>
+        <span class="fselect" id="f-effort-wrap"><label for="f-effort">Effort</label><select id="f-effort">
           <option value="all">All</option>
+          <option value="collapsed">Default only</option>
         </select></span>
-        <button class="btn sm" type="button" id="f-reset" hidden>Reset</button>
+      </div>
+      <div class="ws-row" style="padding-top:8px;border-top:1px solid var(--line)">
+        <div class="presets" style="margin-bottom:0" aria-label="Preset stack comparisons">
+          <span class="plbl">Compare:</span>
+          <button class="preset-btn" type="button" data-preset="retrieval-arch">RAG vs Workspace vs Context layer</button>
+          <button class="preset-btn" type="button" data-preset="opus-layers">Opus 5.5 stacks</button>
+          <button class="preset-btn" type="button" data-preset="cost-frontier">Cost frontier</button>
+          <button class="preset-btn" type="button" data-preset="open-weights">Open weights top 3</button>
+        </div>
+        <span class="meta-links">
+          <button type="button" id="toggle-layerkey">How layers work</button>
+          <button type="button" id="toggle-conditions">Run conditions</button>
+          <a href="#rules">Grading rules →</a>
+        </span>
       </div>
     </div>
-  </div>
-
-  <!-- Compact 1-line grading + disclosure bar -->
-  <div class="meta-strip" aria-label="Grading summary and layer guide">
-    <span class="gpills">
-      <b style="color:var(--evergreen)">Strict (−1) / 100:</b>
-      <span class="gpill ok">+1 Correct</span>
-      <span class="gpill part">+0.5 Partial</span>
-      <span class="gpill none">0 No answer</span>
-      <span class="gpill bad">−1 Wrong</span>
-      <span>· normalized −100 to 100 · 3-lab blind rubric · 1h limit</span>
-    </span>
-    <span class="meta-links">
-      <button type="button" id="toggle-layerkey">How layers work</button>
-      <button type="button" id="toggle-conditions">Run conditions</button>
-      <a href="#rules">Grading rules →</a>
-    </span>
   </div>
 
   <details class="cond-details" id="layerkey-details" style="margin:0 0 12px" hidden>
@@ -765,21 +799,12 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="layerkey" aria-label="The three layers of each row">
       <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, an external API/CLI harness (Mastra, Claude Code, OpenAI Responses API), or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
       <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-      <div><b>Content / context layer</b>Ten backends spanning six distinct architectures — <em>structured context layers</em> (<span class="tag agent">Vertesia context layer</span><span class="tag with">SharePoint + Vertesia</span>), <em>content repositories</em> (<span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span>), <em>object storage</em> (<span class="tag ext">Amazon S3 (raw files)</span>), <em>agent workspaces</em> (<span class="tag ext">Mastra Workspace + Pinecone</span>), <em>managed context graphs</em> (<span class="tag ext">AWS Context</span>), and <em>vector RAG</em> (<span class="tag ext">Pinecone Serverless</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span>).</div>
+      <div><b>Content / context layer</b>Ten backends spanning six distinct architectures: <em>structured context layers</em> (<span class="tag agent">Vertesia context layer</span><span class="tag with">SharePoint + Vertesia</span>), <em>content repositories</em> (<span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span>), <em>object storage</em> (<span class="tag ext">Amazon S3 (raw files)</span>), <em>agent workspaces</em> (<span class="tag ext">Mastra Workspace + Pinecone</span>), <em>managed context graphs</em> (<span class="tag ext">AWS Context</span>), and <em>vector RAG</em> (<span class="tag ext">Pinecone Serverless</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span>).</div>
     </div>
   </details>
 
   <!-- TAB 1: TABLE -->
   <div id="panel-table" class="ws-panel">
-    <div class="presets" aria-label="Preset stack comparisons">
-      <span class="plbl">Compare presets:</span>
-      <button class="preset-btn" type="button" data-preset="retrieval-arch">RAG vs Workspace vs Context layer</button>
-      <button class="preset-btn" type="button" data-preset="opus-layers">Retrieval stacks (Opus 5.5)</button>
-      <button class="preset-btn" type="button" data-preset="cost-frontier">Cost frontier ($0.03 · $0.13 · $0.58)</button>
-      <button class="preset-btn" type="button" data-preset="open-weights">Open weights top 3</button>
-      <span class="muted" style="margin-left:auto;font-size:11.5px">Click any row for K1–K5 breakdown · click headers to sort</span>
-    </div>
-
     <div class="cmp-tray" id="cmp-tray" hidden aria-label="Side-by-side stack comparison">
       <div class="cmp-head">
         <h3>Side-by-side comparison <span class="muted mono" id="cmp-count" style="font-size:12px"></span></h3>
@@ -790,26 +815,29 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
     <div class="scroll"><table class="lb">
       <thead><tr>
-        <th>#</th>
-        <th class="sortable" data-sort="model">Model<span class="sarr">↕</span></th>
-        <th>Agent / harness</th>
-        <th class="sortable" data-sort="layer" title="Content repository, object store, vector RAG, agent workspace, or structured context layer">Content / context layer<span class="sarr">↕</span></th>
-        <th class="sortable active" data-sort="score" id="scorehead" title="Normalized score out of 100 (scale −100 to +100)">Strict (−1) / 100<span class="sarr">↓</span></th>
-        <th id="cpwnhead" title="Correct / Partial / Wrong / No answer (out of 150 questions)">C / P / W / N</th>
-        <th class="r sortable" data-sort="hardcore" title="Hardest 11 subset score (out of 100)">Hard 11<span class="sarr">↕</span></th>
-        <th class="r sortable" data-sort="median">Median<span class="sarr">↕</span></th>
-        <th class="r sortable" data-sort="cost">Cost / q<span class="sarr">↕</span></th>
-        <th class="r" title="Compare up to 3 stacks side by side">Cmp</th>
+        <th class="col-rank">#</th>
+        <th class="sortable col-model" data-sort="model">Model<span class="sarr">↕</span></th>
+        <th class="col-agent">Agent / harness</th>
+        <th class="sortable col-layer" data-sort="layer" title="Content repository, object store, vector RAG, managed context graph, agent workspace, or structured context layer">Content / context layer<span class="sarr">↕</span></th>
+        <th class="sortable active col-score" data-sort="score" id="scorehead" title="Normalized score out of 100 points (scale −100 to +100)">Strict (−1) / 100<span class="sarr">↓</span></th>
+        <th class="col-cpwn" id="cpwnhead" title="Correct / Partial / Wrong / No answer (out of 150 questions)">C / P / W / N</th>
+        <th class="r sortable col-h11" data-sort="hardcore" title="Hardest 11 subset score (out of 100 points)">Hard 11<span class="sarr">↕</span></th>
+        <th class="r sortable col-med" data-sort="median">Median<span class="sarr">↕</span></th>
+        <th class="r sortable col-cost" data-sort="cost">Cost / q<span class="sarr">↕</span></th>
+        <th class="sortable col-runby" data-sort="runby" title="Who executed the run: Balise house evaluation or external self-reported submission" hidden>Run by<span class="sarr">↕</span></th>
+        <th class="r col-cmp" title="Compare up to 3 stacks side by side">Cmp</th>
       </tr></thead>
       <tbody id="lbody"><tr><td colspan="10" class="muted">Loading results…</td></tr></tbody>
     </table></div>
 
     <div class="legend">
       <span style="--c:var(--ok)">Correct (+1)</span><span style="--c:var(--part)">Partial (+0.5)</span><span style="--c:var(--bad)">Wrong (−1)</span><span style="--c:var(--none)">No answer (0)</span>
+      <span id="prov-legend" class="muted" style="font-size:11.5px">All <span class="nsys">41</span> current runs executed by Balise; external submissions appear with a Run by column.</span>
+      <span class="muted" style="margin-left:auto;font-size:11.5px">Click any row for K1–K5 breakdown · click headers to sort</span>
     </div>
 
     <details class="cond-details" id="qualbox" hidden>
-      <summary>Qualification round <span class="csub" id="qualsum">(25 open questions · 70% threshold)</span></summary>
+      <summary>Qualification round <span class="csub" id="qualsum">(25 open questions · 70-point threshold)</span></summary>
       <div class="rowdefs">
         <p class="note" id="qualnote"></p>
         <div class="scroll"><table class="qual-tbl">
@@ -822,21 +850,22 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <details class="cond-details" id="conditions">
       <summary>Run conditions &amp; context-layer notes <span class="csub">(time limits, Gemini timeout retries, Copilot, second attempts, tokens)</span></summary>
       <div class="rowdefs">
-        <p><span class="tag agent">Vertesia context layer</span> Structured context layer (auto-typed schemas, OCR, hybrid search, OpenSearch DSL/aggregations, and full-document fetch). Evaluated with the Vertesia agent across 25 model/effort rows (21 at medium effort including GPT 6.3 Astra, 2 at high effort — GLM 5.4 and Qwen4 35B-A3B — plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; all 25 on pinned commit <code>d02c873037</code>) and with external <b>Mastra</b> (<code>@mastra/core</code> + Claude Opus 5.5 medium via <code>@vertesia/client</code> read-only tools).</p>
+        <p><span class="tag agent">Vertesia context layer</span> Structured context layer (auto-typed schemas, OCR, hybrid search, OpenSearch DSL/aggregations, and full-document fetch). Evaluated with the Vertesia agent across 25 model/effort rows (21 at medium effort including GPT 6.3 Astra, 2 at high effort: GLM 5.4 and Qwen4 35B-A3B, plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; all 25 on pinned commit <code>d02c873037</code>) and with external <b>Mastra</b> (<code>@mastra/core</code> + Claude Opus 5.5 medium via <code>@vertesia/client</code> read-only tools).</p>
         <p><span class="tag alone">SharePoint search</span> Content repository: an assistant searches the SharePoint library with its own built-in search.</p>
         <p><span class="tag alone">Google Drive search</span> Content repository: Gemini Business uses the native Drive connector to search the shared drive. Web search and the Vertesia connector were off.</p>
         <p><span class="tag with">SharePoint search + Vertesia context layer</span> Repository + structured context layer: same SharePoint library and assistant, plus a search tool over Vertesia’s context layer through a connector, app or plugin.</p>
-        <p><span class="tag ext">Amazon S3 (raw files)</span> Object store: exact 9,832-file raw folder tree synced to a private S3 bucket with zero pre-indexing or pre-extracted text. Claude Code runs headlessly (<code>claude -p</code>, web search off) in a fresh empty temp directory wiped after every question, using read-only <code>aws s3</code> / <code>boto3</code> plus local <code>pdftotext</code>, <code>pypdf</code>, and <code>tesseract</code>.</p>
+        <p><span class="tag ext">Amazon S3 (raw files)</span> Object store: raw 9,832-file folder tree synced to a private S3 bucket with zero pre-indexing or pre-extracted text. Claude Code runs headlessly (<code>claude -p</code>, web search off) in a fresh empty temp directory wiped after every question, using read-only <code>aws s3</code> / <code>boto3</code> plus local <code>pdftotext</code>, <code>pypdf</code>, and <code>tesseract</code>.</p>
         <p><span class="tag ext">Mastra Workspace + Pinecone</span> Agent workspace + vector store: same 9,832-file raw local text/OCR extraction (9,819 files extracted, 13 blank/unreadable skipped) and 391,421-vector Pinecone Serverless index as the vector-only Mastra baseline, plus Mastra Workspace’s read-only <code>LocalFilesystem</code> tools (<code>list_files</code>, <code>read_file</code>, <code>file_stat</code>, <code>grep</code>) over the raw folder tree. Zero write tools, zero manual categorization.</p>
         <p><span class="tag ext">Pinecone Serverless</span> Vector RAG: raw-only local text/OCR extraction (<code>pdftotext</code> + <code>tesseract</code>; 9,819 of 9,832 files extracted), recursively chunked (1,800 chars, 200 overlap) with raw path metadata only and embedded with <code>text-embedding-3-small</code> (391,421 vectors), queried via Mastra’s <code>@mastra/rag</code> <code>createVectorQueryTool</code>.</p>
         <p><span class="tag ext">OpenAI Vector Store</span> Vector RAG: raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML; 168 .jpg/.tif scans skipped as unsupported) queried via OpenAI Responses API <code>file_search</code> (<code>max_num_results=50</code>, default chunking, web search off).</p>
         <p><span class="tag ext">Bedrock Knowledge Base</span> Vector RAG: Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced over the raw 9,832-file S3 bucket (8,976 indexed; 856 ignored natively as unsupported images or image-only PDFs), queried via Claude Code connected exclusively to AWS’s official Bedrock KB Retrieval MCP Server.</p>
+        <p><span class="tag ext">AWS Context</span> Managed context graph: Claude Opus 5.5 (medium effort) via headless Claude Code (<code>claude -p</code>) connected exclusively to the official AWS Context MCP server over an Amazon Bedrock Managed Knowledge Base in <code>us-east-1</code> (<code>imageExtractionStatus=ENABLED</code>, 9,825/9,832 indexed; 72-class ontology auto-induced from 20 unfiltered raw PDFs; 9,621 documents extracted; ~5h 56m combined ingestion). Built-in file/bash/web tools and write/curation MCP tools disabled; tested December 19, 2026.</p>
       </div>
       <div class="rowdefs">
-        <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored <b>67.0 Strict (−1)</b> (72.3 no-penalty) on the first attempt and <b>69.7 Strict (−1)</b> (77.7 no-penalty; 76.0 no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
-        <p><b>One-hour Drive diagnostic.</b> All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives <b>65.3 Strict (−1)</b> (78.0 no-penalty) in this unranked diagnostic. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json">Diagnostic scorecard</a></p>
-        <p><b>Time limit (uniform 1-hour rule).</b> Every system—API and browser alike—gets up to <b>one hour (3,600 s) per question</b>. The earlier Claude.ai, ChatGPT, and Copilot browser runs used a 600-second watcher cap and never hit it (0 timeouts; medians 23–76 s, p90 63–180 s; Copilot Cowork alone kept two runs at 724 s and 858 s). Only Gemini Business hit 600 s (24 first-attempt timeouts).</p>
-        <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia context layer was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia context layer used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 112 of the 150 questions because its file search found nothing.</p>
+        <p><b>Gemini Business timeout retries.</b> Across 150 questions, Gemini Business with native Google Drive scored <b>67 Strict (−1)</b> (72.3 no-penalty) on the first attempt and <b>69.7 Strict (−1)</b> (77.7 no-penalty; 76 no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json">Retry scorecard</a></p>
+        <p><b>One-hour Drive diagnostic.</b> All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives <b>65.3 Strict (−1)</b> (78 no-penalty) in this unranked diagnostic. <a href="https://github.com/baliseai/paper-trail/blob/main/data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json">Diagnostic scorecard</a></p>
+        <p><b>Time limits.</b> One-hour (3,600 s) per-question limit for API/CLI runs; 10-minute (600 s) cap for browser assistants (with a one-hour diagnostic check noted on Gemini Business). Earlier Claude.ai, ChatGPT, and Copilot Chat browser runs never hit the 600 s cap (0 timeouts; medians 23–76 s, p90 63–180 s; Copilot Cowork kept two runs at 724 s and 858 s). Only Gemini Business hit 600 s (24 first-attempt timeouts).</p>
+        <p><b>Copilot.</b> Its model is “Auto”: Copilot picks the model and does not say which one answered. Copilot Chat on SharePoint search + Vertesia context layer was run with the Vertesia search skill attached by hand in every chat; without it Copilot did not call Vertesia, and it used Vertesia in 133 of the 150 answers. Copilot Cowork on SharePoint search + Vertesia context layer used Vertesia in 140 of the 150. Copilot Cowork on SharePoint search alone gave no answer on 95 of the 150 questions because its file search found nothing, and 26 wrong answers pulled its Strict score negative to −3.7.</p>
         <p><b>Second attempts.</b> In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an output file an earlier run left in the library, or stopped at a connector sign-in.</p>
         <p><b>Tokens.</b> Claude.ai, ChatGPT, Gemini Business and Copilot do not report token use, so their rows show none. A configuration is listed once all 150 of its answers are graded.</p>
       </div>
@@ -874,7 +903,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       <div class="slegend" id="slegend"></div>
       <div class="pareto-strip" id="paretostrip" aria-label="Pareto-optimal full stacks"></div>
     </div>
-    <p class="note" style="margin-top:10px">Pareto optimality scores the full stack, not the model alone. Estimated cost per question uses measured fresh input, cached read, and output tokens at public API list prices (2 Dec 2026); browser-run assistants compete on Median latency while API-instrumented stacks compete on all axes.</p>
+    <p class="note" style="margin-top:10px">Pareto optimality scores the full stack, not the model alone. Estimated cost per question uses measured fresh input, cached read, and output tokens at public API list prices (December 19, 2026); browser-run assistants compete on Median latency while API-instrumented stacks compete on all axes.</p>
   </div>
 
   <!-- TAB 3: RELIABILITY-30 -->
@@ -887,7 +916,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
           <h3>Trial distribution (Strict −1 across independent runs)</h3>
           <span class="muted mono" style="font-size:11.5px">dots = individual trials · band = ±1 SD · whisker = min–max</span>
         </div>
-        <p class="rel-sub">Each dot is one independent 30-question trial; the diamond marks the 10-trial mean, the shaded band shows ±1 SD, and the whisker spans worst to best trial. <b>Why it matters:</b> in production, worst-case floor and wrong-answer counts matter as much as the average — a tight cluster with <code>0W</code> is far safer to automate than a wide band with the same mean.</p>
+        <p class="rel-sub">Each dot is one independent 30-question trial; the diamond marks the 10-trial mean, the shaded band shows ±1 SD, and the whisker spans worst to best trial. <b>Why it matters:</b> in production, worst-case floor and wrong-answer counts matter as much as the average. A tight cluster with <code>0W</code> is far safer to automate than a wide band with the same mean.</p>
         <div id="rel-strip"></div>
       </div>
       <div class="rel-box">
@@ -895,7 +924,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
           <h3><code>pass<sup>k</sup></code> enterprise reliability decay (k = 1 … 10)</h3>
           <span class="muted mono" style="font-size:11.5px">E[p<sub>q</sub><sup>k</sup>] = probability of k consecutive exact-correct runs</span>
         </div>
-        <p class="rel-sub">Estimates the probability that a configuration answers the same question completely right <code>k</code> independent times in a row (<code>E[p<sub>q</sub><sup>k</sup>]</code> averaged across the 30 questions). <b>Why it matters:</b> small single-run error rates compound exponentially across repeated or multi-step workflows — models within a point on one run split apart by 10–20 points by <code>k = 5</code> and <code>k = 10</code>.</p>
+        <p class="rel-sub">Estimates the probability that a configuration answers the same question completely right <code>k</code> independent times in a row (<code>E[p<sub>q</sub><sup>k</sup>]</code> averaged across the 30 questions). <b>Why it matters:</b> small single-run error rates compound exponentially across repeated or multi-step workflows; models within a point on one run split apart by 10–20 points by <code>k = 5</code> and <code>k = 10</code>.</p>
         <div id="rel-passk"></div>
       </div>
       <div class="rel-box">
@@ -906,7 +935,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
             <button type="button" data-rmode="pass5">E[pass⁵]</button>
           </div>
         </div>
-        <p class="rel-sub">Breaks down 10-trial Strict Mean ± SD (or <code>E[pass<sup>5</sup>]</code>) and total wrong answers across all five question kinds plus the Hardest 11. <b>Why it matters:</b> reliability is not uniform across tasks — fact lookup (Kind 1) and clause reading (Kind 2) are already near-deterministic on frontier models, while stochastic misses and wrong answers concentrate in exhaustive counting and listing (Kind 3).</p>
+        <p class="rel-sub">Breaks down 10-trial Strict Mean ± SD (or <code>E[pass<sup>5</sup>]</code>) and total wrong answers across all five question kinds plus the Hardest 11. <b>Why it matters:</b> reliability is not uniform across tasks. Fact lookup (Kind 1) and clause reading (Kind 2) are already near-deterministic on frontier models, while stochastic misses and wrong answers concentrate in exhaustive counting and listing (Kind 3).</p>
         <div class="scroll" id="rel-cat"></div>
       </div>
     </div>
@@ -915,7 +944,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
   <!-- TAB 4: CATEGORY MATRIX + HISTOGRAM -->
   <div id="panel-matrix" class="ws-panel" hidden>
-    <p class="note" style="margin-bottom:12px">Paper Trail spans five workplace task kinds — single-fact lookup (K1), clause reading (K2), exhaustive counting and listing (K3), cross-library synthesis (K4), and multi-step “find, then act” audits (K5) — plus the Hardest 11 subset. Click any column header to sort; click any histogram bar to inspect those questions.</p>
+    <p class="note" style="margin-bottom:12px">Paper Trail spans five workplace task kinds: single-fact lookup (K1), clause reading (K2), exhaustive counting and listing (K3), cross-library synthesis (K4), and multi-step “find, then act” audits (K5), plus the Hardest 11 subset. Click any column header to sort; click any histogram bar to inspect those questions.</p>
     <div class="scroll"><table class="hm">
       <thead><tr>
         <th>Agent · model · content / context layer</th>
@@ -939,7 +968,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <h3>What the hard questions need</h3>
         <ul class="why">
           <li><span>Every matching file, not the top few: counts, totals, renewals due.</span></li>
-          <li><span>One partner recognised under several legal names.</span></li>
+          <li><span>One partner recognized under several legal names.</span></li>
           <li><span>A contract followed across its modifications.</span></li>
           <li><span>The page itself when the filename is wrong: signatures on files named <code>Draft</code>, expired agreements filed under <code>Active/</code>, renamed backups.</span></li>
         </ul>
@@ -965,11 +994,28 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   </div>
 </section>
 
+<!-- 2. CONTROLLED COMPARISONS -->
+<section id="layers">
+  <div class="head">
+    <h2>What moves the score: controlled comparisons</h2>
+    <p>Holding two layers fixed and varying one isolates how much the context layer, model, and harness each move Strict (−1) accuracy.</p>
+  </div>
+  <div class="layers" id="layerchart"><p class="muted" style="padding:14px 0">Loading controlled comparisons…</p></div>
+  <div class="layers-foot">
+    <span class="lkey">
+      <span><i class="kdot h"></i>Vector RAG / repository</span>
+      <span><i class="kdot m"></i>Intermediate (Workspace / AWS Context / Raw S3)</span>
+      <span><i class="kdot f"></i>Structured context layer</span>
+    </span>
+    <span>Same jury and scoring for every row. <a href="#disclosure" style="white-space:nowrap">Governance &amp; disclosure ↓</a></span>
+  </div>
+</section>
+
 <!-- 3. EXPLORE THE BENCHMARK (Unified Tabbed Hub: Worked Examples · 150 Questions · 9,832 Documents) -->
 <section id="explore">
   <div class="head">
     <h2>Explore the benchmark</h2>
-    <p>Inspect real worked prompts, browse all 150 questions written the way employees actually type (25 open keys, 125 held out), or search the untouched 9,832-file NASA corpus manifest.</p>
+    <p>Inspect worked examples, browse all 150 tasks (25 open keys, 125 held out), or search the 9,832-file NASA library manifest.</p>
   </div>
   <div class="seg tabs" id="exp-tabs" role="tablist" aria-label="Explore benchmark">
     <button class="chip" type="button" role="tab" data-exp="examples" aria-pressed="true">Worked examples <span class="n">3</span></button>
@@ -1022,7 +1068,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       <div class="qcard">
         <p class="qid">P20 · Kind 3 (Count, list or total) · Open question (v2.1)</p>
         <p class="qline">which agreements sitting in Active/GRC and Active/HQ are actually already expired as of today</p>
-        <div class="qmeta"><span>Reference date: 23 November 2026</span></div>
+        <div class="qmeta"><span>Reference date: November 23, 2026</span></div>
       </div>
       <div class="cols">
         <div class="box">
@@ -1099,7 +1145,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
           <p class="verdict">Correct.</p></article>
       </div>
       <div class="box">
-        <h3>Vertesia agent on M53, across the 19 baseline model and effort runs</h3>
+        <h3>Vertesia agent on M53, across the 19 v1.0 baseline model and effort runs</h3>
         <div class="grid9" id="grid9"></div>
         <p class="note">GPT 6.2 Sol low stopped after the umbrella and annexes and left out Glenn (same miss as Claude.ai alone). Muse Wonder 1.0 low timed out at 10 minutes.</p>
       </div>
@@ -1128,7 +1174,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
   <!-- Explore Tab 3: Document Library Explorer -->
   <div id="exp-library" hidden>
-    <p class="note" style="margin-bottom:12px">Duplicates, scans, misfiled drafts, and inconsistent folder trees are left in. The manifest lists paths and <code>nasa.gov</code> links only: no extracted text, no document types. (The measured runs used 9,834 files; the public list omits two copies of one agreement with a private individual.)</p>
+    <p class="note" style="margin-bottom:12px">9,832 real NASA records in a constructed library, including duplicates, scans, drafts, and mixed folder conventions. The manifest lists paths and <code>nasa.gov</code> links only: no extracted text, no document types. (The measured runs used 9,834 files; the public list omits two copies of one agreement with a private individual.)</p>
     <div class="toolbar">
       <input class="search" id="dsearch" type="search" placeholder="Search file names and folders" aria-label="Search the library">
       <span class="note" id="dcount"></span>
@@ -1146,17 +1192,17 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="rules">
   <div class="head">
     <h2>Same library, same questions, same rubric</h2>
-    <p>A benchmark only compares stacks fairly when every system faces the exact same raw files, time budget, and blind grading criteria — with no hand-curated tagging or question-specific tuning.</p>
+    <p>Every stack starts from the same raw files and is graded criterion by criterion by a three-model jury with system metadata stripped.</p>
   </div>
   <div class="rules">
     <div class="box">
       <h3>How to run it</h3>
       <ol>
         <li>Load the 9,832 raw files in their folder tree with <code>scripts/download_documents.py</code>. Leave out nothing and add nothing.</li>
-        <li>Ask each question as written, typos included. One run per question, no follow-up or human help (if a browser assistant's own UI cuts off early, it may retry once within the one-hour total budget using the identical prompt in a fresh chat).</li>
+        <li>Ask each question as written, typos included. One run per question, no follow-up or human help (if a browser assistant's own UI times out, it may retry once in a fresh chat with the identical prompt).</li>
         <li>Answer from the library. Web search and outside knowledge do not count.</li>
-        <li>Treat today as <b>23 November 2026</b>.</li>
-        <li><b>Time limit: one hour (3,600 s) per question for every system — both API and browser.</b> Record elapsed time and tokens when available.</li>
+        <li>Treat today as <b>November 23, 2026</b>.</li>
+        <li><b>Time limits:</b> one hour (3,600 s) per question for API/CLI runs; 10-minute (600 s) cap for browser assistants (with a one-hour diagnostic check noted on Gemini Business). Record elapsed time and tokens when available.</li>
         <li>The system classifies, reads and indexes the files itself. A person may define document types and fields beforehand, but not from the questions, and may not tag or correct documents by hand, one at a time or in bulk.</li>
       </ol>
     </div>
@@ -1168,8 +1214,60 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <div><span class="grade g-none">No answer</span><span class="pts">0</span><span>Empty, timed out, or only says it could not find or do it, with no criterion met.</span></div>
         <div><span class="grade g-wrong">Wrong</span><span class="pts">−1</span><span>States something that makes the answer wrong, or meets fewer than half of the core facts. Deducts one point on the primary strict score (0 under the no-penalty toggle).</span></div>
       </div>
-      <p class="note">Each question has a rubric of atomic criteria: the core facts, what a complete answer must also contain, the statements that make it wrong, and what is explicitly not required. Three judges from three labs (Claude Opus 5.5, GPT 6.2 Sol and Gemini 4 Neon) check every criterion on every answer, and the majority verdict counts; no judge grades an answer overall. Numbers and list counts are checked in code against accepted ranges. A prompt-injection screen runs first and forces a grade only at medium or high risk. Grading the same 150 answers twice changed at most 1 final grade on each of three systems (98–99.8% unanimity on that check; 95.0–99.0% across all <span class="nsys">39</span> leaderboard rows). The rubrics, held-out gold answers and grader notes stay private; the protocol and the exact judge prompt are in <a href="https://github.com/baliseai/paper-trail/blob/main/GRADING.md">GRADING.md</a>.</p>
+      <p class="note">Each question has a rubric of atomic criteria: the core facts, what a complete answer must also contain, the statements that make it wrong, and what is not required. A three-model jury (Claude Opus 5.5, GPT 6.2 Sol, and Gemini 4 Neon) with system metadata stripped checks every criterion on every answer, and the majority verdict counts; no judge grades an answer overall. Numbers and list counts are checked in code against accepted ranges, after a prompt-injection screen that forces a grade only at medium or high risk.</p>
+      <p class="note"><b>Judge overlap &amp; stability.</b> All three jury models are also systems under test, including the current top row; stripping system metadata and computing grades from atomic criteria in code isolates scoring from holistic preference. Grading the same 150 answers twice changed at most 1 final grade on each of three systems (98–99.8% unanimity on that check; 95–99% across all <span class="nsys">41</span> leaderboard rows). The 125 held-out rubrics, gold answers, and grader notes stay private with Eric Barroca at Balise Research; the grading protocol and judge prompts are in <a href="https://github.com/baliseai/paper-trail/blob/main/GRADING.md">GRADING.md</a>.</p>
     </div>
+  </div>
+
+  <div class="compare-bench" id="compare-benchmarks">
+    <h3>How Paper Trail compares</h3>
+    <div class="scroll"><table class="cmp-bench-tbl">
+      <thead><tr>
+        <th>Benchmark</th>
+        <th>What the system starts with</th>
+        <th>What it asks</th>
+        <th>What it isolates</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>Retrieval suites (BEIR, MTEB)</td>
+          <td>A query and a fixed passage index</td>
+          <td>Return the right passages</td>
+          <td>Retrievers and embedding models</td>
+        </tr>
+        <tr>
+          <td>Long-context tests (RULER, LongBench)</td>
+          <td>Everything already in the prompt</td>
+          <td>Recall and reason over a long input</td>
+          <td>Models</td>
+        </tr>
+        <tr>
+          <td>FinanceBench (Patronus AI)</td>
+          <td>SEC filings from 40 US public companies; 10,231 questions, 150 public</td>
+          <td>A financial question tied to a specific filing</td>
+          <td>Models, with the retrieval setup as a test condition</td>
+        </tr>
+        <tr>
+          <td>OfficeQA Pro (Databricks)</td>
+          <td>About 89,000 pages of US Treasury Bulletins, one publication series across nearly a century; 133 questions</td>
+          <td>An analytical question with one checkable answer, often computed across issues</td>
+          <td>Agents and models</td>
+        </tr>
+        <tr>
+          <td>GDPval (OpenAI)</td>
+          <td>A task brief and its reference files; 1,320 tasks across 44 occupations, 220 public</td>
+          <td>A professional deliverable, judged against a human expert’s</td>
+          <td>Models</td>
+        </tr>
+        <tr class="pt-row">
+          <td><b>Paper Trail</b></td>
+          <td>A 9,832-file library of mixed records, raw, with no extracted text or document types</td>
+          <td>150 operational tasks: find, read a clause, count every match, reconcile across folders, act on the result</td>
+          <td>Full stacks, with the context layer isolated</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p class="compare-close">These benchmarks show how well a model reads, reasons, and writes once it has the right material. Paper Trail shows whether your stack gets it the right material, and all of it.</p>
   </div>
 </section>
 
@@ -1177,12 +1275,12 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="take-part">
   <div class="head">
     <h2>Run it on your system</h2>
-    <p>Paper Trail is open and reproducible: download the raw corpus, run your own agent, model, or context layer under the same rules (full 150 questions or Reliability-30), and submit answers for blind three-lab rubric grading.</p>
+    <p>Download the raw library, run your stack under the same rules, and submit answers for three-model jury grading.</p>
   </div>
   <div class="steps">
     <div class="step"><span class="k">1 · Build the library</span><p><code>python scripts/download_documents.py --out ./library</code> fetches the 9,832 files from <code>nasa.gov</code> (about 11 GB) and checks each hash. Load them into your context layer: the search or index your agent will read.</p></div>
     <div class="step"><span class="k">2 · Ask the 150 questions</span><p><code>scripts/run_custom.py</code> runs them through your code or any program, with the time limit and checkpoints. <code>scripts/grade_open.py</code> scores your 25 open answers against the published ones.</p></div>
-    <div class="step"><span class="k">3 · Submit for blind grading</span><p>Upload online at <a href="https://baliseresearch.com/paper-trail/submit/">baliseresearch.com/paper-trail/submit/</a> (GitHub sign-in or Agent API token) or email <a href="mailto:benchmarks@baliseresearch.com">benchmarks@baliseresearch.com</a>. Never open a PR with answers: only your grades are published.</p></div>
+    <div class="step"><span class="k">3 · Submit for jury grading</span><p>Upload online at <a href="https://baliseresearch.com/paper-trail/submit/">baliseresearch.com/paper-trail/submit/</a> (GitHub sign-in or Agent API token) or email <a href="mailto:benchmarks@baliseresearch.com">benchmarks@baliseresearch.com</a>. Never open a PR with answers: only your grades are published.</p></div>
   </div>
   <div class="dl" id="downloads">
     <a class="btn primary" href="https://baliseresearch.com/paper-trail/submit/" style="text-decoration:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit &amp; grade</a>
@@ -1233,20 +1331,20 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <!-- BLOG_LATEST_START -->
     <a class="note-card" href="https://baliseresearch.com/blog/aws-context-vs-bedrock-kb-s3-context-layer/">
       <div class="note-meta"><span class="pill research">Research</span><span>Dec 19, 2026</span><span>Eric Barroca</span></div>
-      <h3>AWS Context on Paper Trail: 98.0 on Lookup, −30.0 on Counting (39.7 Strict)</h3>
+      <h3>AWS Context on Paper Trail: 98 on Lookup, −30 on Counting (39.7 Strict)</h3>
       <p>Testing AWS Context’s managed knowledge graph and AgenticRetrieve MCP on 9,832 NASA files: big lookup gains over Bedrock KB (+17.4 Strict), same wall on corpus-scale counts and reconciliations.</p>
       <span class="note-more">Read note →</span>
     </a>
     <a class="note-card" href="https://baliseresearch.com/blog/mastra-rag-workspace-context-layer/">
       <div class="note-meta"><span class="pill research">Research</span><span>Dec 16, 2026</span><span>Eric Barroca</span></div>
-      <h3>Same Mastra Agent, Same Opus 5.5, Three Backends: 46.3 → 65.0 → 93.0</h3>
+      <h3>Same Mastra Agent, Same Opus 5.5, Three Backends: 46.3 → 65 → 93</h3>
       <p>Holding Mastra and Claude Opus 5.5 fixed on 9,832 NASA documents, moving from Pinecone vector RAG to Mastra Workspace to a structured context layer adds +46.7 Strict points while cutting cost by 61%.</p>
       <span class="note-more">Read note →</span>
     </a>
     <a class="note-card" href="https://baliseresearch.com/blog/deepseek-v41-flash-1214-knowledge-work/">
       <div class="note-meta"><span class="pill research">Research</span><span>Dec 15, 2026</span><span>Eric Barroca</span></div>
-      <h3>DeepSeek-V4.1-Flash-1214: 93.7 Strict on Paper Trail at $0.033/Query</h3>
-      <p>Across eight public and enterprise knowledge-work benchmarks, DeepSeek’s 1214 release reaches 93.7 Strict on Paper Trail at 15× lower cost than raw S3 — with 0.0 wrong-answer tax across 10× Reliability-30 trials.</p>
+      <h3>DeepSeek-V4.1-Flash-1214 across 8 knowledge-work benchmarks: 749 tasks for $35</h3>
+      <p>DeepSeek-V4.1-Flash-1214 ran all 8 knowledge-work benchmarks (749 tasks) for $35.22 total: #1 on OfficeQA Pro (73.7%), ahead of Opus 5.5 on GDPval at 11× lower cost, and 88.3 Strict on Paper Trail.</p>
       <span class="note-more">Read note →</span>
     </a>
     <!-- BLOG_LATEST_END -->
@@ -1255,6 +1353,9 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 
 <!-- 7. CITE, DISCLOSURE & CHANGELOG -->
 <section id="disclosure">
+  <div class="head">
+    <h2>Governance and disclosure</h2>
+  </div>
   <div class="split2" style="margin-top:0">
     <div class="box">
       <div class="cite-head">
@@ -1268,15 +1369,21 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   note   = {v2.1, 150 questions over 9,832 public NASA documents},
   url    = {https://github.com/baliseai/paper-trail}
 }</pre>
-      <p class="note" id="bibnote">Questions, rubric, grades, and leaderboard under CC BY 4.0; scripts under MIT.</p>
+      <p class="note" id="bibnote">Questions, grading protocol, grades, and leaderboard under CC BY 4.0; scripts under MIT.</p>
     </div>
     <div class="box">
-      <h3>Funding and conflicts</h3>
-      <p style="font-size:14px;color:var(--muted)">Paper Trail is built and published by <a href="https://baliseresearch.com/">Balise, Inc.</a> Vertesia’s context layer or agent appears in <span id="nvert">—</span> of the <span class="nsys">—</span> rows, and Vertesia pays for its own evaluations. All configurations are graded blind with the same rubric grader. Outside submissions follow the exact same rules.</p>
+      <h3>Governance</h3>
+      <p style="font-size:14px;color:var(--muted)">Paper Trail is run by Eric Barroca at <a href="https://baliseresearch.com/">Balise Research</a>; Eric is also founder and CEO of Vertesia, whose context layer appears in <span id="nvert">–</span> of the <span class="nsys">41</span> rows. The 125 held-out answer keys, scoring rubrics, and unpublished results stay with Eric at Balise Research and are not shared with Vertesia. Every stack is evaluated over the same 9,832 real NASA records in a constructed library and graded by the same three-model jury (Claude Opus 5.5, GPT 6.2 Sol, Gemini 4 Neon) with system metadata stripped; all three jury models are also systems under test, including the current top row. External submissions start with the 25-question open check (70 points minimum) before full 150-question grading, are labeled <code>Self-reported</code> until reproduced, and are welcome from any team at <a href="https://baliseresearch.com/paper-trail/submit/">/paper-trail/submit/</a>.</p>
       <details class="cond-details" id="changelog" style="margin-top:4px">
         <summary>Version history &amp; changelog <span class="csub">(v2.1.0 spec frozen · v1.0 baseline)</span></summary>
         <div class="rowdefs">
-          <p><b>v2.1 (spec frozen · <code>v2.1.0</code> · December 2026):</b> 150 questions (25 open, 125 held-out; <code>P48–P58</code> replacing 11 previously published items; open key <code>P46</code> synced to 34 verified files), raw-only 9,832-file NASA manifest, criterion-level three-lab rubric grader (<code>rubric-v2</code>, rubrics <code>2.1-r6</code>), primary <b>Strict (−1 wrong)</b> scoring with No-penalty (0) kept alongside, uniform 1-hour limit across API and browser, 40 published configurations across 23 API models (12 labs) and 9 content &amp; retrieval backends — spanning content repositories (SharePoint, Google Drive), raw object storage (Amazon S3), vector RAG (Bedrock KB, OpenAI Vector Store, Pinecone Serverless), agent workspaces (Mastra Workspace + Pinecone), and structured context layers (Vertesia, SharePoint + Vertesia), including single-commit <code>d02c873037</code> Vertesia agent runs, GPT 6.3 Astra, and the 3-way Mastra sweep (Pinecone RAG, Mastra Workspace + Pinecone, and Vertesia context layer), with per-row run dates stored and displayed — full-stack Cost/Latency Pareto frontier, Reliability-30 multi-trial variance tier, SHA-256 artifact manifest (<code>v2.1.0</code> tag on GitHub &amp; Hugging Face), and <a href="paper-trail-v2.1.pdf">paper-trail-v2.1.pdf</a> (Rev. 2, frozen 36-configuration snapshot; subsequent runs appear on the living leaderboard). Benchmark specification is frozen; new submissions continue to be scored against v2.1. Not comparable with v1.0 holistic grades.</p>
+          <p><b>v2.1 (spec frozen · <code>v2.1.0</code> · December 2026):</b></p>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;color:var(--muted)">
+            <li><b>Frozen corpus, questions &amp; grader:</b> 150 questions (25 open, 125 held-out; <code>P48–P58</code> replacing 11 previously published items; open key <code>P46</code> synced to 34 verified files), raw-only 9,832-file NASA manifest, criterion-level three-model jury (<code>rubric-v2</code>, rubrics <code>2.1-r6</code>), primary <b>Strict (−1 wrong)</b> scoring alongside No-penalty (0), and 1-hour API/CLI limits (10-minute cap for browser assistants, with a 1-hour diagnostic noted on Gemini Business).</li>
+            <li><b>41 configurations across 10 backends &amp; 12 labs:</b> spans content repositories (SharePoint, Google Drive), raw object storage (Amazon S3), vector RAG (Bedrock KB, OpenAI Vector Store, Pinecone Serverless), managed context graphs (<b>AWS Context MCP at 39.7 Strict</b>, added December 19, 2026), agent workspaces (Mastra Workspace + Pinecone), and structured context layers (Vertesia, SharePoint + Vertesia).</li>
+            <li><b>Controlled sweeps &amp; pinned baselines:</b> single-commit <code>d02c873037</code> Vertesia agent runs (including GPT 6.3 Astra), the 3-way Mastra sweep (Pinecone RAG, Mastra Workspace + Pinecone, Vertesia context layer), and the 3-way AWS Claude Code sweep (Bedrock KB MCP, AWS Context MCP, raw S3), with per-row run dates stored and displayed.</li>
+            <li><b>Reproducibility artifacts:</b> Cost/Latency Pareto frontier, Reliability-30 multi-trial variance tier, SHA-256 manifest (<code>v2.1.0</code> on GitHub and Hugging Face), and <a href="paper-trail-v2.1.pdf">paper-trail-v2.1.pdf</a> (Rev. 2, frozen 36-configuration snapshot; subsequent runs publish directly to the living leaderboard). Not comparable with v1.0 holistic grades.</li>
+          </ul>
           <p><b>v1.0 (baseline · archived):</b> Earlier 103-question holistic baseline (20 open, 83 held-out; 23 systems archived in <code>data/results.parquet</code>). Defined the frozen Hardest 11 subset. Not comparable with v2.1. <a href="https://github.com/baliseai/paper-trail/blob/main/CHANGELOG.md">Full CHANGELOG.md</a></p>
         </div>
       </details>
@@ -1285,17 +1392,22 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 </section>
 
 <footer>
-  <p>Paper Trail v2.1 · 150 questions over 9,832 documents · reference date 23 November 2026.</p>
-  <p>Documents are public NASA records from nasa.gov; the question set, rubric, and grades are by <a href="https://baliseresearch.com/">Balise, Inc.</a> NASA does not endorse this benchmark.</p>
-  <p style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
-    <a href="https://baliseresearch.com/">Balise Research</a>
-    <a href="https://baliseresearch.com/blog/">Research notes</a>
-    <a href="https://baliseresearch.com/paper-trail/submit/">Submit a run</a>
-    <a href="https://github.com/baliseai/paper-trail/blob/main/CHANGELOG.md">Changelog</a>
-    <a href="https://github.com/baliseai/paper-trail" style="display:inline-flex;align-items:center;gap:5px"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
-    <a href="https://huggingface.co/datasets/baliseai/paper-trail" style="display:inline-flex;align-items:center;gap:5px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9.2" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M5.2 15.5c-.8.7-.9 1.9-.2 2.6.7.7 1.9.6 2.6-.2M18.8 15.5c.8.7.9 1.9.2 2.6-.7.7-1.9.6-2.6-.2"/></svg>Hugging Face</a>
-    <span>CC BY 4.0 / MIT</span>
-  </p>
+  <div class="frow">
+    <div class="fcopy">
+      <b style="color:var(--evergreen)">Balise Research</b> · Paper Trail v2.1 (150 questions · 9,832 documents · reference date November 23, 2026) · CC BY 4.0 / MIT
+    </div>
+    <div class="flinks">
+      <a href="https://baliseresearch.com/paper-trail/">Paper Trail</a>
+      <a href="https://baliseresearch.com/blog/">Research notes</a>
+      <a href="https://baliseresearch.com/#about">About</a>
+      <a href="https://baliseresearch.com/paper-trail/submit/">Submit</a>
+      <a href="https://github.com/baliseai/paper-trail/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/baliseai/paper-trail" style="display:inline-flex;align-items:center;gap:5px"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+      <a href="https://huggingface.co/datasets/baliseai/paper-trail" style="display:inline-flex;align-items:center;gap:5px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><circle cx="9.2" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M5.2 15.5c-.8.7-.9 1.9-.2 2.6.7.7 1.9.6 2.6-.2M18.8 15.5c.8.7.9 1.9.2 2.6-.7.7-1.9.6-2.6-.2"/></svg>Hugging Face</a>
+      <a href="mailto:benchmarks@baliseresearch.com">benchmarks@baliseresearch.com</a>
+    </div>
+  </div>
+  <p style="font-size:12.5px">Documents are public NASA records from nasa.gov; the question set, grading protocol, and grades are published by <a href="https://baliseresearch.com/">Balise Research</a>. NASA does not endorse this benchmark.</p>
 </footer>
 </main>
 
@@ -1303,9 +1415,30 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmtT = s => s == null ? '—' : s >= 3600 && s % 3600 === 0 ? `${s / 3600} h` : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
-  const kt = v => v == null ? '—' : `${Math.round(v / 1000).toLocaleString('en-US')}K`;
-  const fmtUsd = v => v == null ? '—' : v < 0.1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`;
+  const fmtT = s => s == null ? '–' : s >= 3600 && s % 3600 === 0 ? `${s / 3600} h` : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
+  const kt = v => v == null ? '–' : `${Math.round(v / 1000).toLocaleString('en-US')}K`;
+  const fmtUsd = v => v == null ? '–' : v < 0.1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`;
+  const fmtClean = v => {
+    const r = Math.round(v * 10) / 10;
+    const neg = r < 0;
+    const abs = Math.abs(r);
+    const txt = Math.abs(abs - Math.round(abs)) < 1e-9 ? String(Math.round(abs)) : abs.toFixed(1);
+    return (neg ? '−' : '') + txt;
+  };
+  const fmtTbl = v => {
+    const r = Math.round(v * 10) / 10;
+    return (r < 0 ? '−' : '') + Math.abs(r).toFixed(1);
+  };
+  const CONTEXT_LAYER_IDS = [
+    'studio-claude-opus-5.5-medium',
+    'mastra-vertesia-opus-5.5-medium',
+    'claude-code-opus-5.5-s3',
+    'mastra-workspace-pinecone-opus-5.5-medium',
+    'mastra-pinecone-rag-opus-5.5-medium',
+    'claude-alone',
+    'claude-code-opus-5.5-aws-context-mcp',
+    'claude-code-opus-5.5-bedrock-kb-mcp'
+  ];
   const DATA = {};
   const load = async n => { const r = await fetch(`data/${n}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(n); return r.json(); };
 
@@ -1374,6 +1507,12 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     return `<span class="layer-cell" title="${esc(s.retrieval || layerOf(s))}"><i class="layer-dot" style="background:${lc.color}"></i><span>${esc(layerShort(s))}</span></span>`;
   };
   const layerTag = s => `<span class="tag ${group(s)}" title="${esc(s.retrieval)}">${esc(layerShort(s))}</span>`;
+  function provenanceOf(s) {
+    if (s.self_reported || s.provenance === 'self_reported' || s.run_by === 'external' || s.submitted_by) {
+      return { label: 'Self-reported', cls: 'self', title: 'External self-reported submission (graded by Balise three-model jury; pending independent reproduction)' };
+    }
+    return { label: s.run_by || 'Balise', cls: 'balise', title: 'Run by Balise Research under uniform rules and graded by the three-model jury' };
+  }
 
   const FAM_VARS = {
     gemini: 'var(--c-gemini)', claude: 'var(--c-claude)', gpt: 'var(--c-gpt)', muse: 'var(--c-muse)',
@@ -1413,10 +1552,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   /* ---------- STATE & URL SYNC ---------- */
   const state = {
     tab: 'table',
+    viewMode: 'layers',
     metric: 'strict',
     slice: 'overall',
     group: 'none',
-    effort: 'collapsed',
+    effort: 'all',
     search: '',
     harness: 'all',
     cs: 'all',
@@ -1438,6 +1578,9 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   function readUrlState() {
     const p = new URLSearchParams(location.search);
     if (['table','pareto','reliability','matrix','tokens'].includes(p.get('tab'))) state.tab = p.get('tab');
+    const v = p.get('view');
+    if (['layers','models','all'].includes(v)) state.viewMode = v;
+    else if (v === 'backend') state.viewMode = 'layers';
     if (['strict','held_out','score'].includes(p.get('metric'))) state.metric = p.get('metric');
     if (p.get('slice')) state.slice = p.get('slice');
     if (['none','stack','layer'].includes(p.get('group'))) state.group = p.get('group');
@@ -1445,7 +1588,10 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     if (p.get('agent')) state.harness = p.get('agent');
     if (['open','closed'].includes(p.get('weights'))) state.weights = p.get('weights');
     if (p.get('q')) state.search = p.get('q');
-    if (['score','model','layer','hardcore','median','cost'].includes(p.get('sort'))) state.sortKey = p.get('sort');
+    if (!v && (state.cs !== 'all' || state.harness !== 'all' || state.weights !== 'all' || state.search.trim() || state.group !== 'none')) {
+      state.viewMode = 'all';
+    }
+    if (['score','model','layer','hardcore','median','cost','runby'].includes(p.get('sort'))) state.sortKey = p.get('sort');
     if (['asc','desc'].includes(p.get('dir'))) state.sortDir = p.get('dir');
     if (p.get('cmp')) {
       p.get('cmp').split(',').slice(0, 3).forEach(id => { if (id && !compared.includes(id)) compared.push(id); });
@@ -1464,6 +1610,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     u.hash = '';
     const p = new URLSearchParams();
     if (state.tab !== 'table') p.set('tab', state.tab);
+    if (state.viewMode !== 'layers') p.set('view', state.viewMode);
     if (state.metric !== 'strict') p.set('metric', state.metric);
     if (state.slice !== 'overall') p.set('slice', state.slice);
     if (state.group !== 'none') p.set('group', state.group);
@@ -1477,55 +1624,70 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     return u.toString();
   }
 
-  /* ---------- HERO KEY FINDINGS HYDRATION ---------- */
-  function renderHeroFindings() {
-    const sys = DATA.lb.systems;
-    const find = (h, cl) => sys.find(s => agentOf(s) === h && layerOf(s) === cl);
-    const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia context layer';
-    const lifts = ['Claude.ai','ChatGPT','Copilot Chat','Copilot Cowork']
-      .map(h => [find(h, SP), find(h, SPX)])
-      .filter(([a, b]) => a && b)
-      .map(([a, b]) => exactStrict(b) - exactStrict(a));
-    if (lifts.length) {
-      const lo = Math.min(...lifts), hi = Math.max(...lifts);
-      $('#kf-lift').textContent = `+${lo.toFixed(1)} to +${hi.toFixed(1)} pts`;
-    }
-    const ragRows = sys.filter(s => layerCategory(s).key === 'rag').sort((a, b) => a.score_wrong_minus1 - b.score_wrong_minus1);
-    const topScore = Math.max(...sys.map(s => s.score_wrong_minus1));
-    const top3Scores = sys.map(s => s.score_wrong_minus1).sort((a, b) => b - a).slice(0, 3);
-    if (ragRows.length) {
-      $('#kf-rag').textContent = `${ragRows[0].score_wrong_minus1.toFixed(1)}–${ragRows.at(-1).score_wrong_minus1.toFixed(1)} vs ${topScore.toFixed(1)}`;
-      const parts = ragRows.map(r => `<strong>${esc(layerShort(r))} (${r.score_wrong_minus1.toFixed(1)})</strong>`);
-      const listTxt = parts.length > 2 ? `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}` : parts.join(' and ');
-      $('#kf-rag-desc').innerHTML = `${listTxt} lose 20–30 pts to wrong answers; top structured stacks reach <strong>${top3Scores.at(-1).toFixed(1)}–${topScore.toFixed(1)} / 100</strong>.`;
-    }
-    const budget = sys.filter(s => s.cost_per_q_usd != null && s.score_wrong_minus1 >= 90).sort((a, b) => a.cost_per_q_usd - b.cost_per_q_usd)[0];
-    const s3 = sys.find(s => layerOf(s) === 'Amazon S3 (raw files)');
-    if (budget) {
-      $('#kf-cost').textContent = `${budget.score_wrong_minus1.toFixed(1)} @ ${fmtUsd(budget.cost_per_q_usd)}/q`;
-      if (s3 && s3.cost_per_q_usd) {
-        const mult = Math.round(s3.cost_per_q_usd / budget.cost_per_q_usd);
-        $('#kf-cost-desc').innerHTML = `<strong>${esc(modelOf(budget))}</strong> on a structured context layer beats <strong>${esc(modelOf(s3))} on raw S3 (${s3.score_wrong_minus1.toFixed(1)} @ ${fmtUsd(s3.cost_per_q_usd)}/q)</strong> at ${mult}× lower cost.`;
+  function jumpToSys(id) {
+    if (state.viewMode === 'layers' && !CONTEXT_LAYER_IDS.includes(id)) state.viewMode = 'all';
+    else if (state.viewMode === 'models' && !String(id).startsWith('studio-')) state.viewMode = 'all';
+    expanded.add(id);
+    setTab('table');
+    requestAnimationFrame(() => {
+      const row = $(`tr.main-row[data-sys="${CSS.escape(id)}"]`);
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.classList.add('flash');
+        setTimeout(() => row.classList.remove('flash'), 1400);
       }
-    }
+    });
   }
 
-  /* ---------- 1. CONTROLLED COMPARISONS (With Same-Model 4-Layer Sweeps) ---------- */
+  /* ---------- HERO 8-ROW CONTEXT LAYERS CHART ---------- */
+  function renderHeroChart() {
+    const box = $('#hero-chart-rows');
+    if (!box || !DATA.lb) return;
+    const byId = new Map(DATA.lb.systems.map(s => [s.id, s]));
+    const rows = CONTEXT_LAYER_IDS.map(id => byId.get(id)).filter(Boolean)
+      .sort((a, b) => b.score_wrong_minus1 - a.score_wrong_minus1);
+    if (!rows.length) return;
+    const barColor = s => {
+      const l = layerOf(s).toLowerCase();
+      if (l === 'vertesia context layer') return 'var(--bar-vertesia)';
+      if (l.includes('s3')) return 'var(--bar-s3)';
+      if (l.includes('aws context')) return 'var(--bar-aws)';
+      return 'var(--bar-other)';
+    };
+    const shortName = s => {
+      const l = layerOf(s);
+      if (l === 'Mastra Workspace + Pinecone') return 'Workspace + Pinecone';
+      return l;
+    };
+    box.innerHTML = rows.map(s => {
+      const v = s.score_wrong_minus1;
+      const pct = Math.max(2, Math.min(100, v));
+      return `<button type="button" class="hc-row" data-jump-sys="${esc(s.id)}">
+        <span class="hc-lbl"><b>${esc(shortName(s))}</b><small>${esc(agentOf(s))}</small></span>
+        <span class="hc-track"><i class="hc-fill" style="width:${pct.toFixed(1)}%;background:${barColor(s)}"></i></span>
+        <span class="hc-val">${fmtClean(v)}</span>
+      </button>`;
+    }).join('');
+    box.onclick = e => {
+      const b = e.target.closest('[data-jump-sys]');
+      if (b) jumpToSys(b.dataset.jumpSys);
+    };
+  }
+
+  /* ---------- 2. CONTROLLED COMPARISONS ---------- */
   function renderLayers() {
     const sys = DATA.lb.systems;
-    const f1 = v => v.toFixed(1);
     const find = (h, m, cl) => sys.find(s => (!h || agentOf(s) === h) && (!m || s.model_label === m) && layerOf(s) === cl);
     const pair = (a, b) => (a && b) ? [exactStrict(a), exactStrict(b)] : null;
 
     const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia context layer', VX = 'Vertesia context layer';
-    const S3 = 'Amazon S3 (raw files)', BED = 'Bedrock Knowledge Base', ACTX = 'AWS Context', OAI = 'OpenAI Vector Store';
+    const S3 = 'Amazon S3 (raw files)', BED = 'Bedrock Knowledge Base', ACTX = 'AWS Context';
     const PIN = 'Pinecone Serverless', MWS = 'Mastra Workspace + Pinecone';
 
     const CONTENT = [
-      ['Claude.ai', 'Claude.ai · Opus 5.5: SharePoint alone → +Vertesia'],
-      ['ChatGPT', 'ChatGPT · GPT 6.2: SharePoint alone → +Vertesia'],
-      ['Copilot Chat', 'Copilot Chat · Auto: SharePoint alone → +Vertesia'],
-      ['Copilot Cowork', 'Copilot Cowork · Auto: SharePoint alone → +Vertesia']
+      ['Claude.ai', 'Claude.ai · Opus 5.5: SharePoint search → SharePoint + Vertesia'],
+      ['ChatGPT', 'ChatGPT · GPT 6.2: SharePoint search → SharePoint + Vertesia'],
+      ['Copilot Cowork', 'Copilot Cowork · Auto: SharePoint search → SharePoint + Vertesia']
     ].map(([h, d]) => [pair(find(h, null, SP), find(h, null, SPX)), d]).filter(([p]) => p);
 
     const mastraSweep = [
@@ -1540,38 +1702,18 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       find('Claude Code', 'Claude Opus 5.5', S3)
     ].filter(Boolean).map(exactStrict);
 
-    const opusSweep = [
-      find('Claude Code', 'Claude Opus 5.5', BED),
-      find('Claude Code', 'Claude Opus 5.5', ACTX),
-      find('Claude.ai', 'Claude Opus 5.5', SP),
-      find('Mastra', 'Claude Opus 5.5', PIN),
-      find('Mastra', 'Claude Opus 5.5', MWS),
-      find('Claude Code', 'Claude Opus 5.5', S3),
-      find('Mastra', 'Claude Opus 5.5', VX),
-      find('Claude.ai', 'Claude Opus 5.5', SPX),
-      find('Vertesia agent', 'Claude Opus 5.5', VX)
-    ].filter(Boolean).map(exactStrict);
-
-    const gptSweep = [
-      find('OpenAI Responses API', 'GPT 6.2 Sol', OAI),
-      find('ChatGPT', null, SP),
-      find('ChatGPT', null, SPX),
-      find('Vertesia agent', 'GPT 6.2 Sol', VX)
-    ].filter(Boolean).map(exactStrict);
-
     const best = {};
     sys.filter(s => group(s) === 'agent').forEach(s => { best[s.model_label] = Math.max(best[s.model_label] ?? -999, exactStrict(s)); });
     const models = Object.values(best).sort((a, b) => a - b);
 
     const hOpus = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Claude.ai', 'Claude Opus 5.5', SPX));
     const hMastra = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Mastra', 'Claude Opus 5.5', VX));
-    const hGpt = pair(find('Vertesia agent', 'GPT 6.2 Sol', VX), find('ChatGPT', null, SPX));
 
-    const allVals = [...CONTENT.flatMap(([p]) => p), ...mastraSweep, ...awsSweep, ...opusSweep, ...gptSweep, ...models, ...(hOpus || []), ...(hMastra || []), ...(hGpt || [])];
+    const allVals = [...CONTENT.flatMap(([p]) => p), ...mastraSweep, ...awsSweep, ...models, ...(hOpus || []), ...(hMastra || [])];
     const minAxis = Math.min(0, Math.floor(Math.min(...allVals) / 10) * 10);
     const pos = v => Math.max(0, Math.min(100, ((v - minAxis) / (100 - minAxis)) * 100));
 
-    const ends = (lo, hi) => `<span class="lval l" style="left:${pos(lo).toFixed(2)}%">${f1(lo)}</span><span class="lval r" style="left:${pos(hi).toFixed(2)}%">${f1(hi)}</span>`;
+    const ends = (lo, hi) => `<span class="lval l" style="left:${pos(lo).toFixed(2)}%">${fmtClean(lo)}</span><span class="lval r" style="left:${pos(hi).toFixed(2)}%">${fmtClean(hi)}</span>`;
     const row = (first, name, desc, vals, delta, mode = 'pair') => {
       const lo = Math.min(...vals), hi = Math.max(...vals);
       let dotsHtml = '';
@@ -1588,30 +1730,23 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         <div class="ltrack"><i class="lspan" style="left:${pos(lo).toFixed(2)}%;width:${(pos(hi) - pos(lo)).toFixed(2)}%"></i>${dotsHtml}${ends(lo, hi)}</div>
         <div class="ldelta${deltaCls}">${delta}</div></div>`;
     };
-    const diff = (a, b) => f1(Math.abs(b - a));
+    const diff = (a, b) => fmtClean(Math.abs(b - a));
     let html = '';
-    CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Backend lift (same harness)', d, p, `+${diff(p[0], p[1])}`, 'pair'); });
+    CONTENT.forEach(([p, d], i) => { html += row(i === 0, 'Context layer lift (same harness)', d, p, `+${diff(p[0], p[1])}`, 'pair'); });
     if (mastraSweep.length === 3) {
-      html += row(false, 'Backend lift (same harness)', 'Mastra · Opus 5.5: Pinecone RAG → Workspace → Vertesia', mastraSweep, `+${diff(mastraSweep[0], mastraSweep.at(-1))}`, 'sweep');
+      html += row(false, 'Context layer lift (same harness)', 'Mastra · Opus 5.5: Pinecone RAG → Workspace → Vertesia', mastraSweep, `+${diff(mastraSweep[0], mastraSweep.at(-1))}`, 'sweep');
     }
     if (awsSweep.length === 3) {
-      html += row(false, 'Backend lift (same harness)', 'Claude Code · Opus 5.5: Bedrock KB → AWS Context → Raw S3', awsSweep, `+${diff(awsSweep[0], awsSweep.at(-1))}`, 'sweep');
-    }
-    if (opusSweep.length > 2) {
-      html += row(true, 'Same model, 4+ backends', 'Claude Opus 5.5: Bedrock KB → AWS Context → SP → Pinecone → WS → S3 → Mastra+V → SP+V → Vertesia', opusSweep, `+${diff(opusSweep[0], opusSweep.at(-1))}`, 'sweep');
-    }
-    if (gptSweep.length > 2) {
-      html += row(opusSweep.length <= 2, 'Same model, 4+ backends', 'GPT 6.2 / Sol: Vector Store → SharePoint → SP+Vertesia → Vertesia', gptSweep, `+${diff(gptSweep[0], gptSweep.at(-1))}`, 'sweep');
+      html += row(false, 'Context layer lift (same harness)', 'Claude Code · Opus 5.5: Bedrock KB → AWS Context → Amazon S3 (raw)', awsSweep, `+${diff(awsSweep[0], awsSweep.at(-1))}`, 'sweep');
     }
     if (models.length > 1) {
       html += row(true, 'Model spread', `${models.length} models fixed on Vertesia agent + Vertesia context layer`, models, `${diff(models[0], models.at(-1))} pt`, 'models');
     }
-    if (hOpus) html += row(true, 'Agent / harness', 'Claude Opus 5.5 on Vertesia context layer: Claude.ai vs. Vertesia agent', [hOpus[1], hOpus[0]], `${diff(hOpus[0], hOpus[1])} pt`, 'harness');
-    if (hMastra) html += row(!hOpus, 'Agent / harness', 'Claude Opus 5.5 on Vertesia context layer: Mastra vs. Vertesia agent', [hMastra[1], hMastra[0]], `${diff(hMastra[0], hMastra[1])} pt`, 'harness');
-    if (hGpt) html += row(!hOpus && !hMastra, 'Agent / harness', 'GPT 6.2 on Vertesia context layer: ChatGPT vs. Vertesia agent', [hGpt[1], hGpt[0]], `${diff(hGpt[0], hGpt[1])} pt`, 'harness');
+    if (hOpus) html += row(true, 'Agent / harness', 'Opus 5.5 on Vertesia context layer: Claude.ai vs. Vertesia agent', [hOpus[1], hOpus[0]], `${diff(hOpus[0], hOpus[1])} pt`, 'harness');
+    if (hMastra) html += row(!hOpus, 'Agent / harness', 'Opus 5.5 on Vertesia context layer: Mastra vs. Vertesia agent', [hMastra[1], hMastra[0]], `${diff(hMastra[0], hMastra[1])} pt`, 'harness');
 
     const ticks = minAxis < 0 ? [minAxis, 0, 25, 50, 75, 100] : [0, 25, 50, 75, 100];
-    html += `<div class="lrow laxis"><span></span><div class="ltrack">${ticks.map(v => `<span style="left:${pos(v).toFixed(2)}%">${v}</span>`).join('')}</div><span></span></div>`;
+    html += `<div class="lrow laxis"><span></span><div class="ltrack">${ticks.map(v => `<span style="left:${pos(v).toFixed(2)}%">${fmtClean(v)}</span>`).join('')}</div><span></span></div>`;
     $('#layerchart').innerHTML = html.replace('lrow g', 'lrow');
   }
 
@@ -1630,7 +1765,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       (state.harness === 'all' || agentOf(s) === state.harness)
       && (state.cs === 'all' || layerOf(s) === state.cs)
       && (state.weights === 'all' || (state.weights === 'open' ? !!s.open_weights : !s.open_weights))
-      && (!q || `${modelOf(s)} ${s.model_detail || ''} ${agentOf(s)} ${layerOf(s)} ${s.test_method || ''} ${s.run_date || ''} ${fmtDate(s.run_date)} ${s.open_weights ? 'open weights' : 'proprietary'}`.toLowerCase().includes(q))
+      && (!q || `${modelOf(s)} ${s.model_detail || ''} ${agentOf(s)} ${layerOf(s)} ${provenanceOf(s).label} ${s.test_method || ''} ${s.run_date || ''} ${fmtDate(s.run_date)} ${s.open_weights ? 'open weights' : 'proprietary'}`.toLowerCase().includes(q))
     );
   }
   function groupByConfig(list) {
@@ -1677,6 +1812,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     $('#f-weights').value = state.weights;
     $('#f-slice').value = state.slice;
     $('#f-group').value = state.group;
+    $('#f-effort').value = state.effort;
     $('#lb-search').value = state.search;
   }
 
@@ -1696,7 +1832,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     const items = compared.map(id => DATA.lb.systems.find(s => s.id === id)).filter(Boolean);
     if (!items.length) { tray.hidden = true; return; }
     tray.hidden = false;
-    $('#cmp-count').textContent = `(${items.length}/3 stacks)`;
+    $('#cmp-count').textContent = `(${items.length} stack${items.length === 1 ? '' : 's'})`;
     const useStrict = state.metric !== 'score';
     $('#cmp-grid').innerHTML = items.map(s => {
       const sc = scoreOf(s);
@@ -1712,23 +1848,24 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
           <button class="cmp-rm" type="button" data-rm-cmp="${esc(s.id)}" aria-label="Remove from comparison">×</button>
         </div>
         <div class="cmp-big">
-          <strong class="${sc < 0 ? 'neg' : ''}">${sc.toFixed(1)}</strong>
+          <strong class="${sc < 0 ? 'neg' : ''}">${fmtTbl(sc)}</strong>
           <span class="cmp-tax ${taxCls}">${taxTxt}</span>
         </div>
         <div class="cmp-kv">
-          <div><span>Strict / No-penalty</span><b>${s.score_wrong_minus1.toFixed(1)} / ${s.score.toFixed(1)}</b></div>
+          <div><span>Strict / No-penalty</span><b>${fmtTbl(s.score_wrong_minus1)} / ${fmtTbl(s.score)}</b></div>
           <div><span>C / P / W / N</span><span>${s.correct} / ${s.partial} / ${s.wrong} / ${s.no_answer}</span></div>
-          <div><span>Hardest 11 (−1)</span><b>${(s.hardcore_strict ?? s.hardcore).toFixed(1)}</b></div>
+          <div><span>Hardest 11 (−1)</span><b>${fmtTbl(s.hardcore_strict ?? s.hardcore)}</b></div>
           <div><span>Latency p50 / p90</span><span>${fmtT(s.median_s)} / ${fmtT(s.p90_s)}</span></div>
           <div><span>Cost / q (per correct)</span><b>${s.cost_per_q_usd != null ? `${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)})` : 'Browser (n/a)'}</b></div>
-          <div><span>Tokens / q</span><span>${s.input_tokens_per_q ? `${kt(s.input_tokens_per_q)} (${cachePct})` : '—'}</span></div>
+          <div><span>Tokens / q</span><span>${s.input_tokens_per_q ? `${kt(s.input_tokens_per_q)} (${cachePct})` : '–'}</span></div>
+          <div><span>Run by</span><span>${esc(provenanceOf(s).label)}</span></div>
           ${s.run_date ? `<div><span>Run date</span><span>${esc(fmtDate(s.run_date))}${s.agent_commit ? ` · <code>${esc(s.agent_commit.slice(0, 7))}</code>` : ''}</span></div>` : ''}
           ${relRow ? `<div><span>Reliability-30 (10×)</span><b>${relRow.strict_mean.toFixed(1)} ± ${relRow.strict_sd.toFixed(1)} · p⁵ ${Math.round(relRow.pass_k['5'])}%</b></div>` : ''}
         </div>
         <div class="cmp-kbars">${['1','2','3','4','5'].map(k => {
           const kv = kMap[k];
           const col = kv < 0 ? 'var(--bad)' : kv >= 90 ? 'var(--ok)' : kv >= 75 ? 'var(--part)' : 'var(--bad)';
-          return `<div class="cmp-krow"><span>K${k}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.min(100, Math.abs(kv))}%;background:${col}"></div></div><span style="text-align:right">${kv.toFixed(0)}</span></div>`;
+          return `<div class="cmp-krow"><span>K${k}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.min(100, Math.abs(kv))}%;background:${col}"></div></div><span style="text-align:right">${fmtClean(Math.round(kv))}</span></div>`;
         }).join('')}</div>
       </div>`;
     }).join('');
@@ -1763,6 +1900,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     if (key === 'cost') return s.cost_per_q_usd ?? 1e9;
     if (key === 'model') return modelOf(s).toLowerCase();
     if (key === 'layer') return layerOf(s).toLowerCase();
+    if (key === 'runby') return provenanceOf(s).label.toLowerCase();
     return scoreOf(s);
   }
   function updateSortHeaders() {
@@ -1774,13 +1912,47 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     });
   }
 
+  function updateFilterBadge() {
+    const activeCount = [
+      state.cs !== 'all',
+      state.harness !== 'all',
+      state.weights !== 'all',
+      state.slice !== 'overall',
+      state.group !== 'none',
+      state.effort !== 'all'
+    ].filter(Boolean).length;
+    const badge = $('#f-badge');
+    if (badge) {
+      badge.hidden = activeCount === 0;
+      badge.textContent = String(activeCount);
+    }
+  }
+
   function renderBoard() {
     const lb = DATA.lb;
-    const isFiltered = state.harness !== 'all' || state.cs !== 'all' || state.weights !== 'all' || state.search.trim() !== '' || state.slice !== 'overall' || state.group !== 'none';
+    updateFilterBadge();
+    const isFiltered = state.harness !== 'all' || state.cs !== 'all' || state.weights !== 'all' || state.search.trim() !== '' || state.slice !== 'overall' || state.group !== 'none' || state.effort !== 'all';
     $('#f-reset').hidden = !isFiltered;
+    $('#view-mode-seg')?.querySelectorAll('[data-vmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vmode === state.viewMode));
+
     const filtered = filterSystems([...lb.systems]);
     const cfgMap = groupByConfig(filtered);
-    const base = state.effort === 'collapsed' ? collapseEfforts(filtered) : filtered;
+    const collapsed = state.effort === 'collapsed' ? collapseEfforts(filtered) : filtered;
+
+    let base = collapsed;
+    if (state.viewMode === 'layers') {
+      const idSet = new Set(CONTEXT_LAYER_IDS);
+      base = collapsed.filter(s => idSet.has(s.id));
+    } else if (state.viewMode === 'models') {
+      base = collapsed.filter(s => group(s) === 'agent');
+    }
+
+    const allSameProvenance = new Set(lb.systems.map(s => provenanceOf(s).label)).size <= 1;
+    const runbyTh = $('.lb th[data-sort="runby"]');
+    if (runbyTh) runbyTh.hidden = allSameProvenance;
+    const provLeg = $('#prov-legend');
+    if (provLeg) provLeg.hidden = !allSameProvenance;
+    const colSpan = allSameProvenance ? 10 : 11;
 
     // Compute canonical score ranks first so ranks remain meaningful even when sorted by Cost or Latency
     const byScore = [...base].sort((a, b) => scoreOf(b) - scoreOf(a) || b.correct - a.correct || a.wrong - b.wrong);
@@ -1809,20 +1981,21 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     updateSortHeaders();
 
     if (!rows.length) {
-      $('#lbody').innerHTML = '<tr><td colspan="10" class="muted">No system matches this filter. Click Reset to show all systems.</td></tr>';
+      $('#lbody').innerHTML = `<tr><td colspan="${colSpan}" class="muted">No system matches this filter. Click Reset to show all systems.</td></tr>`;
       return;
     }
 
-    const gkey = s => state.group === 'layer' ? layerOf(s) : state.group === 'stack' ? (group(s) === 'agent' ? 'Vertesia agent' : agentOf(s)) : '';
+    const activeGroup = state.viewMode === 'layers' ? 'none' : state.group;
+    const gkey = s => activeGroup === 'layer' ? layerOf(s) : activeGroup === 'stack' ? (group(s) === 'agent' ? 'Vertesia agent' : agentOf(s)) : '';
     const order = [];
     rows.forEach(s => { const k = gkey(s); if (!order.includes(k)) order.push(k); });
-    if (state.group === 'layer') order.sort((a, b) => (LAYER_ORDER.indexOf(a) + 99) % 99 - (LAYER_ORDER.indexOf(b) + 99) % 99);
-    const shown = state.group === 'none' ? rows : order.flatMap(k => rows.filter(s => gkey(s) === k));
+    if (activeGroup === 'layer') order.sort((a, b) => (LAYER_ORDER.indexOf(a) + 99) % 99 - (LAYER_ORDER.indexOf(b) + 99) % 99);
+    const shown = activeGroup === 'none' ? rows : order.flatMap(k => rows.filter(s => gkey(s) === k));
 
     const groupHead = k => {
       const members = rows.filter(s => gkey(s) === k);
       let sub = '', delta = '';
-      if (state.group === 'layer') {
+      if (activeGroup === 'layer') {
         const agents = [...new Set(members.map(agentOf))];
         sub = k === 'Vertesia context layer' && agents.length === 1 ? 'Vertesia agent; only the model changes' : agents.join(', ');
       } else if (k === 'Vertesia agent') {
@@ -1834,15 +2007,15 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         const w = members.find(s => group(s) === 'with') || members.find(s => layerCategory(s).key === 'vertesia');
         if (a && w) {
           const d = (state.slice === 'overall' && state.metric === 'strict') ? (exactStrict(w) - exactStrict(a)) : (scoreOf(w) - scoreOf(a));
-          delta = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} with Vertesia context layer`;
+          delta = `${d >= 0 ? '+' : '−'}${fmtClean(Math.abs(d))} with Vertesia context layer`;
         }
       }
-      return `<tr class="grp-row"><td colspan="10"><div class="grp"><b>${esc(k)}</b><span>${esc(sub)} · ${members.length} row${members.length > 1 ? 's' : ''}</span>${delta ? `<span class="gd">${esc(delta)}</span>` : ''}</div></td></tr>`;
+      return `<tr class="grp-row"><td colspan="${colSpan}"><div class="grp"><b>${esc(k)}</b><span>${esc(sub)} · ${members.length} row${members.length > 1 ? 's' : ''}</span>${delta ? `<span class="gd">${esc(delta)}</span>` : ''}</div></td></tr>`;
     };
 
     let lastKey = null;
     $('#lbody').innerHTML = shown.map(s => {
-      const head = state.group !== 'none' && gkey(s) !== lastKey ? groupHead(gkey(s)) : '';
+      const head = activeGroup !== 'none' && gkey(s) !== lastKey ? groupHead(gkey(s)) : '';
       lastKey = gkey(s);
       const n = s.correct + s.partial + s.wrong + s.no_answer, w = v => (100 * v / n).toFixed(2);
       const sc = scoreOf(s), isOpen = expanded.has(s.id), isCmp = compared.includes(s.id);
@@ -1854,9 +2027,12 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       const ca = completedAccuracy(s);
       const reruns = s.timeout_reruns || [];
       const latest = reruns.at(-1);
-      const toBadge = latest
-        ? `<small>${esc(latest.label)} · ${esc(timeoutRerunText(latest))}</small>`
-        : s.timeouts >= 4 ? `<span class="tag to" title="${s.timeouts} runs hit the ${fmtT(s.time_limit_s)} limit (${ca}% on ${n - s.timeouts} completed)">${s.timeouts} TO</span>` : '';
+      const toTitle = latest
+        ? `${s.timeouts} runs hit the ${fmtT(s.time_limit_s)} cap (click row for retry & 1-hour diagnostic details)`
+        : `${s.timeouts} runs hit the ${fmtT(s.time_limit_s)} limit${ca ? ` (${ca} on ${n - s.timeouts} completed)` : ''}`;
+      const toBadge = s.timeouts >= 4
+        ? `<span class="tag to" title="${esc(toTitle)}">${s.timeouts} timeouts</span>`
+        : '';
       const bar = state.slice === 'overall' && (state.metric === 'strict' || state.metric === 'score')
         ? `<i class="c-ok" style="width:${w(s.correct)}%"></i><i class="c-part" style="width:${w(s.partial)}%"></i><i class="c-bad" style="width:${w(s.wrong)}%"></i><i class="c-none" style="width:${w(s.no_answer)}%"></i>`
         : sc < 0
@@ -1870,64 +2046,67 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       const relBadge = relRow ? `<a class="rel-mini" href="#reliability" data-jump-rel="1" title="Reliability-30 (${relRow.trials_per_question}× trials): ${relRow.strict_mean.toFixed(1)} ± ${relRow.strict_sd.toFixed(1)} Strict, E[pass⁵]=${relRow.pass_k['5']}%, ${relRow.counts.wrong}/${relRow.total_runs} wrong">±${relRow.strict_sd.toFixed(1)} · p⁵ ${Math.round(relRow.pass_k['5'])}%</a>` : '';
       const costCell = s.cost_per_q_usd != null
         ? `${fmtUsd(s.cost_per_q_usd)}<small class="muted" style="display:block;font-size:11px">${kt(s.input_tokens_per_q)} · ${Math.round(100 * (s.cached_input_per_q || 0) / s.input_tokens_per_q)}% cached</small>`
-        : `<span class="muted">—</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
-      const mobLine = `${agentOf(s)} · ${layerShort(s)}${s.run_date ? ` · ${fmtDate(s.run_date)}` : ''} · H11 ${hcVal.toFixed(0)} · ${fmtT(s.median_s)}${s.cost_per_q_usd != null ? ` · ${fmtUsd(s.cost_per_q_usd)}` : ''}`;
+        : `<span class="muted">–</span><small class="muted" style="display:block;font-size:11px">${esc(meth)}</small>`;
+      const prov = provenanceOf(s);
+      const mobLine = `${agentOf(s)} · ${layerShort(s)} · H11 ${fmtClean(Math.round(hcVal))} · ${fmtT(s.median_s)}${s.cost_per_q_usd != null ? ` · ${fmtUsd(s.cost_per_q_usd)}` : ''}`;
 
       const openBadge = s.open_weights ? `<span class="tag open" title="Open-weight model">Open</span>` : '';
       const dateTitle = s.run_date ? `Run date: ${s.run_date}${s.agent_commit ? ` · agent ${s.agent_commit.slice(0, 7)}` : ''}` : '';
+      const runbyTd = allSameProvenance ? '' : `<td class="col-runby"><span class="tag prov-${prov.cls}" title="${esc(prov.title)}">${esc(prov.label)}</span></td>`;
       let html = `${head}<tr class="main-row${isOpen ? ' open' : ''}" data-sys="${esc(s.id)}">
-        <td class="rank"><span class="caret">▸</span>${rnk}${tiedSet.has(rnk) ? '=' : ''}</td>
-        <td class="sys n"><b>${esc(modelOf(s))}</b>${openBadge}${effBadge}<small>${esc(s.model_detail)}</small><span class="mob-meta">${esc(mobLine)}</span></td>
-        <td class="sys hc"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b><div class="hc-tags">${paretoBadge}<small class="muted" title="${esc(dateTitle)}">${esc(meth)}${s.run_date ? ` · ${esc(fmtDate(s.run_date))}` : ''}</small>${toBadge}</div></td>
-        <td>${layerBadge(s)}</td>
-        <td class="score-td"><div class="score"><b class="num${sc < 0 ? ' neg' : ''}">${sc.toFixed(1)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${relBadge}${latest ? '<small class="muted">First attempts</small>' : ''}</td>
-        <td class="cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
-        <td class="r">${hcVal.toFixed(1)}</td>
-        <td class="r">${fmtT(s.median_s)}</td>
-        <td class="r">${costCell}</td>
-        <td class="r"><button class="cmp-btn" type="button" data-cmp="${esc(s.id)}" aria-pressed="${isCmp}" title="${isCmp ? 'Remove from comparison' : 'Add to side-by-side comparison'}">${isCmp ? '✓' : '+'}</button></td>
+        <td class="rank col-rank"><span class="caret">▸</span>${rnk}${tiedSet.has(rnk) ? '=' : ''}</td>
+        <td class="sys n col-model"><b>${esc(modelOf(s))}</b>${openBadge}${effBadge}<small>${esc(s.model_detail)}</small><span class="mob-meta">${esc(mobLine)}</span></td>
+        <td class="sys hc col-agent"><b title="${esc(s.harness_label)}">${esc(agentOf(s))}</b><div class="hc-tags" title="${esc(dateTitle)}"><span>${esc(meth)}</span>${paretoBadge}${toBadge}</div></td>
+        <td class="col-layer">${layerBadge(s)}</td>
+        <td class="score-td col-score"><div class="score"><b class="num${sc < 0 ? ' neg' : ''}">${fmtTbl(sc)}</b><div class="stack" aria-hidden="true">${bar}</div></div>${relBadge}</td>
+        <td class="cpwn col-cpwn">${s.correct}/${s.partial}/${s.wrong}/${s.no_answer}</td>
+        <td class="r col-h11">${fmtTbl(hcVal)}</td>
+        <td class="r col-med">${fmtT(s.median_s)}</td>
+        <td class="r col-cost">${costCell}</td>
+        ${runbyTd}
+        <td class="r col-cmp"><button class="cmp-btn" type="button" data-cmp="${esc(s.id)}" aria-pressed="${isCmp}" title="${isCmp ? 'Remove from comparison' : 'Add to side-by-side comparison'}">${isCmp ? '✓' : '+'}</button></td>
       </tr>`;
 
       if (isOpen) {
         const kMap = useStrict ? (s.by_kind_strict || s.by_kind) : s.by_kind;
         const kbars = Object.entries(lb.kinds).map(([k, name]) => {
           const kv = kMap[k];
-          return `<div class="kbar-row"><span>K${k} · ${esc(name)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.min(100, Math.abs(kv))}%;background:${kv < 0 ? 'var(--bad)' : kv >= 90 ? 'var(--ok)' : kv >= 75 ? 'var(--part)' : 'var(--bad)'}"></div></div><b class="num r">${kv.toFixed(1)}</b></div>`;
+          return `<div class="kbar-row"><span>K${k} · ${esc(name)}</span><div class="dbar-track"><div class="dbar-fill" style="width:${Math.min(100, Math.abs(kv))}%;background:${kv < 0 ? 'var(--bad)' : kv >= 90 ? 'var(--ok)' : kv >= 75 ? 'var(--part)' : 'var(--bad)'}"></div></div><b class="num r">${fmtTbl(kv)}</b></div>`;
         }).join('');
         const tax = s.score - s.score_wrong_minus1;
         const effSweep = siblings.length > 1 ? `<div style="margin-top:14px">
           <div class="eyebrow" style="margin-bottom:6px">Reasoning effort variants (same agent, model &amp; context layer)</div>
           <table class="eff-tbl"><thead><tr><th>Effort</th><th>Run date</th><th class="r">Strict</th><th class="r">No penalty</th><th class="r">C / P / W / N</th><th class="r">Hardest 11</th><th class="r">Median</th><th class="r">Tokens / q</th><th class="r">Timeouts</th></tr></thead>
           <tbody>${siblings.map(x => `<tr class="${x.id === s.id ? 'cur' : ''}">
-            <td>${esc(x.reasoning_effort || '—')}${x.id === s.id ? ' (shown)' : ''}</td>
-            <td>${x.run_date ? esc(fmtDate(x.run_date)) : '—'}</td>
-            <td class="r">${x.score_wrong_minus1.toFixed(1)}</td>
-            <td class="r">${x.score.toFixed(1)}</td>
+            <td>${esc(x.reasoning_effort || '–')}${x.id === s.id ? ' (shown)' : ''}</td>
+            <td>${x.run_date ? esc(fmtDate(x.run_date)) : '–'}</td>
+            <td class="r">${fmtTbl(x.score_wrong_minus1)}</td>
+            <td class="r">${fmtTbl(x.score)}</td>
             <td class="r cpwn">${x.correct}/${x.partial}/${x.wrong}/${x.no_answer}</td>
-            <td class="r">${(x.hardcore_strict ?? x.hardcore).toFixed(1)}</td>
+            <td class="r">${fmtTbl(x.hardcore_strict ?? x.hardcore)}</td>
             <td class="r">${fmtT(x.median_s)}</td>
             <td class="r">${kt(x.input_tokens_per_q)}</td>
-            <td class="r">${x.timeouts ?? '—'}</td>
+            <td class="r">${x.timeouts ?? '–'}</td>
           </tr>`).join('')}</tbody></table></div>` : '';
-        html += `<tr class="detail-row"><td colspan="10"><div class="dstats" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:14px">
+        html += `<tr class="detail-row"><td colspan="${colSpan}"><div class="dstats" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:14px">
             <div class="dstat"><span>Context layer</span><b style="font-family:var(--f-body)">${esc(layerOf(s))}</b><span>${esc(s.retrieval)}</span></div>
             <div class="dstat"><span>Agent / harness</span><b style="font-family:var(--f-body)">${esc(s.harness_label)}</b><span>${esc(s.harness_detail)}</span></div>
             <div class="dstat"><span>Model</span><b style="font-family:var(--f-body)">${esc(modelOf(s))}</b><span>${esc(s.model_detail)}</span></div>
           </div><div class="detail-grid">
           <div><div class="eyebrow" style="margin-bottom:8px">Breakdown by question kind (${useStrict ? 'strict −1' : 'no penalty'})</div><div class="kbars">${kbars}</div></div>
           <div><div class="eyebrow" style="margin-bottom:8px">Run metrics</div><div class="dstats">
-            <div class="dstat"><span>Strict vs No-penalty</span><b>${s.score_wrong_minus1.toFixed(1)} / ${s.score.toFixed(1)}</b></div>
+            <div class="dstat"><span>Strict vs No-penalty</span><b>${fmtTbl(s.score_wrong_minus1)} / ${fmtTbl(s.score)}</b></div>
             <div class="dstat"><span>Wrong-answer tax</span><b class="${tax <= 0.05 ? 'tax-ok' : tax >= 10 ? 'tax-hi' : ''}">${tax <= 0.05 ? '0.0 pts' : `−${tax.toFixed(1)} pts`}</b><span>${s.wrong} wrong of ${n}</span></div>
-            <div class="dstat"><span>Open / Held-out (${useStrict ? '−1' : '0'})</span><b>${(useStrict ? (s.open_split_strict ?? s.open_split) : s.open_split).toFixed(1)} / ${(useStrict ? (s.held_out_strict ?? s.held_out) : s.held_out).toFixed(1)}</b></div>
+            <div class="dstat"><span>Open / Held-out (${useStrict ? '−1' : '0'})</span><b>${fmtTbl(useStrict ? (s.open_split_strict ?? s.open_split) : s.open_split)} / ${fmtTbl(useStrict ? (s.held_out_strict ?? s.held_out) : s.held_out)}</b></div>
             <div class="dstat"><span>Latency p50 / p90</span><b>${fmtT(s.median_s)} / ${fmtT(s.p90_s)}</b></div>
-            <div class="dstat"><span>Steps / Tool calls</span><b>${s.steps_mean ?? '—'} / ${s.tool_calls_mean ?? '—'}</b></div>
-            <div class="dstat"><span>Cost / q (per correct)</span><b>${s.cost_per_q_usd != null ? `${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)})` : '—'}</b></div>
+            <div class="dstat"><span>Steps / Tool calls</span><b>${s.steps_mean ?? '–'} / ${s.tool_calls_mean ?? '–'}</b></div>
+            <div class="dstat"><span>Cost / q (per correct)</span><b>${s.cost_per_q_usd != null ? `${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)})` : '–'}</b></div>
             <div class="dstat"><span>Test method / Output</span><b>${esc(meth)} · ${kt(s.output_tokens_per_q)}</b></div>
-            <div class="dstat"><span>Run date</span><b>${s.run_date ? esc(fmtDate(s.run_date)) : '—'}</b>${s.agent_commit ? `<span>${esc(s.run_date)} · agent <code>${esc(s.agent_commit.slice(0, 7))}</code></span>` : s.run_date ? `<span>${esc(s.run_date)}</span>` : ''}</div>
-            <div class="dstat"><span>Judges unanimous</span><b>${s.criterion_unanimity_pct != null ? `${s.criterion_unanimity_pct}% of criteria` : '—'}</b></div>
-            ${latest ? `<div class="dstat"><span>First attempts · ${fmtT(s.time_limit_s)} limit</span><b>${s.timeouts}/${n} timed out</b><span>${s.score_wrong_minus1.toFixed(1)} strict · ${s.score.toFixed(1)} no-pen</span></div>
-            ${reruns.map(r => `<div class="dstat"><span>${esc(r.label)}</span><b>${esc(timeoutRerunText(r))}</b><span>${r.strict_score != null ? `${r.strict_score.toFixed(1)} strict · ` : ''}${r.overall_score.toFixed(1)} no-pen</span></div>`).join('')}` :
-            `<div class="dstat"><span>Time limit / stopped</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '—'}${ca ? ` (${ca} finished)` : ''}</b></div>`}
+            <div class="dstat"><span>Run by / Date</span><b>${esc(prov.label)} · ${s.run_date ? esc(fmtDate(s.run_date)) : '–'}</b>${s.agent_commit ? `<span>${esc(s.run_date)} · agent <code>${esc(s.agent_commit.slice(0, 7))}</code></span>` : s.run_date ? `<span>${esc(s.run_date)}</span>` : ''}</div>
+            <div class="dstat"><span>Judges unanimous</span><b>${s.criterion_unanimity_pct != null ? `${s.criterion_unanimity_pct}% of criteria` : '–'}</b></div>
+            ${latest ? `<div class="dstat"><span>First attempts · ${fmtT(s.time_limit_s)} limit</span><b>${s.timeouts}/${n} timed out</b><span>${fmtTbl(s.score_wrong_minus1)} strict · ${fmtTbl(s.score)} no-pen</span></div>
+            ${reruns.map(r => `<div class="dstat"><span>${esc(r.label)}</span><b>${esc(timeoutRerunText(r))}</b><span>${r.strict_score != null ? `${fmtTbl(r.strict_score)} strict · ` : ''}${fmtTbl(r.overall_score)} no-pen</span></div>`).join('')}` :
+            `<div class="dstat"><span>Time limit / stopped</span><b>${fmtT(s.time_limit_s)} / ${s.timeouts ?? '–'}${ca ? ` (${ca} finished)` : ''}</b></div>`}
             ${relRow ? `<div class="dstat"><span>Reliability-30 (${relRow.trials_per_question}× trials)</span><b>${relRow.strict_mean.toFixed(1)} ± ${relRow.strict_sd.toFixed(1)}</b><span>E[pass⁵] ${relRow.pass_k['5']}% · ${relRow.counts.wrong}W · <a href="#reliability" data-jump-rel="1">details →</a></span></div>` : ''}
           </div></div>
         </div>${s.conditions ? `<p class="note" style="margin-top:12px">${esc(s.conditions)}</p>` : ''}${effSweep}</td></tr>`;
@@ -1952,7 +2131,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       if (state.sortKey === k) state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
       else {
         state.sortKey = k;
-        state.sortDir = (k === 'cost' || k === 'median' || k === 'model' || k === 'layer') ? 'asc' : 'desc';
+        state.sortDir = (k === 'cost' || k === 'median' || k === 'model' || k === 'layer' || k === 'runby') ? 'asc' : 'desc';
       }
       renderBoard();
     };
@@ -2032,7 +2211,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     for (const val of yTickVals) {
       const y = sy(val), isZero = val === 0 && yMin < 0;
       grid += `<line x1="${M.l}" x2="${W - M.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${isZero ? 'var(--muted)' : val === yMin ? 'var(--line)' : 'var(--chart-grid)'}" stroke-width="${isZero ? '1.1' : '1'}" stroke-dasharray="${val === yMin || isZero ? '' : '3 4'}"/>`;
-      grid += `<text x="${M.l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="var(--f-mono)">${Math.round(val)}</text>`;
+      grid += `<text x="${M.l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="var(--f-mono)">${fmtClean(Math.round(val))}</text>`;
     }
     // Frontier eligibility reference line at y = 70 when viewing all stacks
     if (yMin < 70 && yMax > 70) {
@@ -2150,9 +2329,9 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       const tax = s.score - s.score_wrong_minus1;
       tip.innerHTML = `<b>${esc(agentOf(s))} · ${esc(modelOf(s))}${pTag}</b>
         <div class="trow"><span>Context layer</span><span>${esc(layerShort(s))}</span></div>
-        <div class="trow"><span>Strict (−1) / No pen</span><span>${s.score_wrong_minus1.toFixed(1)} / ${s.score.toFixed(1)}</span></div>
+        <div class="trow"><span>Strict (−1) / No pen</span><span>${fmtTbl(s.score_wrong_minus1)} / ${fmtTbl(s.score)}</span></div>
         <div class="trow"><span>Wrong-answer tax</span><span>${tax <= 0.05 ? '0.0 pts' : `−${tax.toFixed(1)} pts`}</span></div>
-        <div class="trow"><span>Hardest 11 (−1)</span><span>${(s.hardcore_strict ?? s.hardcore).toFixed(1)}</span></div>
+        <div class="trow"><span>Hardest 11 (−1)</span><span>${fmtTbl(s.hardcore_strict ?? s.hardcore)}</span></div>
         <div class="trow"><span>Latency (p50 / p90)</span><span>${fmtT(s.median_s)} / ${fmtT(s.p90_s)}</span></div>
         ${s.cost_per_q_usd != null ? `<div class="trow"><span>Cost / q (per correct)</span><span>${fmtUsd(s.cost_per_q_usd)} (${fmtUsd(s.cost_per_correct_usd)})</span></div>` : ''}
         <div class="thint">Click to open full breakdown in Table</div>`;
@@ -2162,18 +2341,6 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       tip.style.left = `${Math.min(Math.max(10, px + 14), r.width - 270)}px`;
       tip.style.top = `${Math.max(10, py - 20)}px`;
       tip.classList.add('show');
-    };
-    const jumpToSys = id => {
-      expanded.add(id);
-      setTab('table');
-      requestAnimationFrame(() => {
-        const row = $(`tr.main-row[data-sys="${CSS.escape(id)}"]`);
-        if (row) {
-          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          row.classList.add('flash');
-          setTimeout(() => row.classList.remove('flash'), 1400);
-        }
-      });
     };
     $('#scattersvg').querySelectorAll('.sdot-pt').forEach(el => {
       el.addEventListener('mouseenter', ev => showTip(el, ev));
@@ -2285,7 +2452,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
         tbl += `<tr><td class="mname">${esc(s.model_label)}</td>`;
         cols.forEach(([k, label]) => {
           const b = (s.by_kind || {})[k];
-          if (!b) { tbl += `<td class="rcell muted">—</td>`; return; }
+          if (!b) { tbl += `<td class="rcell muted">–</td>`; return; }
           const v = relCatMode === 'strict' ? b.mean_strict : b.pass5;
           const main = relCatMode === 'strict' ? b.mean_strict.toFixed(1) : `${Math.round(b.pass5)}%`;
           const sub = relCatMode === 'strict' ? `±${b.sd_strict.toFixed(1)}` : `p10:${Math.round(b.pass_all)}%`;
@@ -2331,7 +2498,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     $('#hmbody').innerHTML = rows.length ? rows.map(s => {
       const cells = ['score', '1', '2', '3', '4', '5', 'hardcore'].map(k => {
         const v = val(s, k);
-        return `<td class="cell" style="${hmColor(v)}">${v.toFixed(1)}</td>`;
+        return `<td class="cell" style="${hmColor(v)}">${fmtTbl(v)}</td>`;
       }).join('');
       const eff = s.reasoning_effort ? ` (${s.reasoning_effort})` : '';
       const lbl = `${agentOf(s)} · ${modelOf(s).replace('GPT (Auto)', 'GPT Auto')}${eff}`;
@@ -2384,7 +2551,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       const fresh = s ? (s.tokens_per_q.new + s.tokens_per_q.write) : Math.max(0, sys.input_tokens_per_q - (sys.cached_input_per_q || 0));
       const read = s ? s.tokens_per_q.read : (sys.cached_input_per_q || 0);
       const total = fresh + read, out = s ? s.tokens_per_q.out : sys.output_tokens_per_q;
-      const steps = s ? s.steps : (sys.steps_mean ?? '—');
+      const steps = s ? s.steps : (sys.steps_mean ?? '–');
       const n = s ? s.n : (sys.correct + sys.partial + sys.wrong + sys.no_answer);
       const correct = s ? s.correct : Math.max(1, sys.correct);
       rows.push({ sys, fresh, read, total, out, steps, n, correct });
@@ -2399,7 +2566,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       const seg = [[r.fresh, '--seg-new'], [r.read, '--seg-read']].map(([v, c]) => `<i style="width:${(100 * v / scale).toFixed(2)}%;background:var(${c})"></i>`).join('');
       const lbl = `${r.sys.model_label}${r.sys.reasoning_effort ? ', ' + r.sys.reasoning_effort : ''}`;
       const stackLine = group(r.sys) === 'agent' ? '' : `<small class="stack-meta">${esc(agentOf(r.sys))} · ${esc(layerShort(r.sys))}</small>`;
-      html += `<div class="crow"><div class="lbl">${esc(lbl)}${stackLine}<small>strict ${r.sys.score_wrong_minus1.toFixed(1)} · ${r.steps} steps · ${kt(r.out)} output${r.sys.cost_per_q_usd != null ? ` · ${fmtUsd(r.sys.cost_per_q_usd)}/q` : ''}</small></div>
+      html += `<div class="crow"><div class="lbl">${esc(lbl)}${stackLine}<small>strict ${fmtTbl(r.sys.score_wrong_minus1)} · ${r.steps} steps · ${kt(r.out)} output${r.sys.cost_per_q_usd != null ? ` · ${fmtUsd(r.sys.cost_per_q_usd)}/q` : ''}</small></div>
         <div class="cbar">${seg}</div><div class="val">${kt(r.total)} input<small>${kt(r.total * r.n / r.correct)} per correct</small></div></div>`;
     }
     $('#costchart').innerHTML = html;
@@ -2425,6 +2592,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     // Hide table-only controls on non-table views
     const isRel = tab === 'reliability';
     $('#ws-filter-row').hidden = isRel;
+    if (isRel && $('#filter-drawer')) {
+      $('#filter-drawer').hidden = true;
+      $('#toggle-filters')?.setAttribute('aria-expanded', 'false');
+    }
+    if ($('#view-mode-seg')) $('#view-mode-seg').hidden = tab !== 'table';
     $('#metric-seg').hidden = isRel;
     $('#f-slice-wrap').hidden = !(tab === 'table' || tab === 'pareto');
     $('#f-group-wrap').hidden = tab !== 'table';
@@ -2438,10 +2610,32 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     $('#metric-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     renderActiveWorkspace();
   };
-  $('#lb-search').addEventListener('input', e => { state.search = e.target.value; renderActiveWorkspace(); });
-  $('#f-cs').onchange = e => { state.cs = e.target.value; renderActiveWorkspace(); };
-  $('#f-harness').onchange = e => { state.harness = e.target.value; renderActiveWorkspace(); };
-  $('#f-weights').onchange = e => { state.weights = e.target.value; renderActiveWorkspace(); };
+  $('#toggle-filters').onclick = () => {
+    const d = $('#filter-drawer');
+    if (!d) return;
+    d.hidden = !d.hidden;
+    $('#toggle-filters').setAttribute('aria-expanded', String(!d.hidden));
+  };
+  $('#lb-search').addEventListener('input', e => {
+    state.search = e.target.value;
+    if (state.search.trim() && state.viewMode !== 'all') state.viewMode = 'all';
+    renderActiveWorkspace();
+  });
+  $('#f-cs').onchange = e => {
+    state.cs = e.target.value;
+    if (state.cs !== 'all' && state.viewMode !== 'all') state.viewMode = 'all';
+    renderActiveWorkspace();
+  };
+  $('#f-harness').onchange = e => {
+    state.harness = e.target.value;
+    if (state.harness !== 'all' && state.viewMode !== 'all') state.viewMode = 'all';
+    renderActiveWorkspace();
+  };
+  $('#f-weights').onchange = e => {
+    state.weights = e.target.value;
+    if (state.weights !== 'all' && state.viewMode !== 'all') state.viewMode = 'all';
+    renderActiveWorkspace();
+  };
   $('#f-slice').onchange = e => {
     state.slice = e.target.value;
     if (state.slice !== 'overall' && state.metric === 'held_out') {
@@ -2450,11 +2644,20 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     }
     renderActiveWorkspace();
   };
-  $('#f-group').onchange = e => { state.group = e.target.value; renderBoard(); };
+  $('#f-group').onchange = e => {
+    state.group = e.target.value;
+    if (state.group !== 'none' && state.viewMode === 'layers') state.viewMode = 'all';
+    renderBoard();
+  };
   $('#f-effort').onchange = e => { state.effort = e.target.value; renderBoard(); };
+  $('#view-mode-seg').onclick = e => {
+    const b = e.target.closest('[data-vmode]'); if (!b) return;
+    state.viewMode = b.dataset.vmode;
+    renderBoard();
+  };
   $('#f-reset').onclick = () => {
-    state.harness = state.cs = state.weights = 'all'; state.search = ''; state.slice = 'overall'; state.group = 'none';
-    $('#f-harness').value = $('#f-cs').value = $('#f-weights').value = 'all'; $('#lb-search').value = ''; $('#f-slice').value = 'overall'; $('#f-group').value = 'none';
+    state.harness = state.cs = state.weights = 'all'; state.search = ''; state.slice = 'overall'; state.group = 'none'; state.effort = 'all';
+    $('#f-harness').value = $('#f-cs').value = $('#f-weights').value = 'all'; $('#lb-search').value = ''; $('#f-slice').value = 'overall'; $('#f-group').value = 'none'; $('#f-effort').value = 'all';
     renderActiveWorkspace();
   };
   $('#share-view').onclick = async () => {
@@ -2462,9 +2665,9 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     try { history.replaceState(null, '', url); } catch {}
     try {
       await navigator.clipboard.writeText(url);
-      $('#share-view').textContent = 'Link copied!';
-      setTimeout(() => { $('#share-view').textContent = 'Share view'; }, 1600);
-    } catch { $('#share-view').textContent = 'URL updated'; setTimeout(() => { $('#share-view').textContent = 'Share view'; }, 1600); }
+      $('#share-view').textContent = 'Copied!';
+      setTimeout(() => { $('#share-view').textContent = 'Share'; }, 1600);
+    } catch { $('#share-view').textContent = 'Updated'; setTimeout(() => { $('#share-view').textContent = 'Share'; }, 1600); }
   };
   $('#toggle-layerkey').onclick = () => {
     const d = $('#layerkey-details');
@@ -2485,14 +2688,15 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     const shown = q.systems.filter(s => !(s.status === 'qualified' && onMainLb.has((s.model_label || '').toLowerCase()))).sort((a, b) => b.score - a.score);
     if (!shown.length) { $('#qualbox').hidden = true; return; }
     $('#qualbox').hidden = false;
-    $('#qualsum').textContent = `(${graduated.length} graduated to 150-question board · ${shown.length} did not qualify at ${q.threshold_pct || 70}% threshold)`;
+    const thr = Number(q.threshold_pct || 70);
+    $('#qualsum').textContent = `(${graduated.length} graduated to 150-question board · ${shown.length} did not qualify at ${thr}-point threshold)`;
     const gradNote = graduated.length ? `${graduated.length} qualified models (${graduated.map(s => s.model_label).join(', ')}) have graduated to the full 150-question leaderboard above. ` : '';
-    $('#qualnote').textContent = `Candidate models must reach ${q.threshold_pct || 70}% on the 25 open questions with the Vertesia agent before running the full 150. ${gradNote}Below are candidates that did not qualify or have not yet completed the full 150.`;
+    $('#qualnote').textContent = `Candidate models must reach ${thr} points on the 25 open questions with the Vertesia agent before running the full 150. ${gradNote}Below are candidates that did not qualify or have not yet completed the full 150.`;
     $('#qualbody').innerHTML = shown.map(s => {
       const n = s.correct + s.partial + s.wrong + s.no_answer, w = v => (100 * v / n).toFixed(2);
       const bar = `<i class="c-ok" style="width:${w(s.correct)}%"></i><i class="c-part" style="width:${w(s.partial)}%"></i><i class="c-bad" style="width:${w(s.wrong)}%"></i><i class="c-none" style="width:${w(s.no_answer)}%"></i>`;
       const kstr = ['1','2','3','4','5'].map(k => Math.round(s.by_kind[k])).join(' / ');
-      const toBadge = s.timeouts >= 4 ? `<span class="tag to">${s.timeouts} TO</span>` : '';
+      const toBadge = s.timeouts >= 4 ? `<span class="tag to">${s.timeouts} timeouts</span>` : '';
       return `<tr>
         <td class="sys n"><b>${esc(s.model_label)}</b>${toBadge}<small>${esc(agentOf(s))} · ${esc(s.model_detail)}</small></td>
         <td><span class="qstatus ${esc(s.status)}">${esc(s.status_label)}</span></td>
@@ -2608,7 +2812,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     $('#dcount').textContent = `${rows.length.toLocaleString('en-US')} of ${DATA.docs.length.toLocaleString('en-US')} documents`;
     $('#dbody').innerHTML = slice.length ? slice.map(d => {
       const url = typeof d.source_url === 'string' && d.source_url.startsWith('https://') ? d.source_url : null;
-      return `<tr><td class="p">${esc(d.path || d.name)}</td><td>${esc(d.subfolder || d.folder || '')}</td><td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(d.source || 'Source')}</a>` : esc(d.source || '—')}</td><td class="r num">${d.pages ?? '—'}</td></tr>`;
+      return `<tr><td class="p">${esc(d.path || d.name)}</td><td>${esc(d.subfolder || d.folder || '')}</td><td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(d.source || 'Source')}</a>` : esc(d.source || '–')}</td><td class="r num">${d.pages ?? '–'}</td></tr>`;
     }).join('') : '<tr><td colspan="4" class="muted">No document matches. Clear the search or pick another folder.</td></tr>';
     $('#dpage').textContent = `Page ${df.page + 1} of ${pages}`;
     $('#dprev').disabled = df.page === 0; $('#dnext').disabled = df.page >= pages - 1;
@@ -2670,11 +2874,13 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       $('#nsys').textContent = DATA.lb.n_systems;
       $('#nsys-fact').textContent = DATA.lb.n_systems;
       document.querySelectorAll('.nsys').forEach(e => e.textContent = DATA.lb.n_systems);
-      $('#nvert').textContent = DATA.lb.systems.filter(s => ['vertesia', 'with'].includes(layerCategory(s).key)).length;
-      if (DATA.lb.as_of) $('#asof').textContent = new Date(`${DATA.lb.as_of}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const nModels = DATA.lb.systems.filter(s => group(s) === 'agent').length;
+      if ($('#nmodels')) $('#nmodels').textContent = nModels;
+      if ($('#nvert')) $('#nvert').textContent = DATA.lb.systems.filter(s => ['vertesia', 'with'].includes(layerCategory(s).key)).length;
+      if (DATA.lb.as_of) $('#asof').textContent = new Date(`${DATA.lb.as_of}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
       $('#metric-seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === state.metric));
       populateWorkspaceFilters();
-      renderHeroFindings();
+      renderHeroChart();
       renderLayers();
       renderQual();
       renderHistogram();

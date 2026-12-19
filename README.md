@@ -2,24 +2,23 @@
 
 **[Website](https://baliseresearch.com/paper-trail/) · [Dataset on Hugging Face](https://huggingface.co/datasets/baliseai/paper-trail) · [Leaderboard](#leaderboard) · [Submit a system](#submitting-results)**
 
-Paper Trail asks **150 work questions over 9,832 enterprise documents**: partnership agreements, procurement
-contracts, audits, directives, technical reports and old backups. Tasks range from finding a clause to listing all
+Paper Trail asks **150 work questions over 9,832 real NASA records** in a constructed library: partnership agreements, procurement
+contracts, audits, directives, technical reports and old backups, filed the way working archives end up. Tasks range from finding a clause to listing all
 agreements that meet a condition. The files are public NASA records, so anyone can rebuild the library, and the
 reference answers come from the documents themselves.
 
-Each result reports the **agent or harness** that ran, the **model** it used, and the **content or context layer** it read the documents from — spanning content repositories (SharePoint, Google Drive), raw object storage (Amazon S3), vector RAG (Bedrock Knowledge Base, OpenAI Vector Store, Pinecone Serverless), agent workspaces (Mastra Workspace + Pinecone), and structured context layers (Vertesia, SharePoint + Vertesia).
+Each result reports the **agent or harness** that ran, the **model** it used, and the **content or context layer** it read the documents from, spanning content repositories (SharePoint, Google Drive), raw object storage (Amazon S3), vector RAG (Bedrock Knowledge Base, OpenAI Vector Store, Pinecone Serverless), managed context graphs (AWS Context), agent workspaces (Mastra Workspace + Pinecone), and structured context layers (Vertesia, SharePoint + Vertesia).
 
-**Funding and conflicts.** Paper Trail is built and published by Balise, Inc. Vertesia pays for its own runs. Its context layer appears in the Vertesia agent rows, the Mastra + Vertesia row, and assistant rows labeled “SharePoint search + Vertesia context layer”. All rows
-were run by Balise. Outside submissions are graded with the same rubric grader.
+**Governance and disclosure.** Paper Trail is run by Eric Barroca at Balise Research; Eric is also founder and CEO of Vertesia, whose context layer appears in the Vertesia agent rows, the Mastra + Vertesia row, and assistant rows labeled "SharePoint search + Vertesia context layer." The 125 held-out answer keys, scoring rubrics, and unpublished results stay with Eric at Balise Research and are not shared with Vertesia. Every stack is evaluated over the same 9,832 real NASA records in a constructed library and graded by the same three-model jury (Claude Opus 5.5, GPT 6.2 Sol, Gemini 4 Neon) with system metadata stripped; all three jury models are also systems under test, including the current top row. External submissions are welcome from any team at [baliseresearch.com/paper-trail/submit/](https://baliseresearch.com/paper-trail/submit/).
 
 For the submission format and run rules, see
 [Submitting results](#submitting-results).
 
-- **Version:** `v2.1.0` (**spec frozen** 2026-12-05 — 150 questions over 9,832 public NASA documents; rubrics `2.1-r6`; SHA-256 manifest in `data/v2.1-checksums.sha256`). New submissions may continue to be scored against the immutable v2.1 specification and appended to the living v2.1 leaderboard.
+- **Version:** `v2.1.0` (**spec frozen** December 5, 2026: 150 questions over 9,832 public NASA documents; rubrics `2.1-r6`; SHA-256 manifest in `data/v2.1-checksums.sha256`). New submissions may continue to be scored against the immutable v2.1 specification and appended to the living v2.1 leaderboard.
 - **Changes in v2.1:** P48–P58 replace M2, M33, M37, M44, M52, M53, Q8, Q10, N3, N7, and P1.
   These prompts had answers in previously published material. The [eight former open examples](docs/data/archived-open-examples.json) remain available for practice.
   Existing runs need fresh answers for P48–P58. The leaderboard below is on all 150 v2.1 questions.
-- **Reference date:** treat today as **23 November 2026** ("next quarter" is January–March 2027).
+- **Reference date:** treat today as **November 23, 2026** ("next quarter" is January–March 2027).
 - **Held-out set:** 25 open questions (5 per kind) publish their answer and source files; the other 125 keep their
   answers private so scores stay comparable.
 - **Raw manifest only:** `data/documents.parquet` ships only raw file metadata and `nasa.gov` URLs (no extracted text
@@ -41,7 +40,7 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 5 | MiniMax M4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 96.3 | 96.3 | 81.8 | 95.6 | 139 / 11 / 0 / 0 | 145 | 1197K | 11K |
 | 7 | GPT 6.2 Astra | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 95.7 | 97.0 | 86.4 | 94.8 | 143 / 5 / 2 / 0 | 80 | 321K | 2.2K |
 | 7 | GPT 6.3 Astra | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 95.7 | 97.0 | 95.5 | 94.8 | 143 / 5 / 2 / 0 | 112 | 267K | 2.5K |
-| 7 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search + Vertesia context layer | 2026-11-27 | 95.7 | 96.3 | 90.9 | 96.8 | 140 / 9 / 1 / 0 | 68 | — | — |
+| 7 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search + Vertesia context layer | 2026-11-27 | 95.7 | 96.3 | 90.9 | 96.8 | 140 / 9 / 1 / 0 | 68 | – | – |
 | 10 | GPT 6.2 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 94.7 | 95.3 | 77.3 | 95.2 | 137 / 12 / 1 / 0 | 72 | 405K | 3.4K |
 | 11 | GLM 5.4 | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 94.3 | 95.7 | 95.5 | 93.6 | 139 / 9 / 2 / 0 | 159 | 846K | 10K |
 | 12 | DeepSeek V4.1 Flash | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 93.7 | 94.3 | 68.2 | 92.4 | 134 / 15 / 1 / 0 | 133 | 1032K | 21K |
@@ -52,28 +51,28 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 17 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 90.3 | 93.0 | 77.3 | 91.6 | 134 / 11 / 4 / 1 | 159 | 861K | 24K |
 | 18 | Mistral Large 4.0 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.3 | 92.0 | 68.2 | 88.0 | 130 / 16 / 4 / 0 | 151 | 701K | 11K |
 | 19 | Claude Sonnet 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.0 | 91.0 | 63.6 | 86.8 | 126 / 21 / 3 / 0 | 38 | 237K | 3.2K |
-| 19 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 2026-11-28 | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
+| 19 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 2026-11-28 | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | – | – |
 | 21 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.3 | 91.7 | 45.5 | 86.8 | 130 / 15 / 5 / 0 | 113 | 474K | 11K |
 | 22 | GLM 5.4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.0 | 90.7 | 59.1 | 87.6 | 126 / 20 / 4 / 0 | 78 | 420K | 4.7K |
 | 23 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 87.3 | 90.7 | 68.2 | 85.2 | 127 / 18 / 5 / 0 | 74 | 384K | 4.0K |
 | 24 | Qwen4 35B-A3B | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 86.3 | 89.0 | 77.3 | 86.0 | 121 / 25 / 4 / 0 | 56 | 576K | 13K |
-| 25 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 85.3 | 85.3 | 90.9 | 86.0 | 123 / 10 / 0 / 17 | 73 | 592K | 7.2K |
-| 26 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 2026-11-28 | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
+| 25 | Muse Wonder 1.0 | Vertesia agent | – | Vertesia context layer | 2026-12-12 | 85.3 | 85.3 | 90.9 | 86.0 | 123 / 10 / 0 / 17 | 73 | 592K | 7.2K |
+| 26 | Auto | Copilot Cowork | – | SharePoint search + Vertesia context layer | 2026-11-28 | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | – | – |
 | 27 | Qwen4 35B-A3B | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 81.0 | 87.0 | 13.6 | 78.0 | 120 / 21 / 9 / 0 | 64 | 505K | 8.9K |
-| 28 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 79.3 | 82.0 | 40.9 | 79.2 | 116 / 14 / 4 / 16 | 52 | 478K | 12K |
+| 28 | Muse Spark 1.3 | Vertesia agent | – | Vertesia context layer | 2026-12-12 | 79.3 | 82.0 | 40.9 | 79.2 | 116 / 14 / 4 / 16 | 52 | 478K | 12K |
 | 29 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 2026-11-30 | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
 | 30 | Claude Haiku 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 72.7 | 82.7 | 36.4 | 70.0 | 114 / 20 / 15 / 1 | 78 | 407K | 8.3K |
-| 31 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 2026-11-28 | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
+| 31 | Gemini 4 Neon | Gemini Business | – | Google Drive search | 2026-11-28 | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | – | – |
 | 32 | Claude Opus 5.5 | Mastra | medium | Mastra Workspace + Pinecone | 2026-12-16 | 65.0 | 75.7 | 36.4 | 64.4 | 96 / 35 / 16 / 3 | 37 | 389K | 5.3K |
-| 33 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 2026-11-28 | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
+| 33 | Auto | Copilot Chat | – | SharePoint search + Vertesia context layer | 2026-11-28 | 61.3 | 75.3 | −4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | – | – |
 | 34 | Claude Opus 5.5 | Mastra | medium | Pinecone Serverless | 2026-12-16 | 46.3 | 66.3 | 22.7 | 45.2 | 81 / 37 / 30 / 2 | 38 | 660K | 3.7K |
-| 35 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 2026-11-28 | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
-| 36 | Claude Opus 5.5 | Claude Code | medium | AWS Context | 2026-12-19 | 39.7 | 63.0 | -13.6 | 42.8 | 81 / 27 / 35 / 7 | 128 | 853K | 6.7K |
-| 37 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
-| 38 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
+| 35 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 2026-11-28 | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | – | – |
+| 36 | Claude Opus 5.5 | Claude Code | medium | AWS Context | 2026-12-19 | 39.7 | 63.0 | −13.6 | 42.8 | 81 / 27 / 35 / 7 | 128 | 853K | 6.7K |
+| 37 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | −4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | – | – |
+| 38 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | −31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
 | 39 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 2026-11-30 | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
-| 40 | Auto | Copilot Chat | — | SharePoint search | 2026-11-28 | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
-| 41 | Auto | Copilot Cowork | — | SharePoint search | 2026-11-28 | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
+| 40 | Auto | Copilot Chat | – | SharePoint search | 2026-11-28 | 22.0 | 51.3 | −18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | – | – |
+| 41 | Auto | Copilot Cowork | – | SharePoint search | 2026-11-28 | −3.7 | 13.7 | 9.1 | −7.6 | 12 / 17 / 26 / 95 | 23 | – | – |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
@@ -81,11 +80,11 @@ the answer; the **model** it runs; and the **content / context layer** it reads 
 
 - **Vertesia agent** on the **Vertesia context layer** (*structured context layer*): Vertesia's general-purpose agent (Vertesia Agent System) with
   read-only tools. The documents are stored in Vertesia, which converts, OCRs, types and indexes them, and the agent
-  searches them there. Only the model (or reasoning effort) changes between these rows (21 at medium effort including GPT 6.3 Astra, 2 at high effort — GLM 5.4 and Qwen4 35B-A3B — plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; all 25 on pinned commit `d02c873037`).
+  searches them there. Only the model (or reasoning effort) changes between these rows (21 at medium effort including GPT 6.3 Astra, 2 at high effort: GLM 5.4 and Qwen4 35B-A3B, plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; all 25 on pinned commit `d02c873037`).
 - **Mastra** on three backends (same `@mastra/core` harness and `Claude Opus 5.5` medium, varying only the retrieval backend; reproducible scripts in `scripts/baselines/mastra-pinecone/`):
   - **Pinecone Serverless** (*vector RAG*): raw local text/OCR extraction (`pdftotext` + `tesseract`; 9,819 of 9,832 files extracted), recursively chunked (1,800 chars, 200 overlap) with raw path metadata only into Pinecone Serverless (`391,421` vectors, `text-embedding-3-small`), queried via `@mastra/rag` `createVectorQueryTool`.
-  - **Mastra Workspace + Pinecone** (*agent workspace + vector store*): exact same raw extraction and 391,421-vector Pinecone index plus Mastra Workspace read-only `LocalFilesystem` tools (`list_files`, `read_file`, `file_stat`, `grep`) over the raw folder tree.
-  - **Vertesia context layer** (*structured context layer*): exact same Mastra agent connected via official `@vertesia/client` read-only tools (`list_content_types`, `get_content_type`, `search_documents` with hybrid + OpenSearch DSL/aggs, `fetch_document`).
+  - **Mastra Workspace + Pinecone** (*agent workspace + vector store*): same raw extraction and 391,421-vector Pinecone index plus Mastra Workspace read-only `LocalFilesystem` tools (`list_files`, `read_file`, `file_stat`, `grep`) over the raw folder tree.
+  - **Vertesia context layer** (*structured context layer*): same Mastra agent connected via official `@vertesia/client` read-only tools (`list_content_types`, `get_content_type`, `search_documents` with hybrid + OpenSearch DSL/aggs, `fetch_document`).
 - An assistant (**Claude.ai**, **ChatGPT**, Microsoft 365 **Copilot Chat** or **Copilot Cowork**) on
   **SharePoint search + Vertesia context layer** (*repository + structured context layer*): the documents stay in a SharePoint library. The assistant keeps its own
   SharePoint search and also gets a search tool over Vertesia's context layer over the same library, through a connector, app or plugin.
@@ -98,13 +97,13 @@ the answer; the **model** it runs; and the **content / context layer** it reads 
 
 **Run conditions.**
 
-- A browser assistant may retry a question once if its first attempt times out. All other questions get one attempt.
-- The original browser runs used a 600-second cap. Gemini Business reached it on 24 first attempts.
+- **Time limits:** one-hour (3,600 s) per-question limit for API/CLI runs; 10-minute (600 s) cap for browser assistants (with a one-hour diagnostic check noted on Gemini Business).
+- A browser assistant may retry a question once if its first attempt times out. All other questions get one attempt. Gemini Business reached the 600-second cap on 24 first attempts.
 - Copilot's model is `Auto`: Copilot picks the model and does not say which one answered.
 - Copilot Chat + Vertesia: the Vertesia search skill was attached by hand in every chat; without it Copilot did not
   call Vertesia. Copilot used Vertesia in 133 of the 150 answers. Copilot Cowork + Vertesia used Vertesia in 140 of
   the 150.
-- Copilot Cowork alone gave no answer on 112 of the 150 questions because its file search found nothing.
+- Copilot Cowork alone gave no answer on 95 of the 150 questions because its file search found nothing, and 26 wrong answers pulled its Strict score to −3.7.
 - In the Claude.ai and ChatGPT rows, at most nine answers per row are second attempts: the first attempt had read an
   output file an earlier run left in the library, or stopped at a connector sign-in.
 - A configuration is listed once all 150 of its answers are graded; the others are added when their grading ends.
@@ -114,13 +113,13 @@ questions only; for the 125 held-out questions only aggregates are. `data/leader
 41-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
 earlier grader) and is not comparable with this table.
 
-**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **67.0 Strict (−1)** (`72.3` no-penalty) on the first attempt and **69.7 Strict (−1)** (`77.7` no-penalty; `76.0` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
+**Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **67 Strict (−1)** (`72.3` no-penalty) on the first attempt and **69.7 Strict (−1)** (`77.7` no-penalty; `76` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
 
-**One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives **65.3 Strict (−1)** (`78.0` no-penalty; 5 wrong answers offset the 3 points gained) in this unranked diagnostic. [Diagnostic scorecard](data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
+**One-hour Drive diagnostic.** All 11 questions that timed out twice received a third attempt with a one-hour deadline. Gemini returned 10 responses (1 correct, 4 partial, 5 wrong) and ended one chat with an error. Nine replies were observed after ten minutes; none reached the one-hour cap. Combining those outcomes with the other 139 grades gives **65.3 Strict (−1)** (`78` no-penalty; 5 wrong answers offset the 3 points gained) in this unranked diagnostic. [Diagnostic scorecard](data/scorecards/v2.1/diagnostics/gemini-business-neon-drive-one-hour.json)
 
 The [Gemini Business + Drive rubric scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21.json) includes the aggregate results and grades for the 25 open questions.
 
-The November 28 Gemini 4 Neon run with native Google Drive scored **72.0% overall** and **69.2% on the 125 held-out questions** under the earlier holistic grading protocol. One grade is pending human review. [Archived v2.1 scorecard](data/scorecards/v2.1/holistic/gemini-business-neon-drive-v21.json)
+The November 28 Gemini 4 Neon run with native Google Drive scored **72 points overall** and **69.2 points on the 125 held-out questions** under the earlier holistic grading protocol. One grade is pending human review. [Archived v2.1 scorecard](data/scorecards/v2.1/holistic/gemini-business-neon-drive-v21.json)
 
 ## Quick start
 
@@ -167,8 +166,8 @@ When the open questions look right, drop `--split open` to run all 150, then che
    from. Leave out nothing and add nothing.
 2. **Ask each question exactly as written**, typos included. Use a fresh chat for each browser attempt. A browser assistant may retry once only when the first attempt times out. Keep the prompt, model, sources, settings and per-attempt deadline identical. Give no follow-up or human help.
 3. **Answer from the library.** Web search and general knowledge do not count as sources.
-4. **Treat today as 23 November 2026.**
-5. **Record both attempts.** The standard limit is one hour. For browser comparisons, declare a common per-attempt limit in advance. With a 10-minute limit, a timeout followed by one retry can use up to 20 minutes. Report first-attempt and retry-inclusive scores, recovered timeouts, and total time spent across attempts. A second timeout scores as no answer. Record input and output tokens when available.
+4. **Treat today as November 23, 2026.**
+5. **Time limits and attempts.** API and CLI runs get one hour (3,600 s) per question. Browser assistants use a 10-minute (600 s) per-attempt cap (with a one-hour diagnostic check noted on Gemini Business); a timeout followed by one retry can use up to 20 minutes. Report first-attempt and retry-inclusive scores, recovered timeouts, and total time spent across attempts. A second timeout scores as no answer. Record input and output tokens when available.
 
 Each question has a private rubric of atomic criteria, and the grade is computed from the criteria by a fixed rule
 (details and the exact judge prompt in [GRADING.md](GRADING.md)):
@@ -184,27 +183,27 @@ Each question has a private rubric of atomic criteria, and the grade is computed
 
 Every system starts from the raw library: the 9,832 files and their folder paths, as `scripts/download_documents.py`
 fetches them. Classifying documents, running OCR, extracting metadata values, and indexing must be done automatically
-by the system—never set or corrected on documents by hand.
+by the system, never set or corrected on documents by hand.
 
 **Not allowed**
 
 - Setting, editing, or correcting metadata values on any document by hand.
-- A person typing, retyping, labelling, or tagging documents—one at a time or in bulk (for example by folder or by a
+- A person typing, retyping, labeling, or tagging documents, one at a time or in bulk (for example by folder or by a
   list of files).
 - Using the questions, the published answers, or any knowledge of the answers to tune schemas, extraction, or prompts.
 
 **Allowed**
 
 - Defining or editing **document types and schemas** (content types, fields, field types, and extraction instructions),
-  either via a setup agent or authored by a person—just as an enterprise ECM administrator defines content types for a
-  library—provided the schemas are not tuned on the benchmark questions or answers.
+  either via a setup agent or authored by a person (just as an enterprise ECM administrator defines content types for a
+  library), provided the schemas are not tuned on the benchmark questions or answers.
 - Product settings that are not about individual documents: choosing models, connecting the store, turning on OCR.
 
-Declare how you ingested the library—confirming zero manual document categorization or metadata edits (`no_human_categorization`) and setting `schema_mode` to one of:
+Declare how you ingested the library, confirming zero manual document categorization or metadata edits (`no_human_categorization`) and setting `schema_mode` to one of:
 
-- `auto` — schemas were discovered/generated automatically by the system from the raw files (or default un-schematized indexing was used).
-- `human_authored` — custom document types/schemas were authored by a person from the raw corpus without consulting benchmark questions or answers.
-- `reference` — the system used shared Paper Trail reference schemas rather than discovering or authoring its own.
+- `auto`: schemas were discovered/generated automatically by the system from the raw files (or default un-schematized indexing was used).
+- `human_authored`: custom document types/schemas were authored by a person from the raw corpus without consulting benchmark questions or answers.
+- `reference`: the system used shared Paper Trail reference schemas rather than discovering or authoring its own.
 
 ## Submitting results
 
@@ -230,7 +229,7 @@ tokens. Your answers stay private; only the grades are published.
 |---|---|
 | `data/questions.parquet` | 150 questions; answer, source files and note for the 25 open ones only |
 | `data/documents.parquet` | 9,832 library files: raw path, nasa.gov URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `data/leaderboard.parquet` | One row per v2.1 configuration (39 systems, Strict −1 primary): run date, agent commit, scores, strict slices, times, tokens, costs |
+| `data/leaderboard.parquet` | One row per v2.1 configuration (41 systems, Strict −1 primary): run date, agent commit, scores, strict slices, times, tokens, costs |
 | `data/reliability-subset.json` | Frozen 30-question balanced Reliability-30 subset (6q × 5 kinds, includes Hardest 11) for multi-trial repeatability testing |
 | `data/reliability.parquet` | Multi-trial Reliability-30 aggregates (`Mean ± SD`, `min–max`, `pass^k`, wrong/infra rates, per-kind stability) |
 | `data/v2.1-checksums.sha256` | SHA-256 integrity manifest for the spec-frozen `v2.1.0` benchmark artifacts |
@@ -251,9 +250,9 @@ tokens. Your answers stay private; only the grades are published.
 The document files themselves are not in this repository: they stay on nasa.gov, where NASA publishes them. The
 download script fetches each one and checks its size and sha256.
 
-## Licence
+## License
 
-The question set, rubric, grades, leaderboard and code are released under CC BY 4.0. The documents are public records
+The question set, grading protocol, grades, leaderboard, and code are released under CC BY 4.0 (scripts under MIT). The documents are public records
 published by NASA. NASA does not endorse this benchmark, and the use of NASA documents here implies no endorsement by
 NASA of any system measured.
 
