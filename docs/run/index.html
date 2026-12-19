@@ -432,16 +432,19 @@ cp scripts/harnesses/stirrup/system.example.json scripts/harnesses/stirrup/syste
   --mcp-config scripts/harnesses/stirrup/mcp.json \
   --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*"</pre>
   </div>
+  <p class="note"><b>Enterprise MCP servers with many tools:</b> prefer <code>--allow-tools "search_*,fetch_*,list_content_types,..."</code> so you explicitly expose only read-only document/context tools (blocking write tools and any admin, conversation, or past-run history tools).</p>
 
   <div class="step-head"><span class="step-num">Step 3</span><h3>Run the 25 open questions, then all 150</h3></div>
   <div class="codewrap">
-    <div class="codehead"><span>bash · Stirrup + MCP via LiteLLM (or OpenAI-compatible endpoint)</span><button class="btn sm copy-btn" type="button">Copy</button></div>
-    <pre>export ANTHROPIC_API_KEY="sk-ant-..."   # or OPENAI_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY
+    <div class="codehead"><span>bash · Stirrup + MCP via LiteLLM (Anthropic, OpenAI, Vertex AI, OpenRouter, …)</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+    <pre># Pick any provider key (or gcloud ADC for Vertex AI):
+export ANTHROPIC_API_KEY="sk-ant-..."     # e.g. --model anthropic/claude-opus-5-5
+# export VERTEXAI_PROJECT=my-gcp-project VERTEXAI_LOCATION=global  # e.g. --model vertex_ai/gemini-helium --context-window 1000000
 
 # Open 25 first
 uv run --project scripts/harnesses/stirrup \
   python scripts/harnesses/stirrup/stirrup_mcp.py run \
-  --system-id my-backend-stirrup-opus-medium \
+  --system-id my-backend-stirrup-medium \
   --system scripts/harnesses/stirrup/system.json \
   --mcp-config scripts/harnesses/stirrup/mcp.json \
   --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*" \
@@ -451,7 +454,7 @@ uv run --project scripts/harnesses/stirrup \
 # Drop --split open to run the remaining 125 held-out questions
 uv run --project scripts/harnesses/stirrup \
   python scripts/harnesses/stirrup/stirrup_mcp.py run \
-  --system-id my-backend-stirrup-opus-medium \
+  --system-id my-backend-stirrup-medium \
   --system scripts/harnesses/stirrup/system.json \
   --mcp-config scripts/harnesses/stirrup/mcp.json \
   --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*" \
@@ -465,10 +468,10 @@ uv run --project scripts/harnesses/stirrup \
         <tr><th>Stirrup client / flag</th><th>Usage</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>--client litellm</code> <span class="note">(default)</span></td><td>Any LiteLLM model slug (<code>anthropic/claude-opus-5-5</code>, <code>openai/gpt-6.2-sol</code>, <code>gemini/gemini-4-neon</code>, <code>openrouter/...</code>, <code>bedrock/...</code>). Standard effort: <code>--effort medium</code>.</td></tr>
+        <tr><td><code>--client litellm</code> <span class="note">(default)</span></td><td>Any LiteLLM model slug: <code>anthropic/claude-opus-5-5</code>, <code>openai/gpt-6.2-sol</code>, <code>vertex_ai/gemini-helium</code> (with <code>gcloud</code> ADC + <code>VERTEXAI_PROJECT</code>/<code>VERTEXAI_LOCATION</code>), <code>gemini/gemini-4-neon</code>, <code>openrouter/...</code>, <code>bedrock/...</code>. Standard effort: <code>--effort medium</code>.</td></tr>
         <tr><td><code>--client chat-completions</code> / <code>open-responses</code></td><td>Custom OpenAI-compatible gateways (vLLM, Together, local servers): pass <code>--base-url https://.../v1 --api-key-env MY_KEY --model &lt;id&gt;</code>.</td></tr>
-        <tr><td><code>--allow-tools</code> / <code>--disallow-tools</code></td><td>Comma-separated globs matching either <code>server__tool</code> or unprefixed <code>tool</code> to enforce read-only MCP access.</td></tr>
-        <tr><td><code>--code-exec</code> / <code>--no-code-exec</code></td><td>Local Python/shell scratchpad in a fresh temp dir per question for counting, math, and table reconciliation (default: on, no network; pass <code>--no-code-exec</code> for pure MCP-only, or <code>--library-dir ./library</code> for raw-file baselines).</td></tr>
+        <tr><td><code>--allow-tools</code> / <code>--disallow-tools</code></td><td>Comma-separated globs matching either <code>server__tool</code> or unprefixed <code>tool</code>. Prefer <code>--allow-tools</code> on large MCP servers so only read-only content tools are exposed.</td></tr>
+        <tr><td><code>--code-exec</code> / <code>--no-code-exec</code></td><td>Local Python/shell scratchpad in a fresh temp dir per question for counting, math, and table reconciliation (default: on, no network; pass <code>--no-code-exec</code> for pure MCP-only, or <code>--library-dir ./library</code> for raw-file baselines without MCP).</td></tr>
         <tr><td><code>--context-window</code> / <code>--max-turns</code></td><td>Defaults: <code>200000</code> tokens (auto-compacts at <code>0.7</code>), <code>40</code> turns, <code>16384</code> max output tokens per turn. Raise <code>--context-window 1000000</code> for 1M-context models (e.g. <code>vertex_ai/gemini-helium</code>).</td></tr>
       </tbody>
     </table>

@@ -11,7 +11,8 @@ An optional, neutral Python reference harness built on [Stirrup](https://github.
 - **Read-only MCP + local scratchpad:** Stirrup's default web search and browsing tools are disabled. By default, `--code-exec` gives the agent a fresh isolated temporary scratchpad (`LocalCodeExecToolProvider`) for Python math, sorting, counting, and table reconciliation (no network access); pass `--no-code-exec` for strictly MCP-only runs, or `--library-dir ./library` for raw-file baselines.
 - **Reference date:** `Treat today as 23 November 2026.`
 - **Isolation & limits:** Delegates orchestration to `scripts/run_custom.py` — fresh process per question, 3,600 s hard timeout (`SIGKILL` on process group), atomic checkpointing/resume, and Reliability-30 multi-trial support.
-- **Read-only enforcement:** Use `--allow-tools` or `--disallow-tools` (glob patterns matching `server__tool` or `tool`) to block any write/curation tools your MCP server exposes.
+- **Read-only enforcement:** Use `--allow-tools` or `--disallow-tools` (glob patterns matching `server__tool` or `tool`) to restrict tools. On full-featured enterprise MCP servers, prefer `--allow-tools` to explicitly expose only read-only document/context tools (excluding write tools and any admin or past-run/conversation history tools).
+- **Permissive real-world MCP schemas:** Handles untyped JSON Schema fields (`allow_undefined_type=True`) and strips `None` optional parameters automatically.
 - **Secrets stay out of JSON:** `${ENV_VAR}` and `${ENV_VAR:-default}` placeholders inside `mcp.json` are expanded from environment variables (and repo-root `.env` if present).
 
 ## Quick Start
@@ -82,6 +83,7 @@ For the optional Reliability-30 tier, add `--suite reliability-30 --trials 5`.
 
 ## Provider Options
 
-- **LiteLLM (default, `--client litellm`):** Any LiteLLM model slug (`anthropic/claude-opus-5-5`, `openai/gpt-6.2-sol`, `gemini/gemini-4-neon`, `openrouter/...`, `bedrock/...`).
+- **LiteLLM (default, `--client litellm`):** Any LiteLLM model slug (`anthropic/claude-opus-5-5`, `openai/gpt-6.2-sol`, `vertex_ai/gemini-helium` with `gcloud` ADC + `VERTEXAI_PROJECT`/`VERTEXAI_LOCATION`, `gemini/gemini-4-neon`, `openrouter/...`, `bedrock/...`).
 - **OpenAI-compatible endpoint (`--client chat-completions` or `--client open-responses`):** Pass `--base-url https://... --api-key-env MY_API_KEY --model <model-id>`.
-- **Context window & compaction:** Stirrup automatically summarizes conversation history at `--summarization-cutoff` (default `0.7`) of `--context-window` (default `200000`). Raise `--context-window` for 1M-context models.
+- **Local scratchpad & raw-library mode:** `--code-exec` is on by default (fresh temp dir per question, no network); pass `--no-code-exec` for strictly MCP-only, or `--library-dir ./library` (with or without `--mcp-config`) for raw-file baselines.
+- **Context window & compaction:** Stirrup automatically summarizes conversation history at `--summarization-cutoff` (default `0.7`) of `--context-window` (default `200000`). Raise `--context-window 1000000` for 1M-context models.
