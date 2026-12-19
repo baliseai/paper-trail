@@ -247,6 +247,7 @@ class PaperTrailFinishParams(BaseModel):
 
 def _make_stirrup_components():
     """Import Stirrup lazily so CLI parsing and helpers stay fast and clean."""
+    from json_schema_to_pydantic import create_model as j2p_create_model
     from stirrup import Agent, AssistantMessage, Tool, ToolProvider, ToolResult, ToolUseCountMetadata, joined_text
     from stirrup.clients.chat_completions_client import ChatCompletionsClient
     from stirrup.clients.litellm_client import LiteLLMClient
@@ -336,8 +337,9 @@ def _make_stirrup_components():
         def error(self, message: str, *args: object) -> None:
             self._log("ERROR", message, *args)
 
-    class FilteredMCPToolProvider(ToolProvider):
-        """Wrap Stirrup's MCPToolProvider with read-only allow/disallow tool filtering."""
+    class FilteredMCPToolProvider(MCPToolProvider):
+        """Subclass Stirrup's MCPToolProvider with read-only allow/disallow filtering and
+        permissive JSON-schema conversion for real-world MCP servers."""
 
         def __init__(
             self,
@@ -346,36 +348,62 @@ def _make_stirrup_components():
             allow_patterns: list[str] | None = None,
             disallow_patterns: list[str] | None = None,
         ) -> None:
-            self._inner = MCPToolProvider(config=config, server_names=server_names)
+            super().__init__(config=config, server_names=server_names)
             self._allow = allow_patterns or []
             self._disallow = disallow_patterns or []
             self.exposed_tools: list[str] = []
             self.blocked_tools: list[str] = []
 
-        async def __aenter__(self) -> list[Tool[Any, ToolUseCountMetadata]]:
-            all_tools = await self._inner.__aenter__()
-            kept: list[Tool[Any, ToolUseCountMetadata]] = []
+        def get_all_tools(self) -> list[Tool[Any, ToolUseCountMetadata]]:
+            tools: list[Tool[Any, ToolUseCountMetadata]] = []
             self.exposed_tools = []
             self.blocked_tools = []
-            for tool in all_tools:
-                if self._allow and not tool_matches_patterns(tool.name, self._allow):
-                    self.blocked_tools.append(tool.name)
-                    continue
-                if self._disallow and tool_matches_patterns(tool.name, self._disallow):
-                    self.blocked_tools.append(tool.name)
-                    continue
-                kept.append(tool)
-                self.exposed_tools.append(tool.name)
-            if not kept:
-                await self._inner.__aexit__(None, None, None)
+            discovered = 0
+
+            for server_name, server_tools in self._tools.items():
+                for tool_info in server_tools:
+                    discovered += 1
+                    mcp_tool_name = tool_info["name"]
+                    unique_name = f"{server_name}__{mcp_tool_name}"
+
+                    if self._allow and not tool_matches_patterns(unique_name, self._allow):
+                        self.blocked_tools.append(unique_name)
+                        continue
+                    if self._disallow and tool_matches_patterns(unique_name, self._disallow):
+                        self.blocked_tools.append(unique_name)
+                        continue
+
+                    raw_schema = tool_info.get("schema") or {"type": "object", "properties": {}}
+                    params_model = j2p_create_model(
+                        raw_schema,
+                        allow_undefined_type=True,
+                        allow_undefined_array_items=True,
+                    )
+
+                    async def executor(
+                        params: BaseModel,
+                        _server: str = server_name,
+                        _tool: str = mcp_tool_name,
+                    ) -> ToolResult[ToolUseCountMetadata]:
+                        content = await self.call_tool(_server, _tool, params.model_dump(exclude_none=True))
+                        return ToolResult(content=content, metadata=ToolUseCountMetadata())
+
+                    tools.append(
+                        Tool(
+                            name=unique_name,
+                            description=tool_info.get("description") or f"Tool '{mcp_tool_name}' from {server_name}",
+                            parameters=params_model,
+                            executor=executor,
+                        )
+                    )
+                    self.exposed_tools.append(unique_name)
+
+            if not tools:
                 raise RuntimeError(
                     "No MCP tools remained after filtering "
-                    f"(discovered={len(all_tools)}, blocked={self.blocked_tools})."
+                    f"(discovered={discovered}, blocked={self.blocked_tools})."
                 )
-            return kept
-
-        async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
-            await self._inner.__aexit__(exc_type, exc_val, exc_tb)
+            return tools
 
     return {
         "Agent": Agent,
