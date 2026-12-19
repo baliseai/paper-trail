@@ -1,0 +1,11 @@
+{
+  "name": "My Context Layer · Claude Opus 5.5 medium (Mastra)",
+  "harness": "Mastra",
+  "content_system": "Your content system or context layer name",
+  "retrieval": "Read-only MCP tools over your content/context layer",
+  "ingestion": {
+    "no_human_categorization": true,
+    "schema_mode": "auto",
+    "description": "Describe how the 9,832 raw NASA library files were ingested (OCR/parsing, chunking or auto-induced schemas, zero manual per-document categorization or metadata edits)."
+  }
+}

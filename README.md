@@ -160,23 +160,26 @@ own estimate; leaderboard scores come from the held-out questions.
 When the open questions look right, drop `--split open` to run all 150, then check the file with
 `python scripts/validate_submission.py runs/my-system.json`.
 
-### Optional reference harness (Stirrup + MCP)
+### Optional reference harnesses (Mastra & Stirrup + MCP)
 
-If you are evaluating a **content / context layer** (exposed over read-only MCP) or a **model** and do not want to build an agent loop from scratch, you can use the neutral [Stirrup + MCP reference harness](https://baliseresearch.com/paper-trail/run/#stirrup) ([`scripts/harnesses/stirrup/`](scripts/harnesses/stirrup/README.md); full web guide at [baliseresearch.com/paper-trail/run/](https://baliseresearch.com/paper-trail/run/)). Holding the harness fixed isolates the backend and/or model rather than benchmarking a custom harness; teams benchmarking their own agent harness should plug directly into `scripts/run_custom.py`.
+If you are evaluating a **content / context layer** or a **model** and do not want to build an agent loop from scratch, two open reference harnesses are included (full web guide at [baliseresearch.com/paper-trail/run/](https://baliseresearch.com/paper-trail/run/)):
+
+- **Mastra + MCP (TypeScript / Vercel AI SDK — recommended, faster & leaner):** [`scripts/harnesses/mastra/`](scripts/harnesses/mastra/README.md) — plug-and-play `mcp.json` via `@mastra/mcp`, native prompt caching (`78–91%` cache hit rate), `33–38 s` median latency, and 3 published Mastra leaderboard anchors (`46.3` Pinecone RAG, `65.0` Workspace + Pinecone, `93.0` Vertesia).
+- **Stirrup + MCP (Python / LiteLLM — built-in `code_exec` & `view_image`):** [`scripts/harnesses/stirrup/`](scripts/harnesses/stirrup/README.md) — Python-native, supports any read-only MCP server via `mcp.json`, includes Stirrup's local `code_exec` + `view_image` scratchpad, and tracks `cached_input_tokens`.
+
+Both delegate orchestration to `scripts/run_custom.py` and share identical `mcp.json` and `--allow-tools`/`--disallow-tools` flags. Holding the harness fixed isolates the backend and/or model rather than benchmarking a custom harness; teams benchmarking their own agent harness should plug directly into `scripts/run_custom.py`.
 
 ```bash
-# 1. Verify read-only MCP tools before running
-uv run --project scripts/harnesses/stirrup \
-  python scripts/harnesses/stirrup/stirrup_mcp.py list-tools \
-  --mcp-config scripts/harnesses/stirrup/mcp.json \
+# Mastra + MCP quickstart (recommended):
+cd scripts/harnesses/mastra && pnpm install && cd ../../..
+npx tsx scripts/harnesses/mastra/mastra_mcp.ts list-tools \
+  --mcp-config scripts/harnesses/mastra/mcp.json \
   --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*"
 
-# 2. Run the 25 open questions (delegates checkpointing/timeouts to run_custom.py)
-uv run --project scripts/harnesses/stirrup \
-  python scripts/harnesses/stirrup/stirrup_mcp.py run \
-  --system-id my-backend-stirrup-opus-medium \
-  --system scripts/harnesses/stirrup/system.json \
-  --mcp-config scripts/harnesses/stirrup/mcp.json \
+npx tsx scripts/harnesses/mastra/mastra_mcp.ts run \
+  --system-id my-backend-mastra-medium \
+  --system scripts/harnesses/mastra/system.json \
+  --mcp-config scripts/harnesses/mastra/mcp.json \
   --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*" \
   --model anthropic/claude-opus-5-5 --effort medium \
   --split open --workers 4
@@ -260,7 +263,8 @@ tokens. Your answers stay private; only the grades are published.
 | `submission-template.json` | The 150-question file to fill in and send |
 | `scripts/download_documents.py` | Rebuilds the library from nasa.gov and checks every file |
 | `scripts/run_custom.py` | Runs the 150 questions (or `--suite reliability-30 --trials 5`) through your own code or program and writes the submission file |
-| `scripts/harnesses/stirrup/` | Optional neutral Stirrup + MCP reference harness for evaluating an MCP-backed content/context layer or model via `run_custom.py` |
+| `scripts/harnesses/mastra/` | First-class TypeScript Mastra + MCP reference harness (native prompt caching, faster/leaner) via `run_custom.py` |
+| `scripts/harnesses/stirrup/` | Optional Python Stirrup + MCP reference harness (built-in `code_exec` + `view_image`) via `run_custom.py` |
 | `scripts/publish_reliability.py` | Aggregates leak-free Reliability-30 scorecards into `docs/data/reliability.json` and `data/reliability.parquet` |
 | `scripts/RUNBOOK.md` | Self-contained launch, reliability-30, validation, and artifact rebuild guide |
 | `scripts/grade_open.py` | Scores your 25 open answers against the published ones with a language-model judge |
