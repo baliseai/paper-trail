@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Run Paper Trail · Paper Trail v2.1 · Balise Research</title>
+<meta name="description" content="Complete guide to running Paper Trail v2.1: download the 9,832 NASA documents, run your own agent/harness via run_custom.py or any MCP backend via the neutral Stirrup harness, grade locally, and submit for three-model jury grading.">
+<link rel="canonical" href="https://baliseresearch.com/paper-trail/run/">
+<meta property="og:title" content="How to Run Paper Trail · Paper Trail v2.1">
+<meta property="og:description" content="Download the raw NASA library, run your custom agent harness or MCP context layer, grade the 25 open questions locally, and submit for jury grading.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://baliseresearch.com/paper-trail/run/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8f5ec">
+<script>
+(function(){
+  try {
+    var s = localStorage.getItem('balise-theme');
+    var d = s === 'dark' || (!s && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = d ? 'dark' : 'light';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = d ? '#111614' : '#f8f5ec';
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='28' fill='%230f3128'/><path d='M28 41.5 C50 40.6 74 39.6 100 38.5 L99.5 57 C74 58.1 50 59.1 28.5 60 Z' fill='%23f8f5ec' stroke='%23f8f5ec' stroke-width='3' stroke-linejoin='round'/><path d='M28 70 C52 69.2 76 68.3 100.5 67 L100 85.5 C76 86.8 52 87.7 28.5 88.5 Z' fill='%23eea23f' stroke='%23eea23f' stroke-width='3' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f8f5ec; --surface:#fffdf6; --ink:#1c332d; --evergreen:#0f3128; --muted:#5f6a64; --line:#d2cec3; --soft:#f1ede1;
+  --accent:#0f3128; --accent-soft:rgba(15,49,40,.09); --accent-ink:#f8f5ec;
+  --clay:#a25236; --clay-soft:rgba(162,82,54,.12); --gold:#eea23f; --gold-soft:rgba(238,162,63,.2);
+  --ok:#1b5e3c; --ok-soft:#e2f0e7; --bad:#a23b2a; --bad-soft:#f8e4df;
+  --btn-shadow:0 1px 2px rgba(15,49,40,.14), 0 4px 12px rgba(15,49,40,.10);
+  --logo-bg:#0f3128; --logo-stroke:none;
+  --shadow:0 1px 2px rgba(15,49,40,.05), 0 4px 16px rgba(15,49,40,.03);
+  --r-card:8px; --r-ctrl:6px;
+  --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --f-body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#111614; --surface:#171e1b; --ink:#e8e5db; --evergreen:#f6f3e9; --muted:#9ba6a0; --line:#2b3731; --soft:#202925;
+  --accent:#eea23f; --accent-soft:rgba(238,162,63,.16); --accent-ink:#111614;
+  --clay:#e08b67; --clay-soft:rgba(224,139,103,.16); --gold:#eea23f; --gold-soft:rgba(238,162,63,.18);
+  --ok:#5fd499; --ok-soft:#153828; --bad:#f4897a; --bad-soft:#3d1e1a;
+  --btn-shadow:0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.28);
+  --logo-bg:#143d31; --logo-stroke:rgba(246,243,233,.2);
+  --shadow:0 2px 8px rgba(0,0,0,.36);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111614; --surface:#171e1b; --ink:#e8e5db; --evergreen:#f6f3e9; --muted:#9ba6a0; --line:#2b3731; --soft:#202925;
+  --accent:#eea23f; --accent-soft:rgba(238,162,63,.16); --accent-ink:#111614;
+  --clay:#e08b67; --clay-soft:rgba(224,139,103,.16); --gold:#eea23f; --gold-soft:rgba(238,162,63,.18);
+  --ok:#5fd499; --ok-soft:#153828; --bad:#f4897a; --bad-soft:#3d1e1a;
+  --btn-shadow:0 1px 2px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.28);
+  --logo-bg:#143d31; --logo-stroke:rgba(246,243,233,.2);
+  --shadow:0 2px 8px rgba(0,0,0,.36);
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.62 var(--f-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;color:var(--evergreen);margin:0;letter-spacing:-.025em}
+h1{font-size:clamp(34px,4.4vw,48px);line-height:1.06;letter-spacing:-.03em}
+h2{font-size:clamp(22px,2.4vw,28px);line-height:1.18}
+h3{font-size:17px;line-height:1.3}
+p{margin:0}
+a{color:var(--clay)}
+a:hover{color:var(--evergreen)}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+p code,li code,td code{background:var(--soft);padding:1px 5px;border-radius:4px}
+.eyebrow{font:700 11px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--clay)}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html{scroll-behavior:smooth}
+::selection{background:color-mix(in srgb,var(--gold) 42%,transparent)}
+
+/* Brandbar (matched to /paper-trail/) */
+.brandbar{border-bottom:1px solid var(--line);background:var(--bg)}
+.brandbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:11px;font-size:13px}
+.brandlink{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--evergreen);font:700 17px/1 var(--f-display);letter-spacing:-.02em;flex:none;white-space:nowrap}
+.brandlink svg rect{fill:var(--logo-bg);stroke:var(--logo-stroke);stroke-width:4}
+.brand-sub{font:700 10px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--clay);padding:3px 6px;border-radius:4px;background:var(--clay-soft)}
+.brand-crumbs{display:flex;align-items:center;gap:14px;color:var(--muted);white-space:nowrap}
+.brand-crumbs a{color:var(--muted);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.brand-crumbs a:hover{color:var(--evergreen)}
+.brand-crumbs a.nav-cta{color:var(--accent-ink);background:var(--accent);padding:5px 11px;border-radius:var(--r-ctrl);font-weight:600}
+.brand-crumbs a.nav-cta:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.ico{width:15px;height:15px;flex:none;vertical-align:-2px}
+.theme-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:var(--r-ctrl);width:28px;height:28px;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.theme-btn:hover{color:var(--evergreen);background:var(--soft)}
+.theme-btn .ico-sun{display:none;color:var(--gold)}
+:root[data-theme="dark"] .theme-btn .ico-moon{display:none}
+:root[data-theme="dark"] .theme-btn .ico-sun{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .theme-btn .ico-moon{display:none}
+  :root:not([data-theme="light"]) .theme-btn .ico-sun{display:block}
+}
+
+/* Hero & section nav */
+.hero{padding-block:34px 26px;display:grid;gap:14px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 var(--f-body);color:var(--muted);text-decoration:none;width:fit-content}
+.backlink:hover{color:var(--evergreen)}
+.hero .lede{font-size:16px;line-height:1.6;color:var(--muted);max-width:70ch}
+.hero .lede b{color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.links a{text-decoration:none}
+
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar nav{display:flex;gap:4px;overflow-x:auto;padding-block:9px;scrollbar-width:none}
+.bar nav::-webkit-scrollbar{display:none}
+.bar a{flex:none;text-decoration:none;color:var(--muted);font:500 13.5px/1 var(--f-body);padding:7px 11px;border-radius:var(--r-ctrl)}
+.bar a:hover{color:var(--ink);background:var(--soft)}
+
+section{padding-block:40px 36px;scroll-margin-top:54px;display:grid;gap:16px}
+section + section{border-top:1px solid var(--line)}
+.head{display:grid;gap:7px}
+.head p{color:var(--muted);font-size:15px;max-width:76ch}
+.head p b{color:var(--ink)}
+
+/* Cards, callouts, code blocks, tables */
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;display:grid;gap:11px;align-content:start;box-shadow:var(--shadow)}
+.box ul,.box ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.box.ok{border-top:2.5px solid var(--ok)}
+.box.bad{border-top:2.5px solid var(--bad)}
+.callout{background:var(--surface);border:1px solid var(--line);border-left:3.5px solid var(--clay);border-radius:var(--r-card);padding:15px 18px;display:grid;gap:6px;box-shadow:var(--shadow)}
+.callout .ck{font:700 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--clay)}
+.callout p{font-size:14.5px;color:var(--muted)}
+.callout p b{color:var(--ink)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:780px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--evergreen);border-radius:var(--r-ctrl);padding:8px 14px;cursor:pointer;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--soft);border-color:color-mix(in srgb,var(--ink) 28%,var(--line));color:var(--evergreen)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:var(--btn-shadow)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.sm{padding:4px 9px;font-size:12px}
+
+.codewrap{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line);font:600 11.5px/1 var(--f-mono);color:var(--muted)}
+.codewrap pre{border:0;border-radius:0;background:var(--surface)}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:13px 15px;overflow-x:auto;font:12.5px/1.55 var(--f-mono);margin:0;white-space:pre;color:var(--ink)}
+
+.step-head{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.step-num{font:700 11.5px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--clay);background:var(--clay-soft);padding:4px 7px;border-radius:4px;flex:none}
+.pill{display:inline-flex;align-items:center;font:600 11px/1 var(--f-mono);padding:3px 7px;border-radius:4px;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 11px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--soft)}
+
+.note{font-size:13px;color:var(--muted)}
+footer{padding-block:38px 50px;color:var(--muted);font-size:13px;display:grid;gap:10px;border-top:1px solid var(--line);margin-top:20px}
+.frow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px}
+.flinks{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.flinks a{color:var(--muted);text-decoration:none}
+.flinks a:hover{color:var(--evergreen)}
+
+@media (max-width:680px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .hide-sm{display:none!important}
+  .brand-crumbs{gap:10px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="brandbar"><div class="wrap brandbar-in">
+  <a class="brandlink" href="https://baliseresearch.com/">
+    <svg width="28" height="28" viewBox="0 0 128 128" aria-hidden="true">
+      <rect width="128" height="128" rx="26" fill="#0f3128"/>
+      <path d="M28 41.5 C50 40.6 74 39.6 100 38.5 L99.5 57 C74 58.1 50 59.1 28.5 60 Z" fill="#f8f5ec" stroke="#f8f5ec" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M28 70 C52 69.2 76 68.3 100.5 67 L100 85.5 C76 86.8 52 87.7 28.5 88.5 Z" fill="#eea23f" stroke="#eea23f" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    Balise <span class="brand-sub">Research</span>
+  </a>
+  <div class="brand-crumbs">
+    <a href="../">Paper Trail</a>
+    <a class="hide-sm" href="https://baliseresearch.com/blog/">Research notes</a>
+    <a class="hide-sm" href="https://github.com/baliseai/paper-trail">GitHub</a>
+    <a class="nav-cta" href="https://baliseresearch.com/paper-trail/submit/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Submit</a>
+    <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+      <svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <header class="hero">
+    <a class="backlink" href="../">← Back to Paper Trail leaderboard</a>
+    <p class="eyebrow">Paper Trail v2.1.0 · Documentation</p>
+    <h1>How to run Paper Trail</h1>
+    <p class="lede">Download the <b>9,832 real NASA documents</b>, run your <b>content / context layer</b>, <b>agent harness</b>, or <b>full stack</b> on the 150 v2.1 tasks, check your score locally on the 25 open questions, and submit for three-model jury grading.</p>
+    <div class="links">
+      <a class="btn primary" href="#corpus">Start with the corpus</a>
+      <a class="btn" href="#custom">Run your own harness</a>
+      <a class="btn" href="#stirrup">Use Stirrup + MCP harness</a>
+      <a class="btn" href="https://baliseresearch.com/paper-trail/submit/">Submit a run</a>
+    </div>
+  </header>
+</div>
+
+<div class="bar"><div class="wrap"><nav aria-label="Documentation sections">
+  <a href="#choose">Choose your track</a>
+  <a href="#corpus">1 · Corpus &amp; ingestion</a>
+  <a href="#custom">2A · Your own harness</a>
+  <a href="#stirrup">2B · Stirrup + MCP</a>
+  <a href="#grade-submit">3 · Grade &amp; submit</a>
+</nav></div></div>
+
+<main class="wrap">
+
+<!-- 0. CHOOSE YOUR TRACK -->
+<section id="choose">
+  <div class="head">
+    <h2>Choose what you are benchmarking</h2>
+    <p>Every row on Paper Trail names all three layers — <b>content / context layer</b>, <b>agent harness</b>, and <b>model</b>. Pick the runner that matches what you want to isolate or evaluate.</p>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr><th>What you want to test</th><th>What you bring</th><th>What stays fixed</th><th>Runner to use</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Content / context layer</b><br><span class="note">RAG, ECM, knowledge graph, MCP</span></td>
+          <td>Read-only MCP server over the ingested corpus</td>
+          <td>Model + Stirrup harness</td>
+          <td><a href="#stirrup"><code>scripts/harnesses/stirrup/stirrup_mcp.py</code></a></td>
+        </tr>
+        <tr>
+          <td><b>Agent harness / loop</b><br><span class="note">Planning, compaction, sub-agents</span></td>
+          <td>Your own agent harness or loop</td>
+          <td>Model + raw <code>./library</code> folder (or a shared backend)</td>
+          <td><a href="#custom"><code>scripts/run_custom.py</code></a> (<code>--adapter</code> or <code>--command</code>)</td>
+        </tr>
+        <tr>
+          <td><b>Full end-to-end stack</b><br><span class="note">Harness + backend + model</span></td>
+          <td>Your complete product or pipeline</td>
+          <td>Benchmark rules + 9,832 raw NASA files</td>
+          <td><a href="#custom"><code>scripts/run_custom.py</code></a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="ck">Harness isolation note</span>
+    <p>Using the optional <a href="#stirrup">Stirrup + MCP reference harness</a> holds the agent loop constant so you isolate your <b>content / context layer</b> (or <b>model</b>) — it does <b>not</b> benchmark a custom harness. If you are benchmarking your own agent loop or full stack, plug directly into <a href="#custom"><code>scripts/run_custom.py</code></a>.</p>
+  </div>
+</section>
+
+<!-- 1. CORPUS & INGESTION -->
+<section id="corpus">
+  <div class="head">
+    <h2>1 · Download and ingest the 9,832 NASA documents</h2>
+    <p>Every run starts from the exact same untouched folder tree: <b>9,832 real public NASA records</b> (~11 GB, 178,937 pages) fetched directly from <code>nasa.gov</code> and verified by SHA-256. No extracted text or pre-assigned document types are shipped.</p>
+  </div>
+
+  <div class="codewrap">
+    <div class="codehead"><span>bash · clone repo and download library</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+    <pre>git clone https://github.com/baliseai/paper-trail.git
+cd paper-trail
+
+pip install pandas pyarrow
+python3 scripts/download_documents.py --out ./library</pre>
+  </div>
+
+  <div class="grid2">
+    <div class="box ok">
+      <div><span class="pill ok">Allowed at ingestion</span></div>
+      <ul>
+        <li>Automated OCR, parsing, chunking, indexing, graph extraction, and metadata extraction run by your system over the raw files.</li>
+        <li>Defining document types/schemas ahead of evaluation (auto-discovered or authored by a person from the raw corpus, like an enterprise ECM admin), <b>without consulting benchmark questions or answers</b>.</li>
+        <li>Product-level settings not tied to individual files (choosing models, enabling OCR, connecting storage).</li>
+      </ul>
+    </div>
+    <div class="box bad">
+      <div><span class="pill bad">Not allowed</span></div>
+      <ul>
+        <li>Manually setting, editing, or correcting metadata on individual documents.</li>
+        <li>Manually labelling, tagging, or categorizing documents one-by-one or in bulk (e.g. by folder or file list).</li>
+        <li>Tuning schemas, prompts, or extraction using the questions, published open answers, or any knowledge of the answers.</li>
+        <li>Enabling web search, external knowledge retrieval, or giving human follow-ups during a run.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="note">Declare your ingestion method in <code>system.ingestion</code>: set <code>no_human_categorization: true</code> and <code>schema_mode</code> to <code>"auto"</code> (auto-discovered schemas or un-schematized indexing), <code>"human_authored"</code> (schemas authored from the raw corpus without seeing questions/answers), or <code>"reference"</code> (shared reference schemas).</p>
+</section>
+
+<!-- 2A. CUSTOM HARNESS / AGENT LOOP -->
+<section id="custom">
+  <div class="head">
+    <h2>2A · Run your own agent, harness, or full stack (<code>run_custom.py</code>)</h2>
+    <p><code>scripts/run_custom.py</code> uses the Python standard library only. It runs each question once verbatim in a fresh process with a <b>3,600 s hard timeout</b>, checkpoints atomically after every answer to <code>runs/&lt;system-id&gt;.json</code>, and resumes cleanly if interrupted.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="codewrap">
+      <div class="codehead"><span>Python adapter · scripts/adapters/my_adapter.py</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+      <pre>SYSTEM = {
+    "name": "My Agent · Opus 5.5 medium",
+    "harness": "My Agent Harness",
+    "harness_version": "1.0.0",
+    "model": "claude-opus-5-5",
+    "reasoning_effort": "medium",
+    "content_system": "Raw local library (./library)",
+    "retrieval": "Read-only filesystem + ripgrep tools",
+    "ingestion": {
+        "no_human_categorization": True,
+        "schema_mode": "auto",
+        "description": "Untouched 9,832-file ./library tree.",
+    },
+}
+
+def answer(question):
+    # question = {"id", "question", "reference_date", "prompt"}
+    reply = my_agent.ask(question["prompt"])
+    return {
+        "answer": reply.text,
+        "sources": reply.paths,
+        "input_tokens": reply.input_tokens,
+        "output_tokens": reply.output_tokens,
+    }</pre>
+    </div>
+
+    <div class="box">
+      <h3>Any language via <code>--command</code></h3>
+      <p style="font-size:14px;color:var(--muted)">Not in Python? Pass <code>--command "./my-agent"</code>. Each question arrives as one JSON object on <code>stdin</code>:</p>
+      <pre>{"id": "M1",
+ "question": "&lt;verbatim&gt;",
+ "reference_date": "23 November 2026",
+ "prompt": "Treat today as 23 November 2026. &lt;verbatim&gt;"}</pre>
+      <p style="font-size:14px;color:var(--muted)">Write plain text or JSON to <code>stdout</code>:</p>
+      <pre>{"answer": "...",
+ "sources": ["Agreements/Active/HQ/...pdf"],
+ "input_tokens": 47000, "output_tokens": 1800}</pre>
+      <p class="note"><b>Benchmarking an agent loop?</b> Point your harness at the untouched <code>./library</code> folder (read-only, web search off, fresh workspace per question) to compare directly against Claude Code on raw S3 and Mastra Workspace baselines.</p>
+    </div>
+  </div>
+
+  <div class="codewrap">
+    <div class="codehead"><span>bash · run open 25 first, then all 150</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+    <pre># 1. Qualify on the 25 open questions
+python3 scripts/run_custom.py \
+  --system-id my-system \
+  --adapter scripts/adapters/my_adapter.py \
+  --split open --workers 4
+
+# 2. Run all 150 questions (automatically resumes from the 25 completed)
+python3 scripts/run_custom.py \
+  --system-id my-system \
+  --adapter scripts/adapters/my_adapter.py \
+  --workers 4</pre>
+  </div>
+</section>
+
+<!-- 2B. STIRRUP + MCP REFERENCE HARNESS -->
+<section id="stirrup">
+  <div class="head">
+    <h2>2B · Optional neutral reference harness (Stirrup + MCP)</h2>
+    <p>Evaluating an <b>MCP-backed content / context layer</b> or a <b>language model</b> without writing an agent loop? Use the Python reference harness in <a href="https://github.com/baliseai/paper-trail/tree/main/scripts/harnesses/stirrup"><code>scripts/harnesses/stirrup/</code></a>, built on <a href="https://github.com/ArtificialAnalysis/Stirrup">Stirrup</a>. It delegates timeouts, checkpoints, and Reliability-30 to <code>scripts/run_custom.py</code> while enforcing MCP-only read-only tools, zero web search, and automatic context compaction.</p>
+  </div>
+
+  <div class="step-head"><span class="step-num">Step 1</span><h3>Create your local MCP and system configs</h3></div>
+  <div class="codewrap">
+    <div class="codehead"><span>bash · requires Python 3.12+ and uv</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+    <pre>cp scripts/harnesses/stirrup/mcp.example.json scripts/harnesses/stirrup/mcp.json
+cp scripts/harnesses/stirrup/system.example.json scripts/harnesses/stirrup/system.json</pre>
+  </div>
+
+  <div class="grid2">
+    <div class="codewrap">
+      <div class="codehead"><span>mcp.json (Streamable HTTP, SSE, or stdio)</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+      <pre>{
+  "mcpServers": {
+    "my-context-layer": {
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MY_BACKEND_API_KEY}"
+      }
+    }
+  }
+}
+
+/* Or local stdio server:
+{
+  "mcpServers": {
+    "local-rag": {
+      "command": "uvx",
+      "args": ["my-mcp-server"],
+      "env": { "API_KEY": "${MY_BACKEND_API_KEY}" }
+    }
+  }
+} */</pre>
+    </div>
+
+    <div class="codewrap">
+      <div class="codehead"><span>system.json (metadata block)</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+      <pre>{
+  "name": "My Context Layer · Opus 5.5 medium (Stirrup)",
+  "content_system": "My Context Layer",
+  "retrieval": "Read-only MCP search and fetch tools",
+  "ingestion": {
+    "no_human_categorization": true,
+    "schema_mode": "auto",
+    "description": "Ingested all 9,832 raw NASA files with automatic OCR and indexing; zero manual categorization."
+  }
+}</pre>
+    </div>
+  </div>
+  <p class="note">Both <code>mcp.json</code> and <code>system.json</code> in <code>scripts/harnesses/stirrup/</code> are gitignored. <code>${ENV_VAR}</code> and <code>${ENV_VAR:-default}</code> placeholders are expanded from environment variables (and repo-root <code>.env</code>). <code>harness</code>, <code>harness_version</code>, <code>model</code>, <code>reasoning_effort</code>, and <code>run_date</code> are filled automatically.</p>
+
+  <div class="step-head"><span class="step-num">Step 2</span><h3>Verify exposed tools are read-only</h3></div>
+  <div class="codewrap">
+    <div class="codehead"><span>bash · preflight MCP check (no LLM calls)</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+    <pre>uv run --project scripts/harnesses/stirrup \
+  python scripts/harnesses/stirrup/stirrup_mcp.py list-tools \
+  --mcp-config scripts/harnesses/stirrup/mcp.json \
+  --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*"</pre>
+  </div>
+
+  <div class="step-head"><span class="step-num">Step 3</span><h3>Run the 25 open questions, then all 150</h3></div>
+  <div class="codewrap">
+    <div class="codehead"><span>bash · Stirrup + MCP via LiteLLM (or OpenAI-compatible endpoint)</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+    <pre>export ANTHROPIC_API_KEY="sk-ant-..."   # or OPENAI_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY
+
+# Open 25 first
+uv run --project scripts/harnesses/stirrup \
+  python scripts/harnesses/stirrup/stirrup_mcp.py run \
+  --system-id my-backend-stirrup-opus-medium \
+  --system scripts/harnesses/stirrup/system.json \
+  --mcp-config scripts/harnesses/stirrup/mcp.json \
+  --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*" \
+  --model anthropic/claude-opus-5-5 --effort medium \
+  --split open --workers 4
+
+# Drop --split open to run the remaining 125 held-out questions
+uv run --project scripts/harnesses/stirrup \
+  python scripts/harnesses/stirrup/stirrup_mcp.py run \
+  --system-id my-backend-stirrup-opus-medium \
+  --system scripts/harnesses/stirrup/system.json \
+  --mcp-config scripts/harnesses/stirrup/mcp.json \
+  --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*" \
+  --model anthropic/claude-opus-5-5 --effort medium \
+  --workers 4</pre>
+  </div>
+
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr><th>Stirrup client / flag</th><th>Usage</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>--client litellm</code> <span class="note">(default)</span></td><td>Any LiteLLM model slug (<code>anthropic/claude-opus-5-5</code>, <code>openai/gpt-6.2-sol</code>, <code>gemini/gemini-4-neon</code>, <code>openrouter/...</code>, <code>bedrock/...</code>). Standard effort: <code>--effort medium</code>.</td></tr>
+        <tr><td><code>--client chat-completions</code> / <code>open-responses</code></td><td>Custom OpenAI-compatible gateways (vLLM, Together, local servers): pass <code>--base-url https://.../v1 --api-key-env MY_KEY --model &lt;id&gt;</code>.</td></tr>
+        <tr><td><code>--allow-tools</code> / <code>--disallow-tools</code></td><td>Comma-separated globs matching either <code>server__tool</code> or unprefixed <code>tool</code> to enforce read-only MCP access.</td></tr>
+        <tr><td><code>--context-window</code> / <code>--max-turns</code></td><td>Defaults: <code>200000</code> tokens (auto-compacts at <code>0.7</code>), <code>40</code> turns, <code>16384</code> max output tokens per turn. Raise <code>--context-window</code> for 1M-context models.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. GRADE, RELIABILITY-30 & SUBMIT -->
+<section id="grade-submit">
+  <div class="head">
+    <h2>3 · Grade open 25 locally, validate, and submit</h2>
+    <p>Check your setup on the 25 published open answers before running all 150. Held-out answers are graded by the three-model rubric jury after submission.</p>
+  </div>
+
+  <div class="codewrap">
+    <div class="codehead"><span>bash · local open grading, optional Reliability-30, and validation</span><button class="btn sm copy-btn" type="button">Copy</button></div>
+    <pre># Estimate score on the 25 open questions (repeat --judge to use multiple models)
+python3 scripts/grade_open.py runs/my-system.json --judge anthropic:claude-opus-5-5
+
+# Optional: run the frozen Reliability-30 multi-trial variance tier (min k=5 trials)
+python3 scripts/run_custom.py \
+  --system-id my-system-rel5 \
+  --adapter scripts/adapters/my_adapter.py \
+  --suite reliability-30 --trials 5 --workers 4
+# (Or add `--suite reliability-30 --trials 5` to `stirrup_mcp.py run`)
+
+# Validate schema, question IDs, metadata, and cited library paths
+python3 scripts/validate_submission.py runs/my-system.json</pre>
+  </div>
+
+  <div class="box">
+    <h3>Submission rules checklist</h3>
+    <ul>
+      <li><b>All 150 v2.1 questions</b> asked verbatim (typos included), reference date <b>23 November 2026</b>, <b>3,600 s</b> max per question, <b>web search off</b>, single attempt per API/CLI question.</li>
+      <li><b>Exact metadata:</b> fill <code>name</code>, <code>harness</code>, <code>harness_version</code>, <code>model</code>, <code>reasoning_effort</code>, <code>content_system</code>, <code>retrieval</code>, and <code>ingestion</code>.</li>
+      <li><b>Keep held-out answers private:</b> never open a GitHub PR or issue with your answers. Upload online or email them; only grades and aggregate metrics are published.</li>
+    </ul>
+  </div>
+
+  <div class="links">
+    <a class="btn primary" href="https://baliseresearch.com/paper-trail/submit/">Submit &amp; grade online</a>
+    <a class="btn" href="mailto:benchmarks@baliseresearch.com">Email benchmarks@baliseresearch.com</a>
+    <a class="btn" href="https://github.com/baliseai/paper-trail/blob/main/GRADING.md">Grading protocol (GRADING.md)</a>
+    <a class="btn" href="../">Return to leaderboard</a>
+  </div>
+</section>
+
+<footer>
+  <div class="frow">
+    <div><b style="color:var(--evergreen)">Balise Research</b> · Paper Trail v2.1 (150 tasks · 9,832 documents · reference date November 23, 2026) · CC BY 4.0 / MIT</div>
+    <div class="flinks">
+      <a href="../">Paper Trail</a>
+      <a href="https://baliseresearch.com/paper-trail/submit/">Submit</a>
+      <a href="https://github.com/baliseai/paper-trail">GitHub</a>
+      <a href="https://github.com/baliseai/paper-trail/blob/main/scripts/RUNBOOK.md">Operator runbook</a>
+      <a href="https://baliseresearch.com/">Balise Research</a>
+    </div>
+  </div>
+  <p style="font-size:12.5px">Documents are public NASA records from nasa.gov; the question set, grading protocol, and grades are published by <a href="https://baliseresearch.com/">Balise Research</a>. NASA does not endorse this benchmark.</p>
+</footer>
+</main>
+
+<script>
+(() => {
+  const toggle = document.getElementById('theme-toggle');
+  const setTheme = t => {
+    document.documentElement.dataset.theme = t;
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = t === 'dark' ? '#111614' : '#f8f5ec';
+    try { localStorage.setItem('balise-theme', t); } catch (e) {}
+  };
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const cur = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const pre = btn.closest('.codewrap')?.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -162,7 +162,7 @@ When the open questions look right, drop `--split open` to run all 150, then che
 
 ### Optional reference harness (Stirrup + MCP)
 
-If you are evaluating a **content / context layer** (exposed over read-only MCP) or a **model** and do not want to build an agent loop from scratch, you can use the neutral [Stirrup + MCP reference harness](https://baliseresearch.com/paper-trail/harness/) ([`scripts/harnesses/stirrup/`](scripts/harnesses/stirrup/README.md)). Holding the harness fixed isolates the backend and/or model rather than benchmarking a custom harness; teams benchmarking their own agent harness should plug directly into `scripts/run_custom.py`.
+If you are evaluating a **content / context layer** (exposed over read-only MCP) or a **model** and do not want to build an agent loop from scratch, you can use the neutral [Stirrup + MCP reference harness](https://baliseresearch.com/paper-trail/run/#stirrup) ([`scripts/harnesses/stirrup/`](scripts/harnesses/stirrup/README.md); full web guide at [baliseresearch.com/paper-trail/run/](https://baliseresearch.com/paper-trail/run/)). Holding the harness fixed isolates the backend and/or model rather than benchmarking a custom harness; teams benchmarking their own agent harness should plug directly into `scripts/run_custom.py`.
 
 ```bash
 # 1. Verify read-only MCP tools before running
