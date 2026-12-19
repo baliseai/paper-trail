@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paper Trail: A Benchmark for Context Layers, Content Systems, and Enterprise Agents</title>
-<meta name="description" content="Paper Trail benchmarks context layers, content systems, RAG pipelines, agent harnesses, and models on 150 real-world knowledge questions and tasks over 9,832 enterprise documents.">
+<meta name="description" content="Paper Trail benchmarks context layers, content systems, RAG pipelines, agent harnesses, and models on 150 real-world tasks over ~10,000 real enterprise documents.">
 <link rel="canonical" href="https://baliseresearch.com/paper-trail/">
 <meta property="og:title" content="Paper Trail: A Benchmark for Context Layers, Content Systems, and Enterprise Agents">
-<meta property="og:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world knowledge questions and tasks over 9,832 documents.">
+<meta property="og:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world tasks over ~10,000 real enterprise documents.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://baliseresearch.com/paper-trail/">
 <meta property="og:image" content="https://baliseresearch.com/og-image.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Paper Trail: A Benchmark for Context Layers, Content Systems, and Enterprise Agents">
-<meta name="twitter:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world knowledge questions and tasks over 9,832 documents.">
+<meta name="twitter:description" content="Benchmarking context layers, content systems, and enterprise agents on 150 real-world tasks over ~10,000 real enterprise documents.">
 <meta name="twitter:image" content="https://baliseresearch.com/og-image.png">
 <meta name="theme-color" content="#f8f5ec">
 <script>
@@ -660,8 +660,8 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
       <div class="hero-copy">
         <p class="eyebrow"><span class="ey-item">Balise Research</span><span class="ey-item">Context Layer Benchmark</span><span class="ey-item">v2.1.0</span></p>
         <h1>Paper Trail</h1>
-        <p class="lede-lead">The benchmark for enterprise context layers. 150 document tasks, 9,832 real records, every result scored as a full stack.</p>
-        <p class="lede">Most benchmarks hand the model its context. Paper Trail makes the system find it: 9,832 real records, filed the way working archives end up, and 150 tasks that need every matching file.</p>
+        <p class="lede-lead">The benchmark for enterprise context layers. 150 document tasks, ~10,000 real enterprise documents, every result scored as a full stack.</p>
+        <p class="lede">Most benchmarks hand the model its context. Paper Trail makes the system find it: nearly 10,000 real records (agreements, contracts, audits, directives), filed the way working archives end up, and 150 tasks that need every matching file.</p>
         <div class="cta-stack">
           <div class="links">
             <a class="btn primary" data-track="pt_hero_leaderboard" href="#leaderboard">Explore leaderboard<svg class="ico btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
@@ -678,7 +678,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
       <aside class="hero-chart" aria-label="Context layers on Claude Opus 5.5 fixed">
         <div class="hc-head">
           <span>Context layers · Claude Opus 5.5 fixed</span>
-          <small>Strict (−1) / 100</small>
+          <small>Score / 100</small>
         </div>
         <div class="hc-rows" id="hero-chart-rows">
           <button type="button" class="hc-row" data-jump-sys="studio-claude-opus-5.5-medium"><span class="hc-lbl"><b>Vertesia context layer</b><small>Vertesia agent</small></span><span class="hc-track"><i class="hc-fill" style="width:96.7%;background:var(--bar-vertesia)"></i></span><span class="hc-val">96.7</span></button>
@@ -722,7 +722,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
 <section id="leaderboard">
   <div class="head">
     <h2><span id="nsys">41</span> configurations on 150 tasks</h2>
-    <p>Scored under Strict (−1): wrong answers deduct a full point, so abstaining beats guessing. One-hour per-question limit for API/CLI runs; 10-minute cap for browser assistants (with a one-hour diagnostic check noted on Gemini Business).</p>
+    <p>Paper Trail scores run from −100 to +100: wrong answers deduct a full point, so abstaining beats guessing. One-hour per-question limit for API/CLI runs; 10-minute cap for browser assistants (with a one-hour diagnostic check noted on Gemini Business).</p>
     <p class="note">Question set v2.1, graded <span id="asof">–</span> with the three-model rubric jury.</p>
   </div>
 
@@ -737,8 +737,8 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
         <button class="chip" type="button" role="tab" data-tab="tokens" aria-pressed="false">Tokens</button>
       </div>
       <div class="seg tight pillbar" id="metric-seg" role="group" aria-label="Score metric">
-        <button class="chip" type="button" data-m="strict" aria-pressed="true" title="Primary score: Correct +1, Partial +0.5, No answer 0, Wrong −1">Strict (−1)</button>
-        <button class="chip" type="button" data-m="held_out" aria-pressed="false" title="Strict (−1) score on the 125 held-out questions">Held-out 125</button>
+        <button class="chip" type="button" data-m="strict" aria-pressed="true" title="Primary Paper Trail score: Correct +1, Partial +0.5, No answer 0, Wrong −1">Paper Trail score</button>
+        <button class="chip" type="button" data-m="held_out" aria-pressed="false" title="Paper Trail score on the 125 held-out questions">Held-out 125</button>
         <button class="chip" type="button" data-m="score" aria-pressed="false" title="No wrong-answer penalty: Correct +1, Partial +0.5, Wrong 0, No answer 0">No penalty (0)</button>
       </div>
     </div>
@@ -819,7 +819,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
         <th class="sortable col-model" data-sort="model">Model<span class="sarr">↕</span></th>
         <th class="col-agent">Agent / harness</th>
         <th class="sortable col-layer" data-sort="layer" title="Content repository, object store, vector RAG, managed context graph, agent workspace, or structured context layer">Content / context layer<span class="sarr">↕</span></th>
-        <th class="sortable active col-score" data-sort="score" id="scorehead" title="Normalized score out of 100 points (scale −100 to +100)">Strict (−1) / 100<span class="sarr">↓</span></th>
+        <th class="sortable active col-score" data-sort="score" id="scorehead" title="Paper Trail score out of 100 (scale −100 to +100, wrong answers deduct 1)">Score / 100<span class="sarr">↓</span></th>
         <th class="col-cpwn" id="cpwnhead" title="Correct / Partial / Wrong / No answer (out of 150 questions)">C / P / W / N</th>
         <th class="r sortable col-h11" data-sort="hardcore" title="Hardest 11 subset score (out of 100 points)">Hard 11<span class="sarr">↕</span></th>
         <th class="r sortable col-med" data-sort="median">Median<span class="sarr">↕</span></th>
@@ -874,7 +874,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
 
   <!-- TAB 2: PARETO FRONTIER -->
   <div id="panel-pareto" class="ws-panel" hidden>
-    <p class="note" style="margin-bottom:12px">Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace Pareto-optimal stacks ≥ 70 Strict. Click any point or Pareto chip to open its full breakdown in the Table view.</p>
+    <p class="note" style="margin-bottom:12px">Each point is a full stack (<b>agent / harness + model + context layer</b>). The dashed curve and gold halos trace Pareto-optimal stacks scoring ≥ 70/100. Click any point or Pareto chip to open its full breakdown in the Table view.</p>
     <div class="ws-row" style="margin-bottom:12px">
       <div class="seg tight pillbar" id="fx-seg" role="group" aria-label="X axis">
         <button class="chip" type="button" data-fx="cost" aria-pressed="true">Cost / q ($)</button>
@@ -913,7 +913,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
     <div class="rel-grid">
       <div class="rel-box">
         <div class="rel-head">
-          <h3>Trial distribution (Strict −1 across independent runs)</h3>
+          <h3>Trial distribution across independent runs (/100)</h3>
           <span class="muted mono" style="font-size:11.5px">dots = individual trials · band = ±1 SD · whisker = min–max</span>
         </div>
         <p class="rel-sub">Each dot is one independent 30-question trial; the diamond marks the 10-trial mean, the shaded band shows ±1 SD, and the whisker spans worst to best trial. <b>Why it matters:</b> in production, worst-case floor and wrong-answer counts matter as much as the average. A tight cluster with <code>0W</code> is far safer to automate than a wide band with the same mean.</p>
@@ -931,7 +931,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
         <div class="rel-head">
           <h3>Model stability by question category</h3>
           <div class="rel-toggle" id="rel-cat-toggle">
-            <button type="button" class="active" data-rmode="strict">Strict Mean ± SD</button>
+            <button type="button" class="active" data-rmode="strict">Mean ± SD (/100)</button>
             <button type="button" data-rmode="pass5">E[pass⁵]</button>
           </div>
         </div>
@@ -998,7 +998,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
 <section id="layers">
   <div class="head">
     <h2>What moves the score: controlled comparisons</h2>
-    <p>Holding two layers fixed and varying one isolates how much the context layer, model, and harness each move Strict (−1) accuracy.</p>
+    <p>Holding two layers fixed and varying one isolates how much the context layer, model, and harness each move the score (/100).</p>
   </div>
   <div class="layers" id="layerchart"><p class="muted" style="padding:14px 0">Loading controlled comparisons…</p></div>
   <div class="layers-foot">
@@ -1331,8 +1331,8 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
     <!-- BLOG_LATEST_START -->
     <a class="note-card" href="https://baliseresearch.com/blog/aws-context-vs-bedrock-kb-s3-context-layer/">
       <div class="note-meta"><span class="pill research">Research</span><span>Dec 19, 2026</span><span>Eric Barroca</span></div>
-      <h3>AWS Context on Paper Trail: 98 on Lookup, −30 on Counting (39.7 Strict)</h3>
-      <p>Testing AWS Context’s managed knowledge graph and AgenticRetrieve MCP on 9,832 NASA files: big lookup gains over Bedrock KB (+17.4 Strict), same wall on corpus-scale counts and reconciliations.</p>
+      <h3>AWS Context on Paper Trail: 98/100 on Basic Search, −30/100 on Counting</h3>
+      <p>Holding Claude Opus 5.5 fixed across 150 enterprise document tasks, AWS Context hits 98/100 on basic lookup and 94/100 on clauses (+17.4 over Bedrock KB), but drops to −30/100 on counting and trails brute-force raw S3 by 37.6 points.</p>
       <span class="note-more">Read note →</span>
     </a>
     <a class="note-card" href="https://baliseresearch.com/blog/mastra-rag-workspace-context-layer/">
@@ -1973,7 +1973,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
       return cmp || (scoreOf(b) - scoreOf(a)) || (b.correct - a.correct);
     });
 
-    const mLbl = state.metric === 'strict' ? 'Strict (−1) / 100' : state.metric === 'held_out' ? 'Held-out / 100' : 'No penalty / 100';
+    const mLbl = state.metric === 'strict' ? 'Score / 100' : state.metric === 'held_out' ? 'Held-out / 100' : 'No penalty / 100';
     const suf = state.metric === 'score' ? ' / 100' : ' (−1) / 100';
     const scoreTitle = state.slice === 'overall' ? mLbl : state.slice === 'hardcore' ? `Hardest 11${suf}` : `K${state.slice}${suf}`;
     $('#scorehead').innerHTML = `${esc(scoreTitle)}<span class="sarr"></span>`;
