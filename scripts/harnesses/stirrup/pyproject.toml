@@ -7,6 +7,9 @@ dependencies = [
     "stirrup[litellm,mcp]>=0.2.2",
     # stirrup 0.2.2 imports streamablehttp_client which was renamed in mcp 2.x
     "mcp>=1.9.0,<2",
+    # Needed by LiteLLM for Vertex AI (vertex_ai/gemini-*) with gcloud ADC
+    "google-auth>=2.0.0",
+    "requests>=2.31.0",
 ]
 
 [tool.uv]

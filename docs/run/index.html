@@ -468,7 +468,8 @@ uv run --project scripts/harnesses/stirrup \
         <tr><td><code>--client litellm</code> <span class="note">(default)</span></td><td>Any LiteLLM model slug (<code>anthropic/claude-opus-5-5</code>, <code>openai/gpt-6.2-sol</code>, <code>gemini/gemini-4-neon</code>, <code>openrouter/...</code>, <code>bedrock/...</code>). Standard effort: <code>--effort medium</code>.</td></tr>
         <tr><td><code>--client chat-completions</code> / <code>open-responses</code></td><td>Custom OpenAI-compatible gateways (vLLM, Together, local servers): pass <code>--base-url https://.../v1 --api-key-env MY_KEY --model &lt;id&gt;</code>.</td></tr>
         <tr><td><code>--allow-tools</code> / <code>--disallow-tools</code></td><td>Comma-separated globs matching either <code>server__tool</code> or unprefixed <code>tool</code> to enforce read-only MCP access.</td></tr>
-        <tr><td><code>--context-window</code> / <code>--max-turns</code></td><td>Defaults: <code>200000</code> tokens (auto-compacts at <code>0.7</code>), <code>40</code> turns, <code>16384</code> max output tokens per turn. Raise <code>--context-window</code> for 1M-context models.</td></tr>
+        <tr><td><code>--code-exec</code> / <code>--no-code-exec</code></td><td>Local Python/shell scratchpad in a fresh temp dir per question for counting, math, and table reconciliation (default: on, no network; pass <code>--no-code-exec</code> for pure MCP-only, or <code>--library-dir ./library</code> for raw-file baselines).</td></tr>
+        <tr><td><code>--context-window</code> / <code>--max-turns</code></td><td>Defaults: <code>200000</code> tokens (auto-compacts at <code>0.7</code>), <code>40</code> turns, <code>16384</code> max output tokens per turn. Raise <code>--context-window 1000000</code> for 1M-context models (e.g. <code>vertex_ai/gemini-helium</code>).</td></tr>
       </tbody>
     </table>
   </div>

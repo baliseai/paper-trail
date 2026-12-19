@@ -107,22 +107,62 @@ def tool_matches_patterns(tool_name: str, patterns: list[str]) -> bool:
     return False
 
 
-def build_system_prompt(extra_instructions: str | None = None) -> str:
+def build_system_prompt(
+    extra_instructions: str | None = None,
+    *,
+    has_mcp: bool = True,
+    code_exec: bool = True,
+    library_dir: Path | None = None,
+) -> str:
+    if has_mcp and library_dir is not None:
+        source_desc = (
+            f"a 9,832-document NASA library accessed through the connected read-only MCP tools "
+            f"and the read-only raw library folder at `{library_dir}`"
+        )
+    elif library_dir is not None:
+        source_desc = (
+            f"a 9,832-document NASA library stored read-only at `{library_dir}` "
+            "(do NOT modify or create files inside the library directory)"
+        )
+    else:
+        source_desc = (
+            "a 9,832-document NASA library accessed exclusively through the connected read-only MCP tools"
+        )
+
+    rules = [
+        f"1. Answer ONLY from evidence retrieved from the library. Do NOT use outside knowledge, general memory, or web search.",
+        "2. Search thoroughly — issue multiple targeted queries, reads, or aggregations when counting, listing, reconciling across folders, or verifying clauses, numbers, and dates.",
+    ]
+    if code_exec:
+        if library_dir is not None:
+            rules.append(
+                "3. You have a local `code_exec` shell/Python sandbox in a fresh temporary scratchpad directory. "
+                f"Use it for inspecting `{library_dir}` (read-only) and for Python calculations, counting, sorting, "
+                "and table reconciliation. Do NOT access the network or internet."
+            )
+        else:
+            rules.append(
+                "3. You have a local `code_exec` shell/Python scratchpad in a fresh empty temp directory for "
+                "calculations, counting, sorting, date arithmetic, and reconciling data retrieved from MCP. "
+                "Do NOT access the network/internet or read files outside your scratchpad."
+            )
+    rules.append(
+        f"{len(rules) + 1}. When ready, call the `finish` tool and put your COMPLETE, self-contained final answer "
+        "in the `answer` field (it is graded directly; do not write 'see above')."
+    )
+    rules.append(
+        f"{len(rules) + 1}. Include the exact relative library paths of the documents you relied on in `sources` "
+        "(e.g., `Agreements/Active/HQ/...pdf`)."
+    )
+    rules.append(
+        f"{len(rules) + 1}. If after thorough searching the answer cannot be found in the library, clearly state "
+        "that rather than guessing."
+    )
+
     prompt = (
         f"Treat today as {REFERENCE_DATE}. "
-        "You are answering an enterprise document benchmark question strictly from a "
-        "9,832-document NASA library accessed exclusively through the connected read-only MCP tools.\n"
-        "Rules:\n"
-        "1. Answer ONLY from evidence retrieved through the connected MCP tools. "
-        "Do NOT use outside knowledge, general memory, or web search.\n"
-        "2. Search thoroughly — issue multiple targeted queries, reads, or aggregations when "
-        "counting, listing, reconciling across folders, or verifying clauses, numbers, and dates.\n"
-        "3. When ready, call the `finish` tool and put your COMPLETE, self-contained final answer "
-        "in the `answer` field (it is graded directly; do not write 'see above').\n"
-        "4. Include the exact relative library paths of the documents you relied on in `sources` "
-        "(e.g., `Agreements/Active/HQ/...pdf`).\n"
-        "5. If after thorough searching the answer cannot be found in the library, clearly state "
-        "that rather than guessing."
+        f"You are answering an enterprise document benchmark question strictly from {source_desc}.\n"
+        "Rules:\n" + "\n".join(rules)
     )
     if extra_instructions:
         prompt += f"\n\nAdditional backend guidance:\n{extra_instructions.strip()}"
@@ -212,6 +252,7 @@ def _make_stirrup_components():
     from stirrup.clients.litellm_client import LiteLLMClient
     from stirrup.clients.open_responses_client import OpenResponsesClient
     from stirrup.constants import DEFAULT_FINISH_TOOL_NAME
+    from stirrup.tools import LocalCodeExecToolProvider
     from stirrup.tools.mcp import MCPConfig, MCPToolProvider
     from stirrup.utils.logging import AgentLoggerBase
 
@@ -344,6 +385,7 @@ def _make_stirrup_components():
         "LiteLLMClient": LiteLLMClient,
         "OpenResponsesClient": OpenResponsesClient,
         "MCPConfig": MCPConfig,
+        "LocalCodeExecToolProvider": LocalCodeExecToolProvider,
         "finish_tool": finish_tool,
         "QuietStderrLogger": QuietStderrLogger,
         "FilteredMCPToolProvider": FilteredMCPToolProvider,
@@ -434,7 +476,7 @@ def fallback_answer_from_history(message_history: list[list[Any]], assistant_cls
 async def answer_question_async(
     question: dict[str, Any],
     *,
-    mcp_config_path: Path,
+    mcp_config_path: Path | None,
     servers: list[str] | None,
     allow_patterns: list[str],
     disallow_patterns: list[str],
@@ -442,25 +484,56 @@ async def answer_question_async(
     components: dict[str, Any],
     max_turns: int,
     context_summarization_cutoff: float,
+    code_exec: bool = True,
+    shell_timeout: int = 180,
+    library_dir: Path | None = None,
     extra_instructions: str | None = None,
     documents_path: Path = DEFAULT_DOCUMENTS,
     verbose: bool = False,
 ) -> dict[str, Any]:
-    config_dict = load_mcp_config_dict(mcp_config_path)
-    mcp_config = components["MCPConfig"].model_validate(config_dict)
-    provider = components["FilteredMCPToolProvider"](
-        config=mcp_config,
-        server_names=servers,
-        allow_patterns=allow_patterns,
-        disallow_patterns=disallow_patterns,
-    )
+    tools: list[Any] = []
+    if mcp_config_path is not None:
+        config_dict = load_mcp_config_dict(mcp_config_path)
+        mcp_config = components["MCPConfig"].model_validate(config_dict)
+        tools.append(
+            components["FilteredMCPToolProvider"](
+                config=mcp_config,
+                server_names=servers,
+                allow_patterns=allow_patterns,
+                disallow_patterns=disallow_patterns,
+            )
+        )
+    if code_exec or library_dir is not None:
+        desc = (
+            "Run shell or Python commands in a fresh isolated scratchpad directory for local "
+            "calculations, counting, sorting, and reconciliation (NO network/internet access)."
+            if library_dir is None
+            else (
+                f"Run shell or Python commands in a fresh scratchpad to inspect the read-only NASA library "
+                f"at {library_dir} (pdftotext, rg, python3, etc.) and perform local calculations. "
+                "Do NOT modify the library or access the network."
+            )
+        )
+        tools.append(
+            components["LocalCodeExecToolProvider"](
+                shell_timeout=shell_timeout,
+                description=desc,
+            )
+        )
+    if not tools:
+        raise ValueError("Provide --mcp-config and/or --library-dir.")
 
     agent = components["Agent"](
         client=client,
         name="paper-trail-stirrup",
         max_turns=max_turns,
-        system_prompt=build_system_prompt(extra_instructions),
-        tools=[provider],
+        system_prompt=build_system_prompt(
+            extra_instructions,
+            has_mcp=mcp_config_path is not None,
+            code_exec=code_exec or (library_dir is not None),
+            library_dir=library_dir,
+        ),
+        tools=tools,
         finish_tool=components["finish_tool"],
         context_summarization_cutoff=context_summarization_cutoff,
         logger=components["QuietStderrLogger"](verbose=verbose),
@@ -515,7 +588,15 @@ async def list_tools_async(
 
 
 def add_harness_args(ap: argparse.ArgumentParser, *, require_model: bool) -> None:
-    ap.add_argument("--mcp-config", required=True, help="Path to mcp.json (supports ${ENV_VAR} expansion)")
+    ap.add_argument("--mcp-config", help="Path to mcp.json (supports ${ENV_VAR} expansion; required unless --library-dir is set)")
+    ap.add_argument("--library-dir", help="Optional read-only path to raw ./library folder (enables local code_exec)")
+    ap.add_argument(
+        "--code-exec",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable isolated local Python/shell scratchpad (`code_exec`, default: on; use --no-code-exec for pure MCP-only)",
+    )
+    ap.add_argument("--shell-timeout", type=int, default=180, help="Per-command timeout in seconds for code_exec (default: 180)")
     ap.add_argument("--servers", help="Comma-separated server names from mcp.json (default: all)")
     ap.add_argument("--allow-tools", help="Comma-separated glob allowlist for MCP tools (matches server__tool or tool)")
     ap.add_argument(
@@ -585,6 +666,8 @@ def cmd_list_tools(args: argparse.Namespace) -> int:
 
 
 def cmd_worker(args: argparse.Namespace) -> int:
+    if not args.mcp_config and not args.library_dir:
+        raise SystemExit("Either --mcp-config or --library-dir must be provided.")
     real_stdout = sys.stdout
     sys.stdout = sys.stderr  # keep any library/MCP chatter strictly off stdout
     question = json.load(sys.stdin)
@@ -602,7 +685,7 @@ def cmd_worker(args: argparse.Namespace) -> int:
     result = asyncio.run(
         answer_question_async(
             question,
-            mcp_config_path=Path(args.mcp_config).resolve(),
+            mcp_config_path=Path(args.mcp_config).resolve() if args.mcp_config else None,
             servers=parse_csv_patterns(args.servers) or None,
             allow_patterns=parse_csv_patterns(args.allow_tools),
             disallow_patterns=parse_csv_patterns(args.disallow_tools),
@@ -610,6 +693,9 @@ def cmd_worker(args: argparse.Namespace) -> int:
             components=components,
             max_turns=args.max_turns,
             context_summarization_cutoff=args.summarization_cutoff,
+            code_exec=args.code_exec,
+            shell_timeout=args.shell_timeout,
+            library_dir=Path(args.library_dir).resolve() if args.library_dir else None,
             extra_instructions=args.extra_instructions,
             verbose=args.verbose,
         )
@@ -621,13 +707,12 @@ def cmd_worker(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    mcp_path = str(Path(args.mcp_config).resolve())
+    if not args.mcp_config and not args.library_dir:
+        raise SystemExit("Either --mcp-config or --library-dir must be provided.")
     worker_argv = [
         sys.executable,
         str(Path(__file__).resolve()),
         "worker",
-        "--mcp-config",
-        mcp_path,
         "--client",
         args.client,
         "--model",
@@ -642,7 +727,14 @@ def cmd_run(args: argparse.Namespace) -> int:
         str(args.summarization_cutoff),
         "--max-turns",
         str(args.max_turns),
+        "--shell-timeout",
+        str(args.shell_timeout),
+        "--code-exec" if args.code_exec else "--no-code-exec",
     ]
+    if args.mcp_config:
+        worker_argv += ["--mcp-config", str(Path(args.mcp_config).resolve())]
+    if args.library_dir:
+        worker_argv += ["--library-dir", str(Path(args.library_dir).resolve())]
     if args.servers:
         worker_argv += ["--servers", args.servers]
     if args.allow_tools:

@@ -280,12 +280,54 @@ class StirrupMCPEndToEndTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
 
-            # Verify blocked write tool was never sent to the LLM
+            # Verify code_exec is enabled by default and blocked write tool was never sent to the LLM
             self.assertGreaterEqual(len(state.calls), 2)
             sent_tool_names = [t["function"]["name"] for t in state.calls[0].get("tools", [])]
             self.assertIn("docs__search_docs", sent_tool_names)
+            self.assertIn("code_exec", sent_tool_names)
             self.assertIn("finish", sent_tool_names)
             self.assertNotIn("docs__delete_doc", sent_tool_names)
+
+            # Verify --no-code-exec disables code_exec
+            state.calls.clear()
+            proc_no_code = subprocess.run(
+                [
+                    sys.executable,
+                    str(HERE / "stirrup_mcp.py"),
+                    "run",
+                    "--system-id",
+                    "stirrup-e2e-nocode",
+                    "--system",
+                    str(self.system_json),
+                    "--mcp-config",
+                    str(self.mcp_config),
+                    "--disallow-tools",
+                    "*delete*",
+                    "--no-code-exec",
+                    "--client",
+                    "chat-completions",
+                    "--base-url",
+                    f"http://127.0.0.1:{port}/v1",
+                    "--api-key-env",
+                    "MOCK_LLM_API_KEY",
+                    "--model",
+                    "mock-model",
+                    "--effort",
+                    "none",
+                    "--ids",
+                    "M1",
+                    "--workers",
+                    "1",
+                    "--out-dir",
+                    str(self.tmp),
+                ],
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+            self.assertEqual(proc_no_code.returncode, 0, proc_no_code.stderr)
+            sent_no_code = [t["function"]["name"] for t in state.calls[0].get("tools", [])]
+            self.assertNotIn("code_exec", sent_no_code)
 
             # Verify submission JSON written by run_custom.py
             sub = json.loads((self.tmp / "stirrup-e2e-test.json").read_text(encoding="utf-8"))

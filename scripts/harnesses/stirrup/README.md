@@ -8,7 +8,7 @@ An optional, neutral Python reference harness built on [Stirrup](https://github.
 
 ## Benchmark Rules Enforced Automatically
 
-- **MCP-only, zero built-in tools:** Stirrup's default web search, browsing, and code execution tools are disabled. The agent only sees your configured MCP tools plus the Paper Trail `finish` tool.
+- **Read-only MCP + local scratchpad:** Stirrup's default web search and browsing tools are disabled. By default, `--code-exec` gives the agent a fresh isolated temporary scratchpad (`LocalCodeExecToolProvider`) for Python math, sorting, counting, and table reconciliation (no network access); pass `--no-code-exec` for strictly MCP-only runs, or `--library-dir ./library` for raw-file baselines.
 - **Reference date:** `Treat today as 23 November 2026.`
 - **Isolation & limits:** Delegates orchestration to `scripts/run_custom.py` — fresh process per question, 3,600 s hard timeout (`SIGKILL` on process group), atomic checkpointing/resume, and Reliability-30 multi-trial support.
 - **Read-only enforcement:** Use `--allow-tools` or `--disallow-tools` (glob patterns matching `server__tool` or `tool`) to block any write/curation tools your MCP server exposes.
