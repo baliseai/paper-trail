@@ -68,15 +68,16 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 33 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 2026-11-28 | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
 | 34 | Claude Opus 5.5 | Mastra | medium | Pinecone Serverless | 2026-12-16 | 46.3 | 66.3 | 22.7 | 45.2 | 81 / 37 / 30 / 2 | 38 | 660K | 3.7K |
 | 35 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 2026-11-28 | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
-| 36 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
-| 37 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
-| 38 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 2026-11-30 | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
-| 39 | Auto | Copilot Chat | — | SharePoint search | 2026-11-28 | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
-| 40 | Auto | Copilot Cowork | — | SharePoint search | 2026-11-28 | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
+| 36 | Claude Opus 5.5 | Claude Code | medium | AWS Context | 2026-12-19 | 39.7 | 63.0 | -13.6 | 42.8 | 81 / 27 / 35 / 7 | 128 | 853K | 6.7K |
+| 37 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
+| 38 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
+| 39 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 2026-11-30 | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
+| 40 | Auto | Copilot Chat | — | SharePoint search | 2026-11-28 | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
+| 41 | Auto | Copilot Cowork | — | SharePoint search | 2026-11-28 | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
-the answer; the **model** it runs; and the **content / context layer** it reads the documents from (across 9 backends spanning content repositories, raw object storage, vector RAG, agent workspaces, and structured context layers).
+the answer; the **model** it runs; and the **content / context layer** it reads the documents from (across 10 backends spanning content repositories, raw object storage, vector RAG, managed context graphs, agent workspaces, and structured context layers).
 
 - **Vertesia agent** on the **Vertesia context layer** (*structured context layer*): Vertesia's general-purpose agent (Vertesia Agent System) with
   read-only tools. The documents are stored in Vertesia, which converts, OCRs, types and indexes them, and the agent
@@ -93,6 +94,7 @@ the answer; the **model** it runs; and the **content / context layer** it reads 
 - **Claude Code** on **Amazon S3 (raw files)** (*object store*): `Claude Opus 5.5` (medium effort) via headless `claude -p` in a fresh empty temp directory wiped after every question (web search off, 3,600 s cap), with read-only S3 access (`aws s3` / `boto3`) plus local `pdftotext`, `pypdf`, and `tesseract` over the exact 9,832-file raw folder tree with zero pre-indexing or pre-extracted text.
 - **OpenAI Responses API** on **OpenAI Vector Store** (*vector RAG*): `GPT 6.2 Sol` (medium effort) using hosted `file_search` (`max_num_results=50`, default auto chunking, web search off). Raw upload of the 9,664 natively supported files (9,663 PDFs + 1 HTML); the 168 `.jpg`/`.tif` scans in `Old shared drive/misc tiffs/` were skipped as unsupported by OpenAI Vector Store.
 - **Claude Code** on **Bedrock Knowledge Base** (*vector RAG*): `Claude Opus 5.5` (medium effort) via headless `claude -p` connected exclusively to AWS's official Bedrock KB Retrieval MCP Server (built-in file/bash/web tools disabled) over an Amazon Bedrock Knowledge Base (Amazon S3 Vectors + Titan Text Embeddings V2, default parsing/chunking) synced from the raw 9,832-file S3 bucket (`8,976` indexed; `856` ignored natively as unsupported raster scans or image-only PDFs).
+- **Claude Code** on **AWS Context** (*managed context graph*): `Claude Opus 5.5` (medium effort) via headless `claude -p` connected exclusively to the official AWS Context MCP server (`AgenticRetrieve`, `AgenticRetrieveStream`, `SearchAgentContext`, `TraverseAgentContext`, `RetrieveKnowledgeBase`, `ExecuteSql`; built-in file/bash/web tools and write/curation MCP tools disabled) over an Amazon Bedrock Managed Knowledge Base (`imageExtractionStatus=ENABLED`; `9,825/9,832` indexed, `7` failed, ~5h 05m) connected to AWS Context (`extractionDepth=STANDARD`, `entityResolution=ENABLED`) with a 72-class ontology auto-induced via `StartOntologyInduction` from 20 evenly-spaced unfiltered raw PDFs (`9,621` document change sets extracted, ~49m; ~5h 56m combined ingestion wall time; reproducible runner in `scripts/baselines/run_claude_code_aws_context_mcp.py`).
 
 **Run conditions.**
 
@@ -109,7 +111,7 @@ the answer; the **model** it runs; and the **content / context layer** it reads 
 
 The assistants do not report token use, so their rows show none. Per-question grades are published for the 25 open
 questions only; for the 125 held-out questions only aggregates are. `data/leaderboard.parquet` holds the current
-40-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
+41-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
 earlier grader) and is not comparable with this table.
 
 **Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **67.0 Strict (−1)** (`72.3` no-penalty) on the first attempt and **69.7 Strict (−1)** (`77.7` no-penalty; `76.0` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)

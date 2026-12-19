@@ -91,6 +91,7 @@ CONTEXT_LAYER = {"Google Drive": "Google Drive search", "Vertesia": "Vertesia co
                  WITH_IDX: "SharePoint search + Vertesia context layer",
                  "OpenAI Vector Store": "OpenAI Vector Store",
                  "Amazon Bedrock Knowledge Base": "Bedrock Knowledge Base",
+                 "AWS Context": "AWS Context",
                  "Amazon S3": "Amazon S3 (raw files)",
                  "Pinecone Serverless": "Pinecone Serverless",
                  "Mastra Workspace + Pinecone": "Mastra Workspace + Pinecone"}
@@ -173,6 +174,22 @@ BASELINES = [
          conditions="Bedrock Knowledge Base synced directly from the raw 9,832-file S3 bucket with default parsing "
                     "and chunking (zero manual categorization or metadata edits): 8,976 files indexed; 856 ignored "
                     "natively (168 unsupported .jpg/.tif scans plus 688 image-only scanned PDFs with no text layer).",
+         time_limit_s=STUDIO_TIME_LIMIT_S),
+    dict(run="claude-code-opus-5.5-medium-aws-context-mcp-v21", id="claude-code-opus-5.5-aws-context-mcp",
+         name="Claude Code · Claude Opus 5.5 medium (AWS Context MCP)",
+         harness_label="Claude Code",
+         harness_detail="Headless claude -p (local CLI), built-in file/bash/web tools disabled, official AWS Context MCP server only",
+         test_method="CLI",
+         model_label="Claude Opus 5.5", model_detail="medium effort", reasoning_effort="medium",
+         content_system="AWS Context",
+         retrieval="Official AWS Context MCP server (AgenticRetrieve, AgenticRetrieveStream, SearchAgentContext, TraverseAgentContext, RetrieveKnowledgeBase, ExecuteSql; write/curation tools disabled)",
+         conditions="Amazon Bedrock Managed Knowledge Base synced over the raw 9,832-file S3 bucket with image "
+                    "extraction enabled (9,825 indexed, 7 failed, 0 skipped; ~5h 05m), connected to AWS Context "
+                    "(extractionDepth=STANDARD, entityResolution=ENABLED) using a 72-class ontology auto-induced "
+                    "via StartOntologyInduction from 20 evenly-spaced unfiltered raw PDFs (4 per top-level folder, "
+                    "zero benchmark questions consulted). Graph extraction produced 9,621 document change sets (~49m; "
+                    "~5h 56m combined ingestion wall time). Reported tokens reflect Claude Opus 5.5 usage only and "
+                    "exclude AWS Context and Bedrock Managed KB internal model calls.",
          time_limit_s=STUDIO_TIME_LIMIT_S),
     dict(run="claude-code-opus-5.5-medium-s3-v21", id="claude-code-opus-5.5-s3",
          name="Claude Code · Claude Opus 5.5 medium (Amazon S3)",

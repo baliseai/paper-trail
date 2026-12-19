@@ -655,7 +655,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="corpus-strip" aria-label="Benchmark scope">
       <span><b>9,832</b> raw NASA docs (178,937 pp)</span>
       <span><b>150</b> questions (25 open · 125 held out)</span>
-      <span><b id="nsys-fact">40</b> configurations (12 labs · 9 content &amp; retrieval backends)</span>
+      <span><b id="nsys-fact">41</b> configurations (12 labs · 10 content &amp; retrieval backends)</span>
       <span><b>3-lab</b> blind rubric (Anthropic · OpenAI · Google)</span>
     </div>
   </header>
@@ -686,7 +686,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       <span><i class="kdot m"></i>Intermediate (Workspace / Raw S3 / SP+V)</span>
       <span><i class="kdot f"></i>Structured context layer</span>
     </span>
-    <span>Paper Trail is published by Balise; Vertesia pays for its own evaluations, and all <span class="nsys">40</span> stacks are blind-graded on the same 3-lab rubric. <a href="#disclosure">Funding &amp; conflicts ↓</a></span>
+    <span>Paper Trail is published by Balise; Vertesia pays for its own evaluations, and all <span class="nsys">41</span> stacks are blind-graded on the same 3-lab rubric. <a href="#disclosure">Funding &amp; conflicts ↓</a></span>
   </div>
 </section>
 
@@ -765,7 +765,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     <div class="layerkey" aria-label="The three layers of each row">
       <div><b>Agent / harness</b>The program that plans, calls tools and writes the answer: the Vertesia agent, an external API/CLI harness (Mastra, Claude Code, OpenAI Responses API), or an assistant product (Claude.ai, ChatGPT, Gemini Business, Microsoft 365 Copilot Chat or Copilot Cowork).</div>
       <div><b>Model</b>The language model the harness runs, at the effort shown. Copilot picks its own model (“Auto”) and does not say which.</div>
-      <div><b>Content / context layer</b>Nine backends spanning five distinct architectures — <em>structured context layers</em> (<span class="tag agent">Vertesia context layer</span><span class="tag with">SharePoint + Vertesia</span>), <em>content repositories</em> (<span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span>), <em>object storage</em> (<span class="tag ext">Amazon S3 (raw files)</span>), <em>agent workspaces</em> (<span class="tag ext">Mastra Workspace + Pinecone</span>), and <em>vector RAG</em> (<span class="tag ext">Pinecone Serverless</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span>).</div>
+      <div><b>Content / context layer</b>Ten backends spanning six distinct architectures — <em>structured context layers</em> (<span class="tag agent">Vertesia context layer</span><span class="tag with">SharePoint + Vertesia</span>), <em>content repositories</em> (<span class="tag alone">SharePoint search</span><span class="tag alone">Google Drive search</span>), <em>object storage</em> (<span class="tag ext">Amazon S3 (raw files)</span>), <em>agent workspaces</em> (<span class="tag ext">Mastra Workspace + Pinecone</span>), <em>managed context graphs</em> (<span class="tag ext">AWS Context</span>), and <em>vector RAG</em> (<span class="tag ext">Pinecone Serverless</span><span class="tag ext">OpenAI Vector Store</span><span class="tag ext">Bedrock Knowledge Base</span>).</div>
     </div>
   </details>
 
@@ -1231,6 +1231,12 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   </div>
   <div class="notes-grid">
     <!-- BLOG_LATEST_START -->
+    <a class="note-card" href="https://baliseresearch.com/blog/aws-context-vs-bedrock-kb-s3-context-layer/">
+      <div class="note-meta"><span class="pill research">Research</span><span>Dec 19, 2026</span><span>Eric Barroca</span></div>
+      <h3>AWS Context on Paper Trail: 98.0 on Lookup, −30.0 on Counting (39.7 Strict)</h3>
+      <p>Testing AWS Context’s managed knowledge graph and AgenticRetrieve MCP on 9,832 NASA files: big lookup gains over Bedrock KB (+17.4 Strict), same wall on corpus-scale counts and reconciliations.</p>
+      <span class="note-more">Read note →</span>
+    </a>
     <a class="note-card" href="https://baliseresearch.com/blog/mastra-rag-workspace-context-layer/">
       <div class="note-meta"><span class="pill research">Research</span><span>Dec 16, 2026</span><span>Eric Barroca</span></div>
       <h3>Same Mastra Agent, Same Opus 5.5, Three Backends: 46.3 → 65.0 → 93.0</h3>
@@ -1241,12 +1247,6 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       <div class="note-meta"><span class="pill research">Research</span><span>Dec 15, 2026</span><span>Eric Barroca</span></div>
       <h3>DeepSeek-V4.1-Flash-1214: 93.7 Strict on Paper Trail at $0.033/Query</h3>
       <p>Across eight public and enterprise knowledge-work benchmarks, DeepSeek’s 1214 release reaches 93.7 Strict on Paper Trail at 15× lower cost than raw S3 — with 0.0 wrong-answer tax across 10× Reliability-30 trials.</p>
-      <span class="note-more">Read note →</span>
-    </a>
-    <a class="note-card" href="https://baliseresearch.com/blog/minimax-m4-open-weights/">
-      <div class="note-meta"><span class="pill research">Research</span><span>Dec 10, 2026</span><span>Eric Barroca</span></div>
-      <h3>MiniMax M4 on Paper Trail: Open-Weights Frontier at $0.13/Query</h3>
-      <p>MiniMax M4 scores 96.3 Strict on Paper Trail with zero wrong answers, landing on the Cost–Strict Pareto frontier between DeepSeek Flash and Gemini 4 Neon.</p>
       <span class="note-more">Read note →</span>
     </a>
     <!-- BLOG_LATEST_END -->
@@ -1354,14 +1354,14 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
   const agentOf = s => s.harness_short || String(s.harness_label || '').replace('Vertesia Agent System', 'Vertesia agent').replace('Microsoft 365 ', '');
   const layerOf = s => LAYER_OF[s.context_layer] || s.context_layer || LAYER_OF[s.content_system] || s.content_system;
   const modelOf = s => s.model_label === 'Not disclosed' ? 'Auto' : s.model_label;
-  const LAYER_ORDER = ['Vertesia context layer', 'SharePoint search + Vertesia context layer', 'Amazon S3 (raw files)', 'Mastra Workspace + Pinecone', 'Google Drive search', 'Pinecone Serverless', 'SharePoint search', 'OpenAI Vector Store', 'Bedrock Knowledge Base'];
+  const LAYER_ORDER = ['Vertesia context layer', 'SharePoint search + Vertesia context layer', 'Amazon S3 (raw files)', 'Mastra Workspace + Pinecone', 'Google Drive search', 'Pinecone Serverless', 'SharePoint search', 'AWS Context', 'OpenAI Vector Store', 'Bedrock Knowledge Base'];
 
   function layerCategory(s) {
     const l = layerOf(s).toLowerCase();
     if (l === 'vertesia context layer') return { key: 'vertesia', label: 'Structured context layer', color: 'var(--cl-vertesia)', shape: 'circle' };
     if (l.includes('sharepoint') && l.includes('+')) return { key: 'with', label: 'Repository + context layer', color: 'var(--cl-with)', shape: 'diamond' };
     if (l.includes('s3') || l.includes('workspace')) return { key: 's3', label: 'Object store / Workspace', color: 'var(--cl-s3)', shape: 'triangle' };
-    if (l.includes('vector') || l.includes('bedrock') || l.includes('pinecone')) return { key: 'rag', label: 'Vector RAG', color: 'var(--cl-rag)', shape: 'square' };
+    if (l.includes('vector') || l.includes('bedrock') || l.includes('pinecone') || l.includes('aws context')) return { key: 'rag', label: 'Vector RAG / Context graph', color: 'var(--cl-rag)', shape: 'square' };
     return { key: 'native', label: 'Content repository (SP / Drive)', color: 'var(--cl-native)', shape: 'ring' };
   }
   const layerShort = s => {
@@ -1518,7 +1518,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     const pair = (a, b) => (a && b) ? [exactStrict(a), exactStrict(b)] : null;
 
     const SP = 'SharePoint search', SPX = 'SharePoint search + Vertesia context layer', VX = 'Vertesia context layer';
-    const S3 = 'Amazon S3 (raw files)', BED = 'Bedrock Knowledge Base', OAI = 'OpenAI Vector Store';
+    const S3 = 'Amazon S3 (raw files)', BED = 'Bedrock Knowledge Base', ACTX = 'AWS Context', OAI = 'OpenAI Vector Store';
     const PIN = 'Pinecone Serverless', MWS = 'Mastra Workspace + Pinecone';
 
     const CONTENT = [
@@ -1534,8 +1534,15 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
       find('Mastra', 'Claude Opus 5.5', VX)
     ].filter(Boolean).map(exactStrict);
 
+    const awsSweep = [
+      find('Claude Code', 'Claude Opus 5.5', BED),
+      find('Claude Code', 'Claude Opus 5.5', ACTX),
+      find('Claude Code', 'Claude Opus 5.5', S3)
+    ].filter(Boolean).map(exactStrict);
+
     const opusSweep = [
       find('Claude Code', 'Claude Opus 5.5', BED),
+      find('Claude Code', 'Claude Opus 5.5', ACTX),
       find('Claude.ai', 'Claude Opus 5.5', SP),
       find('Mastra', 'Claude Opus 5.5', PIN),
       find('Mastra', 'Claude Opus 5.5', MWS),
@@ -1560,7 +1567,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     const hMastra = pair(find('Vertesia agent', 'Claude Opus 5.5', VX), find('Mastra', 'Claude Opus 5.5', VX));
     const hGpt = pair(find('Vertesia agent', 'GPT 6.2 Sol', VX), find('ChatGPT', null, SPX));
 
-    const allVals = [...CONTENT.flatMap(([p]) => p), ...mastraSweep, ...opusSweep, ...gptSweep, ...models, ...(hOpus || []), ...(hMastra || []), ...(hGpt || [])];
+    const allVals = [...CONTENT.flatMap(([p]) => p), ...mastraSweep, ...awsSweep, ...opusSweep, ...gptSweep, ...models, ...(hOpus || []), ...(hMastra || []), ...(hGpt || [])];
     const minAxis = Math.min(0, Math.floor(Math.min(...allVals) / 10) * 10);
     const pos = v => Math.max(0, Math.min(100, ((v - minAxis) / (100 - minAxis)) * 100));
 
@@ -1587,8 +1594,11 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     if (mastraSweep.length === 3) {
       html += row(false, 'Backend lift (same harness)', 'Mastra · Opus 5.5: Pinecone RAG → Workspace → Vertesia', mastraSweep, `+${diff(mastraSweep[0], mastraSweep.at(-1))}`, 'sweep');
     }
+    if (awsSweep.length === 3) {
+      html += row(false, 'Backend lift (same harness)', 'Claude Code · Opus 5.5: Bedrock KB → AWS Context → Raw S3', awsSweep, `+${diff(awsSweep[0], awsSweep.at(-1))}`, 'sweep');
+    }
     if (opusSweep.length > 2) {
-      html += row(true, 'Same model, 4+ backends', 'Claude Opus 5.5: Bedrock KB → SP → Pinecone → WS → S3 → Mastra+V → SP+V → Vertesia', opusSweep, `+${diff(opusSweep[0], opusSweep.at(-1))}`, 'sweep');
+      html += row(true, 'Same model, 4+ backends', 'Claude Opus 5.5: Bedrock KB → AWS Context → SP → Pinecone → WS → S3 → Mastra+V → SP+V → Vertesia', opusSweep, `+${diff(opusSweep[0], opusSweep.at(-1))}`, 'sweep');
     }
     if (gptSweep.length > 2) {
       html += row(opusSweep.length <= 2, 'Same model, 4+ backends', 'GPT 6.2 / Sol: Vector Store → SharePoint → SP+Vertesia → Vertesia', gptSweep, `+${diff(gptSweep[0], gptSweep.at(-1))}`, 'sweep');
@@ -1732,7 +1742,7 @@ footer{padding-block:44px 56px;color:var(--muted);font-size:13px;display:grid;ga
     btn.onclick = () => {
       const presets = {
         'retrieval-arch': ['mastra-pinecone-rag-opus-5.5-medium', 'mastra-workspace-pinecone-opus-5.5-medium', 'mastra-vertesia-opus-5.5-medium'],
-        'opus-layers': ['claude-code-opus-5.5-bedrock-kb-mcp', 'claude-code-opus-5.5-s3', 'studio-claude-opus-5.5-medium'],
+        'opus-layers': ['claude-code-opus-5.5-bedrock-kb-mcp', 'claude-code-opus-5.5-aws-context-mcp', 'claude-code-opus-5.5-s3', 'studio-claude-opus-5.5-medium'],
         'cost-frontier': ['studio-deepseek-v4.1-flash-medium', 'studio-minimax-m4-medium', 'studio-gemini-4-neon-medium'],
         'open-weights': ['studio-minimax-m4-medium', 'studio-deepseek-v4.1-flash-medium', 'studio-kimi-k3-medium']
       };
