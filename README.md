@@ -160,6 +160,28 @@ own estimate; leaderboard scores come from the held-out questions.
 When the open questions look right, drop `--split open` to run all 150, then check the file with
 `python scripts/validate_submission.py runs/my-system.json`.
 
+### Optional reference harness (Stirrup + MCP)
+
+If you are evaluating a **content / context layer** (exposed over read-only MCP) or a **model** and do not want to build an agent loop from scratch, you can use the neutral [Stirrup + MCP reference harness](https://baliseresearch.com/paper-trail/harness/) ([`scripts/harnesses/stirrup/`](scripts/harnesses/stirrup/README.md)). Holding the harness fixed isolates the backend and/or model rather than benchmarking a custom harness; teams benchmarking their own agent harness should plug directly into `scripts/run_custom.py`.
+
+```bash
+# 1. Verify read-only MCP tools before running
+uv run --project scripts/harnesses/stirrup \
+  python scripts/harnesses/stirrup/stirrup_mcp.py list-tools \
+  --mcp-config scripts/harnesses/stirrup/mcp.json \
+  --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*"
+
+# 2. Run the 25 open questions (delegates checkpointing/timeouts to run_custom.py)
+uv run --project scripts/harnesses/stirrup \
+  python scripts/harnesses/stirrup/stirrup_mcp.py run \
+  --system-id my-backend-stirrup-opus-medium \
+  --system scripts/harnesses/stirrup/system.json \
+  --mcp-config scripts/harnesses/stirrup/mcp.json \
+  --disallow-tools "*write*,*create*,*update*,*delete*,*ingest*" \
+  --model anthropic/claude-opus-5-5 --effort medium \
+  --split open --workers 4
+```
+
 ## Rules
 
 1. **Build the library.** Load the 9,832 files with the folder structure as listed, into whatever your system reads
@@ -238,6 +260,7 @@ tokens. Your answers stay private; only the grades are published.
 | `submission-template.json` | The 150-question file to fill in and send |
 | `scripts/download_documents.py` | Rebuilds the library from nasa.gov and checks every file |
 | `scripts/run_custom.py` | Runs the 150 questions (or `--suite reliability-30 --trials 5`) through your own code or program and writes the submission file |
+| `scripts/harnesses/stirrup/` | Optional neutral Stirrup + MCP reference harness for evaluating an MCP-backed content/context layer or model via `run_custom.py` |
 | `scripts/publish_reliability.py` | Aggregates leak-free Reliability-30 scorecards into `docs/data/reliability.json` and `data/reliability.parquet` |
 | `scripts/RUNBOOK.md` | Self-contained launch, reliability-30, validation, and artifact rebuild guide |
 | `scripts/grade_open.py` | Scores your 25 open answers against the published ones with a language-model judge |

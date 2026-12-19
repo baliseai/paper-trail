@@ -1,0 +1,749 @@
+#!/usr/bin/env python3
+"""Optional neutral Stirrup + MCP reference harness for Paper Trail v2.1.
+
+Lets any team with an MCP-accessible content/context layer (or any LLM provider)
+run Paper Trail v2.1 without building an agent loop from scratch, while delegating
+batch orchestration, checkpointing, timeouts, and Reliability-30 trials to
+`scripts/run_custom.py`.
+
+Note: Holding the harness fixed on Stirrup isolates the content/context layer
+and/or model; it does not benchmark a custom agent harness. Teams benchmarking
+their own harness should plug directly into `scripts/run_custom.py`.
+
+Subcommands:
+    list-tools   Connect to mcp.json and print exposed/blocked MCP tools.
+    worker       Single-question stdin/stdout worker for `scripts/run_custom.py --command`.
+    run          Run open, held-out, full 150, or reliability-30 via `scripts/run_custom.py`.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import fnmatch
+import importlib.metadata
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Annotated, Any
+from urllib.parse import unquote
+
+from pydantic import BaseModel, Field
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent.parent
+RUN_CUSTOM = ROOT / "scripts" / "run_custom.py"
+DEFAULT_DOCUMENTS = ROOT / "docs" / "data" / "documents.json"
+REFERENCE_DATE = "23 November 2026"
+
+ENV_VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-(.*?))?\}")
+S3_URI_RE = re.compile(r"^s3://[^/]+/")
+
+
+def load_dotenv_file(path: Path) -> None:
+    """Load KEY=VALUE pairs from a .env file without overriding existing env vars."""
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[7:].strip()
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+def expand_env_vars(obj: Any) -> Any:
+    """Recursively expand ${VAR} and ${VAR:-default} in parsed JSON values."""
+    if isinstance(obj, str):
+        def _replace(match: re.Match[str]) -> str:
+            var, default = match.group(1), match.group(2)
+            if var in os.environ:
+                return os.environ[var]
+            if default is not None:
+                return default
+            raise ValueError(
+                f"Environment variable '{var}' referenced in MCP config is not set."
+            )
+
+        return ENV_VAR_RE.sub(_replace, obj)
+    if isinstance(obj, list):
+        return [expand_env_vars(item) for item in obj]
+    if isinstance(obj, dict):
+        return {k: expand_env_vars(v) for k, v in obj.items()}
+    return obj
+
+
+def load_mcp_config_dict(config_path: Path) -> dict[str, Any]:
+    raw = json.loads(config_path.read_text(encoding="utf-8"))
+    return expand_env_vars(raw)
+
+
+def parse_csv_patterns(raw: str | None) -> list[str]:
+    if not raw:
+        return []
+    return [part.strip() for part in raw.split(",") if part.strip()]
+
+
+def tool_matches_patterns(tool_name: str, patterns: list[str]) -> bool:
+    """Match a Stirrup MCP tool name ('server__tool') or unprefixed 'tool' against globs."""
+    candidates = [tool_name.lower()]
+    if "__" in tool_name:
+        candidates.append(tool_name.split("__", 1)[1].lower())
+    for pat in patterns:
+        pat_l = pat.lower()
+        if any(fnmatch.fnmatchcase(cand, pat_l) for cand in candidates):
+            return True
+    return False
+
+
+def build_system_prompt(extra_instructions: str | None = None) -> str:
+    prompt = (
+        f"Treat today as {REFERENCE_DATE}. "
+        "You are answering an enterprise document benchmark question strictly from a "
+        "9,832-document NASA library accessed exclusively through the connected read-only MCP tools.\n"
+        "Rules:\n"
+        "1. Answer ONLY from evidence retrieved through the connected MCP tools. "
+        "Do NOT use outside knowledge, general memory, or web search.\n"
+        "2. Search thoroughly — issue multiple targeted queries, reads, or aggregations when "
+        "counting, listing, reconciling across folders, or verifying clauses, numbers, and dates.\n"
+        "3. When ready, call the `finish` tool and put your COMPLETE, self-contained final answer "
+        "in the `answer` field (it is graded directly; do not write 'see above').\n"
+        "4. Include the exact relative library paths of the documents you relied on in `sources` "
+        "(e.g., `Agreements/Active/HQ/...pdf`).\n"
+        "5. If after thorough searching the answer cannot be found in the library, clearly state "
+        "that rather than guessing."
+    )
+    if extra_instructions:
+        prompt += f"\n\nAdditional backend guidance:\n{extra_instructions.strip()}"
+    return prompt
+
+
+def load_valid_document_paths(documents_path: Path = DEFAULT_DOCUMENTS) -> set[str]:
+    if not documents_path.is_file():
+        return set()
+    docs = json.loads(documents_path.read_text(encoding="utf-8"))
+    return {d["path"] for d in docs if isinstance(d, dict) and isinstance(d.get("path"), str)}
+
+
+def normalize_candidate_path(raw: str) -> str:
+    s = unquote(raw.strip().strip("`\"'"))
+    s = S3_URI_RE.sub("", s)
+    for prefix in ("./", "/", "library/"):
+        if s.startswith(prefix):
+            s = s[len(prefix):]
+    return s
+
+
+def extract_sources(
+    raw_sources: list[str] | None,
+    answer_text: str,
+    valid_paths: set[str],
+) -> list[str]:
+    """Normalize cited library paths and validate against documents.json when available."""
+    seen: set[str] = set()
+    out: list[str] = []
+
+    for item in raw_sources or []:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        cleaned = normalize_candidate_path(item)
+        if not cleaned:
+            continue
+        if valid_paths and cleaned not in valid_paths:
+            continue
+        if cleaned not in seen:
+            seen.add(cleaned)
+            out.append(cleaned)
+
+    if not out and valid_paths and answer_text:
+        # Preserve mention order if the model cited exact paths in prose rather than `sources`.
+        matches: list[tuple[int, str]] = []
+        for path in valid_paths:
+            idx = answer_text.find(path)
+            if idx != -1:
+                matches.append((idx, path))
+        for _, path in sorted(matches):
+            if path not in seen:
+                seen.add(path)
+                out.append(path)
+
+    return out
+
+
+class PaperTrailFinishParams(BaseModel):
+    """Final Paper Trail benchmark response."""
+
+    answer: Annotated[
+        str,
+        Field(
+            description=(
+                "Your COMPLETE, self-contained final answer to the benchmark question, "
+                "grounded strictly in retrieved library evidence. Graded directly."
+            )
+        ),
+    ]
+    sources: Annotated[
+        list[str],
+        Field(
+            default_factory=list,
+            description=(
+                "Exact relative library paths of documents relied upon "
+                "(e.g. 'Agreements/Active/HQ/example.pdf'). Leave empty if none."
+            ),
+        ),
+    ]
+
+
+def _make_stirrup_components():
+    """Import Stirrup lazily so CLI parsing and helpers stay fast and clean."""
+    from stirrup import Agent, AssistantMessage, Tool, ToolProvider, ToolResult, ToolUseCountMetadata, joined_text
+    from stirrup.clients.chat_completions_client import ChatCompletionsClient
+    from stirrup.clients.litellm_client import LiteLLMClient
+    from stirrup.clients.open_responses_client import OpenResponsesClient
+    from stirrup.constants import DEFAULT_FINISH_TOOL_NAME
+    from stirrup.tools.mcp import MCPConfig, MCPToolProvider
+    from stirrup.utils.logging import AgentLoggerBase
+
+    async def _finish_executor(params: PaperTrailFinishParams) -> ToolResult[ToolUseCountMetadata]:
+        return ToolResult(content="Final answer recorded.", metadata=ToolUseCountMetadata(), success=True)
+
+    finish_tool = Tool[PaperTrailFinishParams, ToolUseCountMetadata](
+        name=DEFAULT_FINISH_TOOL_NAME,
+        description=(
+            "Submit your final answer to the Paper Trail question and finish the task. "
+            "Put your complete final answer in `answer` and cited library paths in `sources`."
+        ),
+        parameters=PaperTrailFinishParams,
+        executor=_finish_executor,
+    )
+
+    class QuietStderrLogger(AgentLoggerBase):
+        """Minimal logger that writes only to stderr (never corrupting stdout JSON)."""
+
+        def __init__(self, verbose: bool = False) -> None:
+            self.verbose = verbose
+            self.name = ""
+            self.model = None
+            self.max_turns = None
+            self.depth = 0
+            self.finish_params = None
+            self.run_metadata = None
+            self.output_dir = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+            return None
+
+        def _log(self, level: str, msg: str, *args: object) -> None:
+            if not self.verbose and level in ("DEBUG", "INFO"):
+                return
+            formatted = msg % args if args else msg
+            print(f"[stirrup {level}] {formatted}", file=sys.stderr, flush=True)
+
+        def on_step(self, step: int, tool_calls: int = 0, input_tokens: int = 0, output_tokens: int = 0) -> None:
+            if self.verbose:
+                print(
+                    f"[stirrup] step={step} tool_calls={tool_calls} "
+                    f"in={input_tokens} out={output_tokens}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
+        def assistant_message(self, turn: int, max_turns: int, assistant_message) -> None:
+            if self.verbose:
+                print(f"[stirrup] turn {turn}/{max_turns}", file=sys.stderr, flush=True)
+
+        def user_message(self, user_message) -> None:
+            pass
+
+        def task_message(self, task) -> None:
+            pass
+
+        def tool_result(self, tool_message) -> None:
+            if self.verbose:
+                status = "ok" if tool_message.success else "err"
+                print(f"[stirrup] tool {tool_message.name} -> {status}", file=sys.stderr, flush=True)
+
+        def context_summarization_start(self, pct_used: float, cutoff: float) -> None:
+            self._log("INFO", "context summarization start (%.0f%% >= %.0f%%)", pct_used * 100, cutoff * 100)
+
+        def context_summarization_complete(self, summary: str, bridge: str) -> None:
+            self._log("INFO", "context summarization complete")
+
+        def debug(self, message: str, *args: object) -> None:
+            self._log("DEBUG", message, *args)
+
+        def info(self, message: str, *args: object) -> None:
+            self._log("INFO", message, *args)
+
+        def warning(self, message: str, *args: object) -> None:
+            self._log("WARN", message, *args)
+
+        def error(self, message: str, *args: object) -> None:
+            self._log("ERROR", message, *args)
+
+    class FilteredMCPToolProvider(ToolProvider):
+        """Wrap Stirrup's MCPToolProvider with read-only allow/disallow tool filtering."""
+
+        def __init__(
+            self,
+            config: MCPConfig,
+            server_names: list[str] | None = None,
+            allow_patterns: list[str] | None = None,
+            disallow_patterns: list[str] | None = None,
+        ) -> None:
+            self._inner = MCPToolProvider(config=config, server_names=server_names)
+            self._allow = allow_patterns or []
+            self._disallow = disallow_patterns or []
+            self.exposed_tools: list[str] = []
+            self.blocked_tools: list[str] = []
+
+        async def __aenter__(self) -> list[Tool[Any, ToolUseCountMetadata]]:
+            all_tools = await self._inner.__aenter__()
+            kept: list[Tool[Any, ToolUseCountMetadata]] = []
+            self.exposed_tools = []
+            self.blocked_tools = []
+            for tool in all_tools:
+                if self._allow and not tool_matches_patterns(tool.name, self._allow):
+                    self.blocked_tools.append(tool.name)
+                    continue
+                if self._disallow and tool_matches_patterns(tool.name, self._disallow):
+                    self.blocked_tools.append(tool.name)
+                    continue
+                kept.append(tool)
+                self.exposed_tools.append(tool.name)
+            if not kept:
+                await self._inner.__aexit__(None, None, None)
+                raise RuntimeError(
+                    "No MCP tools remained after filtering "
+                    f"(discovered={len(all_tools)}, blocked={self.blocked_tools})."
+                )
+            return kept
+
+        async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
+            await self._inner.__aexit__(exc_type, exc_val, exc_tb)
+
+    return {
+        "Agent": Agent,
+        "AssistantMessage": AssistantMessage,
+        "joined_text": joined_text,
+        "ChatCompletionsClient": ChatCompletionsClient,
+        "LiteLLMClient": LiteLLMClient,
+        "OpenResponsesClient": OpenResponsesClient,
+        "MCPConfig": MCPConfig,
+        "finish_tool": finish_tool,
+        "QuietStderrLogger": QuietStderrLogger,
+        "FilteredMCPToolProvider": FilteredMCPToolProvider,
+    }
+
+
+def build_llm_client(
+    components: dict[str, Any],
+    *,
+    client_kind: str,
+    model: str,
+    effort: str | None,
+    max_tokens: int,
+    context_window: int,
+    base_url: str | None,
+    api_key_env: str | None,
+) -> Any:
+    reasoning_effort = None if (not effort or effort.lower() == "none") else effort
+    api_key = os.environ.get(api_key_env) if api_key_env else None
+    if api_key_env and not api_key:
+        raise ValueError(f"--api-key-env {api_key_env!r} was specified, but that env var is unset.")
+
+    if client_kind == "litellm":
+        return components["LiteLLMClient"](
+            model_slug=model,
+            max_tokens=max_tokens,
+            context_window_tokens=context_window,
+            reasoning_effort=reasoning_effort,
+            api_key=api_key,
+        )
+    if client_kind == "chat-completions":
+        return components["ChatCompletionsClient"](
+            model=model,
+            max_tokens=max_tokens,
+            context_window_tokens=context_window,
+            base_url=base_url,
+            api_key=api_key,
+            reasoning_effort=reasoning_effort,
+        )
+    if client_kind == "open-responses":
+        return components["OpenResponsesClient"](
+            model=model,
+            max_tokens=max_tokens,
+            context_window_tokens=context_window,
+            base_url=base_url,
+            api_key=api_key,
+            reasoning_effort=reasoning_effort,
+        )
+    raise ValueError(f"Unsupported --client {client_kind!r}")
+
+
+def extract_token_usage(metadata: Any) -> tuple[int | None, int | None]:
+    """Sum Stirrup TokenUsage entries (single object or list) into (input_tokens, output_tokens)."""
+    if not isinstance(metadata, dict):
+        return None, None
+    raw = metadata.get("token_usage")
+    if raw is None:
+        return None, None
+    items = raw if isinstance(raw, list) else [raw]
+    if not items:
+        return None, None
+    total_in = 0
+    total_out = 0
+    found = False
+    for item in items:
+        if hasattr(item, "input") and hasattr(item, "output"):
+            total_in += int(item.input)
+            total_out += int(item.output)
+            found = True
+        elif isinstance(item, dict) and "input" in item:
+            total_in += int(item.get("input") or 0)
+            total_out += int(item.get("answer") or 0) + int(item.get("reasoning") or 0)
+            found = True
+    return (total_in, total_out) if found else (None, None)
+
+
+def fallback_answer_from_history(message_history: list[list[Any]], assistant_cls: type, joined_text_fn) -> str:
+    """If max_turns was reached without calling finish, recover the last assistant text."""
+    for group in reversed(message_history):
+        for msg in reversed(group):
+            if isinstance(msg, assistant_cls):
+                text = (joined_text_fn(msg) or "").strip()
+                if text:
+                    return text
+    return ""
+
+
+async def answer_question_async(
+    question: dict[str, Any],
+    *,
+    mcp_config_path: Path,
+    servers: list[str] | None,
+    allow_patterns: list[str],
+    disallow_patterns: list[str],
+    client: Any,
+    components: dict[str, Any],
+    max_turns: int,
+    context_summarization_cutoff: float,
+    extra_instructions: str | None = None,
+    documents_path: Path = DEFAULT_DOCUMENTS,
+    verbose: bool = False,
+) -> dict[str, Any]:
+    config_dict = load_mcp_config_dict(mcp_config_path)
+    mcp_config = components["MCPConfig"].model_validate(config_dict)
+    provider = components["FilteredMCPToolProvider"](
+        config=mcp_config,
+        server_names=servers,
+        allow_patterns=allow_patterns,
+        disallow_patterns=disallow_patterns,
+    )
+
+    agent = components["Agent"](
+        client=client,
+        name="paper-trail-stirrup",
+        max_turns=max_turns,
+        system_prompt=build_system_prompt(extra_instructions),
+        tools=[provider],
+        finish_tool=components["finish_tool"],
+        context_summarization_cutoff=context_summarization_cutoff,
+        logger=components["QuietStderrLogger"](verbose=verbose),
+    )
+
+    prompt = question.get("prompt") or f"Treat today as {REFERENCE_DATE}. {question['question']}"
+
+    async with agent.session(clear_cache_on_success=True, cache_on_interrupt=False) as session:
+        finish_params, history, metadata = await session.run(prompt)
+
+    answer_text = ""
+    raw_sources: list[str] = []
+    if finish_params is not None:
+        answer_text = (getattr(finish_params, "answer", "") or "").strip()
+        raw_sources = list(getattr(finish_params, "sources", []) or [])
+
+    if not answer_text:
+        answer_text = fallback_answer_from_history(
+            history, components["AssistantMessage"], components["joined_text"]
+        )
+
+    valid_paths = load_valid_document_paths(documents_path)
+    sources = extract_sources(raw_sources, answer_text, valid_paths)
+
+    input_tokens, output_tokens = extract_token_usage(metadata)
+
+    return {
+        "answer": answer_text,
+        "sources": sources,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+    }
+
+
+async def list_tools_async(
+    mcp_config_path: Path,
+    servers: list[str] | None,
+    allow_patterns: list[str],
+    disallow_patterns: list[str],
+) -> tuple[list[str], list[str]]:
+    components = _make_stirrup_components()
+    config_dict = load_mcp_config_dict(mcp_config_path)
+    mcp_config = components["MCPConfig"].model_validate(config_dict)
+    provider = components["FilteredMCPToolProvider"](
+        config=mcp_config,
+        server_names=servers,
+        allow_patterns=allow_patterns,
+        disallow_patterns=disallow_patterns,
+    )
+    async with provider:
+        return list(provider.exposed_tools), list(provider.blocked_tools)
+
+
+def add_harness_args(ap: argparse.ArgumentParser, *, require_model: bool) -> None:
+    ap.add_argument("--mcp-config", required=True, help="Path to mcp.json (supports ${ENV_VAR} expansion)")
+    ap.add_argument("--servers", help="Comma-separated server names from mcp.json (default: all)")
+    ap.add_argument("--allow-tools", help="Comma-separated glob allowlist for MCP tools (matches server__tool or tool)")
+    ap.add_argument(
+        "--disallow-tools",
+        help="Comma-separated glob denylist for MCP tools (e.g. '*write*,*delete*,*create*,*update*')",
+    )
+    ap.add_argument(
+        "--client",
+        choices=["litellm", "chat-completions", "open-responses"],
+        default="litellm",
+        help="Stirrup LLM client backend (default: litellm)",
+    )
+    ap.add_argument(
+        "--model",
+        required=require_model,
+        help="Model identifier (e.g. anthropic/claude-opus-5-5, openai/gpt-6.2-sol, gemini/gemini-4-neon)",
+    )
+    ap.add_argument(
+        "--effort",
+        default="medium",
+        help="Reasoning effort: low, medium, high, or none (default: medium, Paper Trail standard)",
+    )
+    ap.add_argument("--max-tokens", type=int, default=16384, help="Max output tokens per LLM turn (default: 16384)")
+    ap.add_argument(
+        "--context-window",
+        type=int,
+        default=200000,
+        help="Model context window tokens for Stirrup auto-summarization (default: 200000)",
+    )
+    ap.add_argument(
+        "--summarization-cutoff",
+        type=float,
+        default=0.7,
+        help="Fraction of context window that triggers Stirrup history compaction (default: 0.7)",
+    )
+    ap.add_argument("--max-turns", type=int, default=40, help="Max agent turns per question (default: 40)")
+    ap.add_argument("--base-url", help="Custom API base URL (for chat-completions or open-responses)")
+    ap.add_argument("--api-key-env", help="Env var holding the LLM API key (optional; LiteLLM uses provider defaults)")
+    ap.add_argument("--extra-instructions", help="Optional backend-specific read-only usage hint appended to system prompt")
+    ap.add_argument("--verbose", action="store_true", help="Print per-turn Stirrup progress to stderr")
+
+
+def installed_stirrup_version() -> str:
+    try:
+        return importlib.metadata.version("stirrup")
+    except importlib.metadata.PackageNotFoundError:
+        return "unknown"
+
+
+def cmd_list_tools(args: argparse.Namespace) -> int:
+    exposed, blocked = asyncio.run(
+        list_tools_async(
+            Path(args.mcp_config).resolve(),
+            parse_csv_patterns(args.servers) or None,
+            parse_csv_patterns(args.allow_tools),
+            parse_csv_patterns(args.disallow_tools),
+        )
+    )
+    print(f"Exposed MCP tools ({len(exposed)}):")
+    for name in exposed:
+        print(f"  + {name}")
+    if blocked:
+        print(f"Blocked MCP tools ({len(blocked)}):")
+        for name in blocked:
+            print(f"  - {name}")
+    return 0
+
+
+def cmd_worker(args: argparse.Namespace) -> int:
+    real_stdout = sys.stdout
+    sys.stdout = sys.stderr  # keep any library/MCP chatter strictly off stdout
+    question = json.load(sys.stdin)
+    components = _make_stirrup_components()
+    client = build_llm_client(
+        components,
+        client_kind=args.client,
+        model=args.model,
+        effort=args.effort,
+        max_tokens=args.max_tokens,
+        context_window=args.context_window,
+        base_url=args.base_url,
+        api_key_env=args.api_key_env,
+    )
+    result = asyncio.run(
+        answer_question_async(
+            question,
+            mcp_config_path=Path(args.mcp_config).resolve(),
+            servers=parse_csv_patterns(args.servers) or None,
+            allow_patterns=parse_csv_patterns(args.allow_tools),
+            disallow_patterns=parse_csv_patterns(args.disallow_tools),
+            client=client,
+            components=components,
+            max_turns=args.max_turns,
+            context_summarization_cutoff=args.summarization_cutoff,
+            extra_instructions=args.extra_instructions,
+            verbose=args.verbose,
+        )
+    )
+    json.dump(result, real_stdout, ensure_ascii=False)
+    real_stdout.write("\n")
+    real_stdout.flush()
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    mcp_path = str(Path(args.mcp_config).resolve())
+    worker_argv = [
+        sys.executable,
+        str(Path(__file__).resolve()),
+        "worker",
+        "--mcp-config",
+        mcp_path,
+        "--client",
+        args.client,
+        "--model",
+        args.model,
+        "--effort",
+        args.effort,
+        "--max-tokens",
+        str(args.max_tokens),
+        "--context-window",
+        str(args.context_window),
+        "--summarization-cutoff",
+        str(args.summarization_cutoff),
+        "--max-turns",
+        str(args.max_turns),
+    ]
+    if args.servers:
+        worker_argv += ["--servers", args.servers]
+    if args.allow_tools:
+        worker_argv += ["--allow-tools", args.allow_tools]
+    if args.disallow_tools:
+        worker_argv += ["--disallow-tools", args.disallow_tools]
+    if args.base_url:
+        worker_argv += ["--base-url", args.base_url]
+    if args.api_key_env:
+        worker_argv += ["--api-key-env", args.api_key_env]
+    if args.extra_instructions:
+        worker_argv += ["--extra-instructions", args.extra_instructions]
+    if args.verbose:
+        worker_argv.append("--verbose")
+
+    system_meta: dict[str, Any] = {}
+    if args.system:
+        system_meta = json.loads(Path(args.system).read_text(encoding="utf-8"))
+    system_meta.setdefault("harness", "Stirrup")
+    system_meta["harness_version"] = system_meta.get("harness_version") or installed_stirrup_version()
+    if not system_meta.get("model") or str(system_meta["model"]).startswith("Exact model"):
+        system_meta["model"] = args.model
+    if not system_meta.get("reasoning_effort") or str(system_meta["reasoning_effort"]).startswith("Effort"):
+        system_meta["reasoning_effort"] = "" if args.effort.lower() == "none" else args.effort
+
+    tmp_sys_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tmp:
+            json.dump(system_meta, tmp, indent=2, ensure_ascii=False)
+            tmp_sys_path = tmp.name
+
+        runner_argv = [
+            sys.executable,
+            str(RUN_CUSTOM),
+            "--system-id",
+            args.system_id,
+            "--command",
+            shlex.join(worker_argv),
+            "--system",
+            tmp_sys_path,
+            "--workers",
+            str(args.workers),
+            "--time-limit",
+            str(args.time_limit),
+            "--trials",
+            str(args.trials),
+        ]
+        if args.split:
+            runner_argv += ["--split", args.split]
+        if args.ids:
+            runner_argv += ["--ids", args.ids]
+        if args.suite:
+            runner_argv += ["--suite", args.suite]
+        if args.out_dir:
+            runner_argv += ["--out-dir", args.out_dir]
+
+        return subprocess.run(runner_argv, check=False).returncode
+    finally:
+        if tmp_sys_path and os.path.exists(tmp_sys_path):
+            os.unlink(tmp_sys_path)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="subcommand", required=True)
+
+    p_list = sub.add_parser("list-tools", help="Connect to mcp.json and print exposed/blocked MCP tools")
+    p_list.add_argument("--mcp-config", required=True, help="Path to mcp.json")
+    p_list.add_argument("--servers", help="Comma-separated server names from mcp.json (default: all)")
+    p_list.add_argument("--allow-tools", help="Comma-separated glob allowlist for MCP tools")
+    p_list.add_argument("--disallow-tools", help="Comma-separated glob denylist for MCP tools")
+
+    p_worker = sub.add_parser("worker", help="Single-question stdin/stdout worker for run_custom.py --command")
+    add_harness_args(p_worker, require_model=True)
+
+    p_run = sub.add_parser("run", help="Run Paper Trail questions via scripts/run_custom.py")
+    p_run.add_argument("--system-id", required=True, help="Output file stem: <out-dir>/<system-id>.json")
+    p_run.add_argument("--system", help="Path to system metadata JSON (see system.example.json)")
+    p_run.add_argument("--suite", choices=["reliability-30"], help="Run frozen Reliability-30 subset")
+    p_run.add_argument("--split", choices=["open", "held-out"], help="Run one split only ('open' = 25 questions)")
+    p_run.add_argument("--ids", help="Comma-separated question IDs, e.g. P6,P7,P15")
+    p_run.add_argument("--trials", type=int, default=1, help="Independent trials per question (default: 1)")
+    p_run.add_argument("--workers", type=int, default=4, help="Parallel questions to run (default: 4)")
+    p_run.add_argument("--time-limit", type=int, default=3600, help="Seconds per question (benchmark rule: 3600)")
+    p_run.add_argument("--out-dir", help="Output directory (default: ./runs)")
+    add_harness_args(p_run, require_model=True)
+
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    load_dotenv_file(ROOT / ".env")
+    args = build_parser().parse_args(argv)
+    if args.subcommand == "list-tools":
+        return cmd_list_tools(args)
+    if args.subcommand == "worker":
+        return cmd_worker(args)
+    if args.subcommand == "run":
+        return cmd_run(args)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

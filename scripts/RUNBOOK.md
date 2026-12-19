@@ -119,6 +119,8 @@ python3 scripts/run_custom.py --system-id my-system --adapter scripts/adapters/m
 
 `grade_open.py` grades only the 25 open questions, as an estimate. It does not replace held-out grading.
 
+**No custom harness? (MCP-backed content/context layer or model only):** Use the optional neutral Stirrup + MCP reference harness in [`scripts/harnesses/stirrup/`](harnesses/stirrup/README.md), which delegates orchestration to `run_custom.py` while enforcing MCP-only read-only tools and web search OFF. Holding the harness fixed isolates the backend and/or model rather than benchmarking a custom harness.
+
 ---
 
 ## 5. Track E · Reliability-30 Multi-Trial Variance Tier

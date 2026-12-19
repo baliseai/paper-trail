@@ -1,0 +1,13 @@
+[project]
+name = "paper-trail-stirrup-harness"
+version = "0.1.0"
+description = "Optional neutral Stirrup + MCP reference harness for Paper Trail v2.1"
+requires-python = ">=3.12"
+dependencies = [
+    "stirrup[litellm,mcp]>=0.2.2",
+    # stirrup 0.2.2 imports streamablehttp_client which was renamed in mcp 2.x
+    "mcp>=1.9.0,<2",
+]
+
+[tool.uv]
+package = false
