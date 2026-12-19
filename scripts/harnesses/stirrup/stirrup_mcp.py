@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import fcntl
 import fnmatch
 import importlib.metadata
 import json
@@ -28,6 +29,9 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import unquote
@@ -89,6 +93,52 @@ def load_mcp_config_dict(config_path: Path) -> dict[str, Any]:
     return expand_env_vars(raw)
 
 
+def refresh_oauth_token_if_needed(
+    token_file: Path,
+    *,
+    env_var: str,
+    token_url: str | None = None,
+    skew_seconds: int = 300,
+) -> None:
+    """Load an OAuth 2.0 token JSON file into `os.environ[env_var]`, refreshing
+    under an exclusive file lock if within `skew_seconds` of expiry."""
+    lock_path = token_file.with_suffix(token_file.suffix + ".lock")
+    with lock_path.open("a+", encoding="utf-8") as lock_f:
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+        try:
+            tok = json.loads(token_file.read_text(encoding="utf-8"))
+            obtained = float(tok.get("obtained_at") or 0)
+            expires_in = float(tok.get("expires_in") or 3600)
+            needs_refresh = (time.time() - obtained) >= max(60.0, expires_in - skew_seconds)
+            url = token_url or tok.get("token_url")
+            if needs_refresh and tok.get("refresh_token") and tok.get("client_id") and url:
+                body = urllib.parse.urlencode(
+                    {
+                        "grant_type": "refresh_token",
+                        "refresh_token": tok["refresh_token"],
+                        "client_id": tok["client_id"],
+                    }
+                ).encode("utf-8")
+                req = urllib.request.Request(url, data=body, method="POST")
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    nt = json.loads(resp.read().decode("utf-8"))
+                nt["client_id"] = tok["client_id"]
+                nt["token_url"] = url
+                nt.setdefault("refresh_token", tok["refresh_token"])
+                nt["obtained_at"] = int(time.time())
+                tmp = token_file.with_suffix(token_file.suffix + ".tmp")
+                tmp.write_text(json.dumps(nt, indent=2), encoding="utf-8")
+                os.chmod(tmp, 0o600)
+                os.replace(tmp, token_file)
+                tok = nt
+            access = tok.get("access_token")
+            if not access:
+                raise ValueError(f"No access_token found in {token_file}")
+            os.environ[env_var] = str(access)
+        finally:
+            fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
+
+
 def parse_csv_patterns(raw: str | None) -> list[str]:
     if not raw:
         return []
@@ -142,9 +192,10 @@ def build_system_prompt(
             )
         else:
             rules.append(
-                "3. You have a local `code_exec` shell/Python scratchpad in a fresh empty temp directory for "
-                "calculations, counting, sorting, date arithmetic, and reconciling data retrieved from MCP. "
-                "Do NOT access the network/internet or read files outside your scratchpad."
+                "3. You have a local `code_exec` shell/Python scratchpad (and `view_image` to visually inspect "
+                "rendered PNG/image files saved in your scratchpad, e.g. via `pdftoppm` on downloaded PDFs) in a "
+                "fresh empty temp directory for calculations, counting, sorting, date arithmetic, and reconciling "
+                "data retrieved from MCP. Do NOT browse the web or read local files outside your scratchpad."
             )
     rules.append(
         f"{len(rules) + 1}. When ready, call the `finish` tool and put your COMPLETE, self-contained final answer "
@@ -253,7 +304,7 @@ def _make_stirrup_components():
     from stirrup.clients.litellm_client import LiteLLMClient
     from stirrup.clients.open_responses_client import OpenResponsesClient
     from stirrup.constants import DEFAULT_FINISH_TOOL_NAME
-    from stirrup.tools import LocalCodeExecToolProvider
+    from stirrup.tools import LocalCodeExecToolProvider, ViewImageToolProvider
     from stirrup.tools.mcp import MCPConfig, MCPToolProvider
     from stirrup.utils.logging import AgentLoggerBase
 
@@ -414,6 +465,7 @@ def _make_stirrup_components():
         "OpenResponsesClient": OpenResponsesClient,
         "MCPConfig": MCPConfig,
         "LocalCodeExecToolProvider": LocalCodeExecToolProvider,
+        "ViewImageToolProvider": ViewImageToolProvider,
         "finish_tool": finish_tool,
         "QuietStderrLogger": QuietStderrLogger,
         "FilteredMCPToolProvider": FilteredMCPToolProvider,
@@ -542,12 +594,12 @@ async def answer_question_async(
                 "Do NOT modify the library or access the network."
             )
         )
-        tools.append(
-            components["LocalCodeExecToolProvider"](
-                shell_timeout=shell_timeout,
-                description=desc,
-            )
+        exec_env = components["LocalCodeExecToolProvider"](
+            shell_timeout=shell_timeout,
+            description=desc,
         )
+        tools.append(exec_env)
+        tools.append(components["ViewImageToolProvider"](exec_env))
     if not tools:
         raise ValueError("Provide --mcp-config and/or --library-dir.")
 
@@ -663,6 +715,9 @@ def add_harness_args(ap: argparse.ArgumentParser, *, require_model: bool) -> Non
     ap.add_argument("--max-turns", type=int, default=40, help="Max agent turns per question (default: 40)")
     ap.add_argument("--base-url", help="Custom API base URL (for chat-completions or open-responses)")
     ap.add_argument("--api-key-env", help="Env var holding the LLM API key (optional; LiteLLM uses provider defaults)")
+    ap.add_argument("--oauth-token-file", help="Optional OAuth 2.0 token JSON file to auto-refresh before each question")
+    ap.add_argument("--oauth-token-env", help="Env var name to populate from --oauth-token-file (e.g. VERTESIA_MCP_TOKEN)")
+    ap.add_argument("--oauth-token-url", help="Optional OAuth 2.0 token endpoint URL (if not stored in token JSON)")
     ap.add_argument("--extra-instructions", help="Optional backend-specific read-only usage hint appended to system prompt")
     ap.add_argument("--verbose", action="store_true", help="Print per-turn Stirrup progress to stderr")
 
@@ -698,6 +753,14 @@ def cmd_worker(args: argparse.Namespace) -> int:
         raise SystemExit("Either --mcp-config or --library-dir must be provided.")
     real_stdout = sys.stdout
     sys.stdout = sys.stderr  # keep any library/MCP chatter strictly off stdout
+    if args.oauth_token_file:
+        if not args.oauth_token_env:
+            raise SystemExit("--oauth-token-env is required when --oauth-token-file is set.")
+        refresh_oauth_token_if_needed(
+            Path(args.oauth_token_file).resolve(),
+            env_var=args.oauth_token_env,
+            token_url=args.oauth_token_url,
+        )
     question = json.load(sys.stdin)
     components = _make_stirrup_components()
     client = build_llm_client(
@@ -773,6 +836,12 @@ def cmd_run(args: argparse.Namespace) -> int:
         worker_argv += ["--base-url", args.base_url]
     if args.api_key_env:
         worker_argv += ["--api-key-env", args.api_key_env]
+    if args.oauth_token_file:
+        worker_argv += ["--oauth-token-file", str(Path(args.oauth_token_file).resolve())]
+    if args.oauth_token_env:
+        worker_argv += ["--oauth-token-env", args.oauth_token_env]
+    if args.oauth_token_url:
+        worker_argv += ["--oauth-token-url", args.oauth_token_url]
     if args.extra_instructions:
         worker_argv += ["--extra-instructions", args.extra_instructions]
     if args.verbose:

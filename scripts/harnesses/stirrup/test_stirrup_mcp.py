@@ -285,6 +285,7 @@ class StirrupMCPEndToEndTests(unittest.TestCase):
             sent_tool_names = [t["function"]["name"] for t in state.calls[0].get("tools", [])]
             self.assertIn("docs__search_docs", sent_tool_names)
             self.assertIn("code_exec", sent_tool_names)
+            self.assertIn("view_image", sent_tool_names)
             self.assertIn("finish", sent_tool_names)
             self.assertNotIn("docs__delete_doc", sent_tool_names)
 
@@ -328,6 +329,7 @@ class StirrupMCPEndToEndTests(unittest.TestCase):
             self.assertEqual(proc_no_code.returncode, 0, proc_no_code.stderr)
             sent_no_code = [t["function"]["name"] for t in state.calls[0].get("tools", [])]
             self.assertNotIn("code_exec", sent_no_code)
+            self.assertNotIn("view_image", sent_no_code)
 
             # Verify submission JSON written by run_custom.py
             sub = json.loads((self.tmp / "stirrup-e2e-test.json").read_text(encoding="utf-8"))
