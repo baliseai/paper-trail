@@ -190,11 +190,11 @@ html{scroll-behavior:smooth}
   .hc-row{grid-template-columns:minmax(0,132px) minmax(0,1fr) 34px;gap:7px}
 }
 
-/* Corpus metadata strip (4-column single row >= 1000px) */
-.corpus-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;align-items:center;padding:11px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);font-size:12.5px;color:var(--muted)}
-.corpus-strip span{display:flex;align-items:baseline;gap:5px;min-width:0;line-height:1.35}
+/* Corpus metadata strip (4-item single row >= 1080px, auto-sized columns so nothing wraps unevenly) */
+.corpus-strip{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:11px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);font-size:12.5px;color:var(--muted)}
+.corpus-strip span{display:inline-flex;align-items:baseline;gap:5px;min-width:0;line-height:1.35;white-space:nowrap}
 .corpus-strip b{font:600 13px/1 var(--f-mono);color:var(--evergreen);font-variant-numeric:tabular-nums;flex:none}
-@media (max-width:999px){.corpus-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1080px){.corpus-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.corpus-strip span{white-space:normal}}
 @media (max-width:520px){.corpus-strip{grid-template-columns:minmax(0,1fr);gap:6px}}
 
 /* Sticky section nav (6 focused sections) */
@@ -701,7 +701,7 @@ footer .fcopy a:hover{text-decoration-color:var(--evergreen)}
       <span><b>9,832</b> real NASA docs (178,937 pages)</span>
       <span><b>150</b> tasks (25 open · 125 held out)</span>
       <span><b id="nsys-fact">41</b> configurations (12 labs · 10 backends)</span>
-      <span><b>Three-model jury</b> (Anthropic · OpenAI · Google)</span>
+      <span><b>3-model jury</b> (Anthropic · OpenAI · Google)</span>
     </div>
 
     <p class="gov-line">Run by Eric Barroca, also CEO of Vertesia, a system on this leaderboard. Same jury and scoring for every row. <a href="/#about">How it is governed</a></p>
