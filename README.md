@@ -2,14 +2,14 @@
 
 **[Website](https://baliseresearch.com/paper-trail/) · [Dataset on Hugging Face](https://huggingface.co/datasets/baliseai/paper-trail) · [Leaderboard](#leaderboard) · [Submit a system](#submitting-results)**
 
-Paper Trail asks **150 work questions over 9,832 real NASA records** in a constructed library: partnership agreements, procurement
+Paper Trail asks **150 work questions over 9,832 real NASA records** downloaded directly from `nasa.gov`: partnership agreements, procurement
 contracts, audits, directives, technical reports and old backups, filed the way working archives end up. Tasks range from finding a clause to listing all
 agreements that meet a condition. The files are public NASA records, so anyone can rebuild the library, and the
 reference answers come from the documents themselves.
 
 Each result reports the **agent or harness** that ran, the **model** it used, and the **content or context layer** it read the documents from, spanning content repositories (SharePoint, Google Drive), raw object storage (Amazon S3), vector RAG (Bedrock Knowledge Base, OpenAI Vector Store, Pinecone Serverless), managed context graphs (AWS Context), agent workspaces (Mastra Workspace + Pinecone), and structured context layers (Vertesia, SharePoint + Vertesia).
 
-**Governance and disclosure.** Paper Trail is run by Eric Barroca at Balise Research; Eric is also founder and CEO of Vertesia, whose context layer appears in the Vertesia agent rows, the Mastra + Vertesia row, and assistant rows labeled "SharePoint search + Vertesia context layer." The 125 held-out answer keys, scoring rubrics, and unpublished results stay with Eric at Balise Research and are not shared with Vertesia. Every stack is evaluated over the same 9,832 real NASA records in a constructed library and graded by the same three-model jury (Claude Opus 5.5, GPT 6.2 Sol, Gemini 4 Neon) with system metadata stripped; all three jury models are also systems under test, including the current top row. External submissions are welcome from any team at [baliseresearch.com/paper-trail/submit/](https://baliseresearch.com/paper-trail/submit/).
+**Governance and disclosure.** Paper Trail is run by Eric Barroca at Balise Research; Eric is also founder and CEO of Vertesia, whose context layer appears in the Vertesia agent rows, the Mastra + Vertesia row, and assistant rows labeled "SharePoint search + Vertesia context layer." The 125 held-out answer keys, scoring rubrics, and unpublished results stay with Eric at Balise Research and are not shared with Vertesia. Every stack is evaluated over the same 9,832 real NASA records and graded by the same three-model jury (Claude Opus 5.5, GPT 6.2 Sol, Gemini 4 Neon) with system metadata stripped; all three jury models are also systems under test, including the current top row. External submissions are welcome from any team at [baliseresearch.com/paper-trail/submit/](https://baliseresearch.com/paper-trail/submit/).
 
 For the submission format and run rules, see
 [Submitting results](#submitting-results).
