@@ -50,6 +50,7 @@ STUDIO_MODELS = [
     ("claude-sonnet-5.5", "Claude Sonnet 5.5"),
     ("claude-haiku-5.5", "Claude Haiku 5.5"),
     ("gemini-4-neon", "Gemini 4 Neon"),
+    ("gemini-helium", "Gemini Helium"),
     ("gemini-4-carbon", "Gemini 4 Carbon"),
     ("gemini-4-hydrogen", "Gemini 4 Hydrogen"),
     ("gpt-6.2-sol", "GPT 6.2 Sol"),
@@ -60,6 +61,7 @@ STUDIO_MODELS = [
     ("muse-spark-1.3", "Muse Spark 1.3"),
     ("grok-4.7", "Grok 4.7"),
     ("mistral-large-4.0", "Mistral Large 4.0"),
+    ("mistral-5-flash", "Mistral 5 Flash"),
     ("kimi-k3", "Kimi K3"),
     ("qwen4-max", "Qwen 4 Max"),
     ("qwen4-35b-a3b", "Qwen4 35B-A3B"),
@@ -376,12 +378,13 @@ def load_grades(private: Path, run_id: str, n_run: int, grades_dir: Path | None 
     return pub, priv
 
 
-# Public API list prices (USD per 1M tokens: fresh_input, cached_input_read, output; as of 2026-12-02)
+# Public API list prices (USD per 1M tokens: fresh_input, cached_input_read, output; as of 2026-12-20)
 PRICING_SOURCE = "Public API list prices (USD per 1M tokens: fresh input / cached read / output)"
 # Models whose weights are publicly released (or announced open-weight flagships).
 OPEN_WEIGHT_MODELS = {
     "MiniMax M4",
     "Mistral Large 4.0",
+    "Mistral 5 Flash",
     "DeepSeek V4.1 Flash",
     "Kimi K3",
     "GLM 5.3",
@@ -393,6 +396,7 @@ PRICING_USD_PER_1M = {
     "Claude Sonnet 5.5": (2.00, 0.10, 10.00),
     "Claude Haiku 5.5": (0.10, 0.01, 0.50),
     "Gemini 4 Neon": (3.00, 0.15, 15.00),
+    "Gemini Helium": (1.50, 0.075, 7.50),
     "Gemini 4 Carbon": (2.00, 0.10, 10.00),
     "Gemini 4 Hydrogen": (1.50, 0.075, 7.50),
     "Gemini 4 Argon": (2.00, 0.10, 10.00),
@@ -406,6 +410,7 @@ PRICING_USD_PER_1M = {
     "Amazon Ergo 1.0": (1.00, 0.03, 3.00),
     "MiniMax M4": (0.80, 0.05, 3.10),
     "Mistral Large 4.0": (0.70, 0.07, 2.10),
+    "Mistral 5 Flash": (0.084, 0.01, 0.24),
     "Kimi K3": (0.19, 0.182, 16.00),
     "DeepSeek V4.1 Flash": (0.05, 0.018, 0.57),
 }
@@ -551,6 +556,12 @@ def main() -> int:
                     help="optional directory containing Vertesia agent run JSONs (default: <private-repo>/runs)")
     ap.add_argument("--studio-grades-dir", type=Path, default=None,
                     help="optional directory containing Vertesia agent rubric grade JSONs (default: <private-repo>/grades)")
+    ap.add_argument("--studio-override-runs-dir", type=Path, default=None,
+                    help="optional directory for per-model override run JSONs")
+    ap.add_argument("--studio-override-grades-dir", type=Path, default=None,
+                    help="optional directory for per-model override rubric grade JSONs")
+    ap.add_argument("--studio-override", action="append", default=[],
+                    help="override a Vertesia agent medium row: <slug>=<run-id> (repeatable)")
     ap.add_argument("--private-repo", type=Path, default=DEFAULT_PRIVATE, help="path to the private grading repo")
     ap.add_argument("--as-of", default=dt.date.today().isoformat(), help="results date shown on the site")
     ap.add_argument("--dry-run", action="store_true", help="print the rows, write nothing")
@@ -562,13 +573,21 @@ def main() -> int:
     qids = {q["id"] for q in questions}
     n_q = len(questions)
 
-    candidates = [dict(run=f"studio-{slug}-medium-{args.studio_suffix}", id=f"studio-{slug}-medium",
+    overrides: dict[str, str] = {}
+    for item in args.studio_override:
+        if "=" not in item:
+            sys.exit(f"Invalid --studio-override {item!r}; expected <slug>=<run-id>")
+        k, v = item.split("=", 1)
+        overrides[k.strip()] = v.strip()
+
+    candidates = [dict(run=overrides.get(slug, f"studio-{slug}-medium-{args.studio_suffix}"), id=f"studio-{slug}-medium",
                        name=f"Vertesia Agent System · {label}" + ("" if slug in NO_EFFORT_MODELS else " medium"),
                        harness_label=STUDIO_HARNESS,
                        harness_detail="Vertesia general agent, read-only tools", model_label=label,
                        model_detail="default effort" if slug in NO_EFFORT_MODELS else "medium effort",
                        reasoning_effort=None if slug in NO_EFFORT_MODELS else "medium", content_system="Vertesia",
-                       retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S)
+                       retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S,
+                       is_override=slug in overrides)
                   for slug, label in STUDIO_MODELS]
     candidates += [dict(run=f"studio-{slug}-{eff}-{args.studio_suffix}", id=f"studio-{slug}-{eff}",
                         name=f"Vertesia Agent System · {label} {eff}",
@@ -588,7 +607,11 @@ def main() -> int:
     systems, tokens, per_q, skipped = [], {}, {}, []
     for meta in candidates:
         is_studio = bool(meta.get("slug"))
-        found = find_run(meta["run"], private, extra_dir=args.studio_runs_dir if is_studio else None)
+        runs_dir = (args.studio_override_runs_dir if meta.get("is_override") and args.studio_override_runs_dir
+                    else args.studio_runs_dir) if is_studio else None
+        grades_dir = (args.studio_override_grades_dir if meta.get("is_override") and args.studio_override_grades_dir
+                      else args.studio_grades_dir) if is_studio else None
+        found = find_run(meta["run"], private, extra_dir=runs_dir)
         if not found:
             warn(f"{meta['run']}: run file missing; skipped")
             skipped.append(meta["run"])
@@ -610,7 +633,7 @@ def main() -> int:
             skipped.append(meta["run"])
             continue
         g = load_grades(private, meta["run"], n_q if previous else n_run,
-                        grades_dir=args.studio_grades_dir if is_studio else None)
+                        grades_dir=grades_dir)
         if not g:
             skipped.append(meta["run"])
             continue
