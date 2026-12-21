@@ -1,0 +1,16 @@
+{
+  "studio_suffix": "v22r1",
+  "studio_runs_dir": "../paper-trail-private/runs/v22-d02c873037",
+  "studio_grades_dir": "../paper-trail-private/grades/v22-d02c873037",
+  "studio_override_runs_dir": "../paper-trail-private/runs/v22-8a241c498c",
+  "studio_override_grades_dir": "../paper-trail-private/grades/v22-8a241c498c",
+  "studio_overrides": {
+    "gemini-4-neon": "studio-gemini-4-neon-medium-v22r2",
+    "gemini-helium": "studio-gemini-helium-vertex-medium-v22r2",
+    "claude-fable-5.2": "studio-claude-fable-5.2-medium-v22r2",
+    "claude-opus-5.5": "studio-claude-opus-5.5-medium-v22r2",
+    "gpt-6.3-astra": "studio-gpt-6.3-astra-medium-v22r2",
+    "gpt-6.2-sol": "studio-gpt-6.2-sol-medium-v22r2",
+    "mistral-5-flash": "studio-mistral-5-flash-medium-v22r2"
+  }
+}
