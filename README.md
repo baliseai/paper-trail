@@ -52,29 +52,31 @@ C / P / W / N = correct / partial / wrong / no answer. Tokens are means per ques
 | 17 | Mistral 5 Flash | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 90.7 | 92.0 | 77.3 | 89.6 | 128 / 20 / 2 / 0 | 135 | 939K | 15K |
 | 19 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 90.3 | 93.0 | 77.3 | 91.6 | 134 / 11 / 4 / 1 | 159 | 861K | 24K |
 | 20 | Mistral Large 4.0 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.3 | 92.0 | 68.2 | 88.0 | 130 / 16 / 4 / 0 | 151 | 701K | 11K |
-| 21 | Claude Sonnet 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.0 | 91.0 | 63.6 | 86.8 | 126 / 21 / 3 / 0 | 38 | 237K | 3.2K |
-| 21 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 2026-11-28 | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
-| 23 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.3 | 91.7 | 45.5 | 86.8 | 130 / 15 / 5 / 0 | 113 | 474K | 11K |
-| 24 | GLM 5.4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.0 | 90.7 | 59.1 | 87.6 | 126 / 20 / 4 / 0 | 78 | 420K | 4.7K |
-| 25 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 87.3 | 90.7 | 68.2 | 85.2 | 127 / 18 / 5 / 0 | 74 | 384K | 4.0K |
-| 26 | Qwen4 35B-A3B | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 86.3 | 89.0 | 77.3 | 86.0 | 121 / 25 / 4 / 0 | 56 | 576K | 13K |
-| 27 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 85.3 | 85.3 | 90.9 | 86.0 | 123 / 10 / 0 / 17 | 73 | 592K | 7.2K |
-| 28 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 2026-11-28 | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
-| 29 | Qwen4 35B-A3B | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 81.0 | 87.0 | 13.6 | 78.0 | 120 / 21 / 9 / 0 | 64 | 505K | 8.9K |
-| 30 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 79.3 | 82.0 | 40.9 | 79.2 | 116 / 14 / 4 / 16 | 52 | 478K | 12K |
-| 31 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 2026-11-30 | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
-| 32 | Claude Haiku 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 72.7 | 82.7 | 36.4 | 70.0 | 114 / 20 / 15 / 1 | 78 | 407K | 8.3K |
-| 33 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 2026-11-28 | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
-| 34 | Claude Opus 5.5 | Mastra | medium | Mastra Workspace + Pinecone | 2026-12-16 | 65.0 | 75.7 | 36.4 | 64.4 | 96 / 35 / 16 / 3 | 37 | 389K | 5.3K |
-| 35 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 2026-11-28 | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
-| 36 | Claude Opus 5.5 | Mastra | medium | Pinecone Serverless | 2026-12-16 | 46.3 | 66.3 | 22.7 | 45.2 | 81 / 37 / 30 / 2 | 38 | 660K | 3.7K |
-| 37 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 2026-11-28 | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
-| 38 | Claude Opus 5.5 | Claude Code | medium | AWS Context | 2026-12-19 | 39.7 | 63.0 | -13.6 | 42.8 | 81 / 27 / 35 / 7 | 128 | 853K | 6.7K |
-| 39 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
-| 40 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
-| 41 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 2026-11-30 | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
-| 42 | Auto | Copilot Chat | — | SharePoint search | 2026-11-28 | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
-| 43 | Auto | Copilot Cowork | — | SharePoint search | 2026-11-28 | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
+| 20 | Muse Glimmer 1.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-22 | 89.3 | 90.7 | 72.7 | 88.4 | 124 / 24 / 2 / 0 | 39 | 395K | 4.7K |
+| 22 | Claude Sonnet 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.0 | 91.0 | 63.6 | 86.8 | 126 / 21 / 3 / 0 | 38 | 237K | 3.2K |
+| 22 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 2026-11-28 | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
+| 24 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.3 | 91.7 | 45.5 | 86.8 | 130 / 15 / 5 / 0 | 113 | 474K | 11K |
+| 25 | GLM 5.4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.0 | 90.7 | 59.1 | 87.6 | 126 / 20 / 4 / 0 | 78 | 420K | 4.7K |
+| 26 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 87.3 | 90.7 | 68.2 | 85.2 | 127 / 18 / 5 / 0 | 74 | 384K | 4.0K |
+| 27 | Qwen4 35B-A3B | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 86.3 | 89.0 | 77.3 | 86.0 | 121 / 25 / 4 / 0 | 56 | 576K | 13K |
+| 28 | Muse Glimmer 1.5 | Vertesia agent | high | Vertesia context layer | 2026-12-22 | 86.0 | 88.7 | 77.3 | 84.8 | 120 / 26 / 4 / 0 | 41 | 359K | 5.9K |
+| 29 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 85.3 | 85.3 | 90.9 | 86.0 | 123 / 10 / 0 / 17 | 73 | 592K | 7.2K |
+| 30 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 2026-11-28 | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
+| 31 | Qwen4 35B-A3B | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 81.0 | 87.0 | 13.6 | 78.0 | 120 / 21 / 9 / 0 | 64 | 505K | 8.9K |
+| 32 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 79.3 | 82.0 | 40.9 | 79.2 | 116 / 14 / 4 / 16 | 52 | 478K | 12K |
+| 33 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 2026-11-30 | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
+| 34 | Claude Haiku 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 72.7 | 82.7 | 36.4 | 70.0 | 114 / 20 / 15 / 1 | 78 | 407K | 8.3K |
+| 35 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 2026-11-28 | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
+| 36 | Claude Opus 5.5 | Mastra | medium | Mastra Workspace + Pinecone | 2026-12-16 | 65.0 | 75.7 | 36.4 | 64.4 | 96 / 35 / 16 / 3 | 37 | 389K | 5.3K |
+| 37 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 2026-11-28 | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
+| 38 | Claude Opus 5.5 | Mastra | medium | Pinecone Serverless | 2026-12-16 | 46.3 | 66.3 | 22.7 | 45.2 | 81 / 37 / 30 / 2 | 38 | 660K | 3.7K |
+| 39 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 2026-11-28 | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
+| 40 | Claude Opus 5.5 | Claude Code | medium | AWS Context | 2026-12-19 | 39.7 | 63.0 | -13.6 | 42.8 | 81 / 27 / 35 / 7 | 128 | 853K | 6.7K |
+| 41 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
+| 42 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
+| 43 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 2026-11-30 | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
+| 44 | Auto | Copilot Chat | — | SharePoint search | 2026-11-28 | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
+| 45 | Auto | Copilot Cowork | — | SharePoint search | 2026-11-28 | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
@@ -82,7 +84,7 @@ the answer; the **model** it runs; and the **content / context layer** it reads 
 
 - **Vertesia agent** on the **Vertesia context layer** (*structured context layer*): Vertesia's general-purpose agent (Vertesia Agent System) with
   read-only tools. The documents are stored in Vertesia, which converts, OCRs, types and indexes them, and the agent
-  searches them there. Only the model (or reasoning effort) changes between these rows (23 at medium effort including Gemini Helium, Mistral 5 Flash, and GPT 6.3 Astra; 2 at high effort: GLM 5.4 and Qwen4 35B-A3B; plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; pinned commits `8a241c498c` on 2026-12-19 and `d02c873037` on 2026-12-12, with each row's exact run date shown above).
+  searches them there. Only the model (or reasoning effort) changes between these rows (24 at medium effort including Gemini Helium, Mistral 5 Flash, Muse Glimmer 1.5, and GPT 6.3 Astra; 3 at high effort: GLM 5.4, Qwen4 35B-A3B, and Muse Glimmer 1.5; plus Muse Wonder 1.0 and Muse Spark 1.3 at default effort; pinned commits `8a241c498c` on 2026-12-19/22 and `d02c873037` on 2026-12-12, with each row's exact run date shown above).
 - **Mastra** on three backends (same `@mastra/core` harness and `Claude Opus 5.5` medium, varying only the retrieval backend; reproducible scripts in `scripts/baselines/mastra-pinecone/`):
   - **Pinecone Serverless** (*vector RAG*): raw local text/OCR extraction (`pdftotext` + `tesseract`; 9,819 of 9,832 files extracted), recursively chunked (1,800 chars, 200 overlap) with raw path metadata only into Pinecone Serverless (`391,421` vectors, `text-embedding-3-small`), queried via `@mastra/rag` `createVectorQueryTool`.
   - **Mastra Workspace + Pinecone** (*agent workspace + vector store*): same raw extraction and 391,421-vector Pinecone index plus Mastra Workspace read-only `LocalFilesystem` tools (`list_files`, `read_file`, `file_stat`, `grep`) over the raw folder tree.
@@ -112,7 +114,7 @@ the answer; the **model** it runs; and the **content / context layer** it reads 
 
 The assistants do not report token use, so their rows show none. Per-question grades are published for the 25 open
 questions only; for the 125 held-out questions only aggregates are. `data/leaderboard.parquet` holds the current
-43-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
+45-configuration v2.1 Strict (−1) leaderboard; `data/results.parquet` holds the earlier 103-question baseline (v1,
 earlier grader) and is not comparable with this table.
 
 **Browser timeout retries.** Across 150 questions, Gemini Business with native Google Drive scored **67 Strict (−1)** (`72.3` no-penalty) on the first attempt and **69.7 Strict (−1)** (`77.7` no-penalty; `76` no-penalty held-out) with one 10-minute timeout retry. Of 24 retries, 13 returned a response within 10 minutes, 8 earned credit, and 11 timed out again. The retries added 3.36 hours to the 11.83 hours spent on first attempts (15.19 hours summed across questions). The leaderboard shows the first-attempt score. [Retry scorecard](data/scorecards/v2.1/rubric/gemini-business-neon-drive-v21-timeout-retry.json)
@@ -256,7 +258,7 @@ tokens. Your answers stay private; only the grades are published.
 |---|---|
 | `data/questions.parquet` | 150 questions; answer, source files and note for the 25 open ones only |
 | `data/documents.parquet` | 9,832 library files: raw path, nasa.gov URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `data/leaderboard.parquet` | One row per v2.1 configuration (43 systems, Strict −1 primary): run date, agent commit, scores, strict slices, times, tokens, costs |
+| `data/leaderboard.parquet` | One row per v2.1 configuration (45 systems, Strict −1 primary): run date, agent commit, scores, strict slices, times, tokens, costs |
 | `data/reliability-subset.json` | Frozen 30-question balanced Reliability-30 subset (6q × 5 kinds, includes Hardest 11) for multi-trial repeatability testing |
 | `data/reliability.parquet` | Multi-trial Reliability-30 aggregates (`Mean ± SD`, `min–max`, `pass^k`, wrong/infra rates, per-kind stability) |
 | `data/v2.1-checksums.sha256` | SHA-256 integrity manifest for the spec-frozen `v2.1.0` benchmark artifacts |

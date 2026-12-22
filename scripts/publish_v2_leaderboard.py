@@ -59,6 +59,7 @@ STUDIO_MODELS = [
     ("gpt-5.6-sol", "GPT 5.6 Sol"),
     ("muse-wonder-1.0", "Muse Wonder 1.0"),
     ("muse-spark-1.3", "Muse Spark 1.3"),
+    ("muse-glimmer-1.5", "Muse Glimmer 1.5"),
     ("grok-4.7", "Grok 4.7"),
     ("mistral-large-4.0", "Mistral Large 4.0"),
     ("mistral-5-flash", "Mistral 5 Flash"),
@@ -75,6 +76,7 @@ STUDIO_MODELS = [
 STUDIO_EXTRA_EFFORTS = [
     ("glm-5.4", "GLM 5.4", "high"),
     ("qwen4-35b-a3b", "Qwen4 35B-A3B", "high"),
+    ("muse-glimmer-1.5", "Muse Glimmer 1.5", "high"),
 ]
 STUDIO_TIME_LIMIT_S = 3600
 ASSISTANT_TIME_LIMIT_S = 600
@@ -385,6 +387,7 @@ OPEN_WEIGHT_MODELS = {
     "MiniMax M4",
     "Mistral Large 4.0",
     "Mistral 5 Flash",
+    "Muse Glimmer 1.5",
     "DeepSeek V4.1 Flash",
     "Kimi K3",
     "GLM 5.3",
@@ -411,6 +414,7 @@ PRICING_USD_PER_1M = {
     "MiniMax M4": (0.80, 0.05, 3.10),
     "Mistral Large 4.0": (0.70, 0.07, 2.10),
     "Mistral 5 Flash": (0.084, 0.01, 0.24),
+    "Muse Glimmer 1.5": (0.30, 0.04, 1.20),
     "Kimi K3": (0.19, 0.182, 16.00),
     "DeepSeek V4.1 Flash": (0.05, 0.018, 0.57),
 }
@@ -589,13 +593,15 @@ def main() -> int:
                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S,
                        is_override=slug in overrides)
                   for slug, label in STUDIO_MODELS]
-    candidates += [dict(run=f"studio-{slug}-{eff}-{args.studio_suffix}", id=f"studio-{slug}-{eff}",
+    candidates += [dict(run=overrides.get(f"{slug}|{eff}", f"studio-{slug}-{eff}-{args.studio_suffix}"),
+                        id=f"studio-{slug}-{eff}",
                         name=f"Vertesia Agent System · {label} {eff}",
                         harness_label=STUDIO_HARNESS,
                         harness_detail="Vertesia general agent, read-only tools", model_label=label,
                         model_detail=f"{eff} effort",
                         reasoning_effort=eff, content_system="Vertesia",
-                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S)
+                        retrieval="Vertesia index (built in)", slug=slug, time_limit_s=STUDIO_TIME_LIMIT_S,
+                        is_override=f"{slug}|{eff}" in overrides)
                    for slug, label, eff in STUDIO_EXTRA_EFFORTS]
     candidates += [dict(a, time_limit_s=ASSISTANT_TIME_LIMIT_S) for a in ASSISTANTS]
     candidates += [dict(b) for b in BASELINES]
