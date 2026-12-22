@@ -235,8 +235,8 @@ Scores out of 100 on all 150 questions of v2.1, rubric grader. C / P / W / N = c
 | 24 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.3 | 91.7 | 45.5 | 86.8 | 130 / 15 / 5 / 0 | 113 | 474K | 11K |
 | 25 | GLM 5.4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.0 | 90.7 | 59.1 | 87.6 | 126 / 20 / 4 / 0 | 78 | 420K | 4.7K |
 | 26 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 87.3 | 90.7 | 68.2 | 85.2 | 127 / 18 / 5 / 0 | 74 | 384K | 4.0K |
-| 27 | Qwen4 35B-A3B | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 86.3 | 89.0 | 77.3 | 86.0 | 121 / 25 / 4 / 0 | 56 | 576K | 13K |
-| 28 | Muse Glimmer 1.5 | Vertesia agent | high | Vertesia context layer | 2026-12-22 | 86.0 | 88.7 | 77.3 | 84.8 | 120 / 26 / 4 / 0 | 41 | 359K | 5.9K |
+| 27 | Muse Glimmer 1.5 | Vertesia agent | high | Vertesia context layer | 2026-12-22 | 87.0 | 90.3 | 63.6 | 86.4 | 126 / 19 / 5 / 0 | 70 | 542K | 6.9K |
+| 28 | Qwen4 35B-A3B | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 86.3 | 89.0 | 77.3 | 86.0 | 121 / 25 / 4 / 0 | 56 | 576K | 13K |
 | 29 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 85.3 | 85.3 | 90.9 | 86.0 | 123 / 10 / 0 / 17 | 73 | 592K | 7.2K |
 | 30 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 2026-11-28 | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
 | 31 | Qwen4 35B-A3B | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 81.0 | 87.0 | 13.6 | 78.0 | 120 / 21 / 9 / 0 | 64 | 505K | 8.9K |

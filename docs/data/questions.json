@@ -208,7 +208,7 @@
   "question": "how many agreements do we have with boeing and at which centers",
   "split": "open",
   "hardcore": false,
-  "solved_by": 26,
+  "solved_by": 27,
   "answer": "32 agreement files name The Boeing Company as party (14 in force on 23 Nov 2026): LaRC 8, KSC 7, WSTF 4, ARC 4, GRC 4, AFRC 3, HQ 1, MSFC 1.",
   "source_files": [
    "Agreements/Active/GRC/32927_SAA3-1687.pdf",
@@ -760,7 +760,7 @@
   "question": "how many agreements do we have w texas a&m incl the tees ones",
   "split": "open",
   "hardcore": false,
-  "solved_by": 37,
+  "solved_by": 36,
   "answer": "18 Texas A&M agreements (JSC 13, LaRC 3, AFRC 1, GRC 1). By the documents 8 are in force on 23 Nov 2026 and 10 have ended.",
   "source_files": [
    "Agreements/Active/GRC/41744_SAA3-1845.pdf",
@@ -1032,7 +1032,7 @@
    "Procurement/Contracts (FOIA reading room)/redacted_sacom_contract_modification_2.pdf",
    "Procurement/Contracts (FOIA reading room)/redacted_sacom_contract_modification_3.pdf"
   ],
-  "solved_by": 24
+  "solved_by": 25
  },
  {
   "id": "P15",
@@ -1230,7 +1230,7 @@
    "Agreements/Active/HQ/42132_SAA3-1851.pdf",
    "Agreements/Active/GRC/43113_SAA3-1851-02.pdf"
   ],
-  "solved_by": 30,
+  "solved_by": 31,
   "note": "Accepts 43\u201353 whole-word icing reports (48 indexed/OCR, 44 native PDF text), with GRC (Glenn) and the 1990s leading. GE Aerospace\u2019s IRT commitment is in Annex 2 (43113_SAA3-1851-02), not Annex 1 (42133_SAA3-1851-01)."
  },
  {
