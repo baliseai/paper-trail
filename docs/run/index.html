@@ -229,7 +229,7 @@ footer{padding-block:38px 50px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="choose">
   <div class="head">
     <h2>Choose what you are benchmarking</h2>
-    <p>Every row on Paper Trail names all three layers — <b>content / context layer</b>, <b>agent harness</b>, and <b>model</b>. Pick the runner that matches what you want to isolate or evaluate.</p>
+    <p>Every row on Paper Trail names all three layers: <b>content / context layer</b>, <b>agent harness</b>, and <b>model</b>. Pick the runner that matches what you want to isolate or evaluate.</p>
   </div>
 
   <div class="tblwrap">
@@ -262,7 +262,7 @@ footer{padding-block:38px 50px;color:var(--muted);font-size:13px;display:grid;ga
 
   <div class="callout">
     <span class="ck">Choosing between Mastra and Stirrup (and harness isolation)</span>
-    <p>Holding the harness fixed isolates your <b>content / context layer</b> (or <b>model</b>) — it does <b>not</b> benchmark a custom agent harness. <b>Mastra</b> (TypeScript / Vercel AI SDK) is generally faster and leaner with native prompt caching (78–91% cache hit rate on our 3 published Mastra rows); <b>Stirrup + MCP</b> (Python / LiteLLM) plugs straight into <code>mcp.json</code> and <code>run_custom.py</code> with built-in <code>code_exec</code> + <code>view_image</code>. If you are benchmarking your own agent loop or full stack, plug directly into <a href="#custom"><code>scripts/run_custom.py</code></a>.</p>
+    <p>Holding the harness fixed isolates your <b>content / context layer</b> (or <b>model</b>); it does <b>not</b> benchmark a custom agent harness. <b>Mastra</b> (TypeScript / Vercel AI SDK) is generally faster and leaner with native prompt caching (78–91% cache hit rate on our 3 published Mastra rows); <b>Stirrup + MCP</b> (Python / LiteLLM) plugs straight into <code>mcp.json</code> and <code>run_custom.py</code> with built-in <code>code_exec</code> + <code>view_image</code>. If you are benchmarking your own agent loop or full stack, plug directly into <a href="#custom"><code>scripts/run_custom.py</code></a>.</p>
   </div>
 </section>
 
@@ -270,7 +270,7 @@ footer{padding-block:38px 50px;color:var(--muted);font-size:13px;display:grid;ga
 <section id="corpus">
   <div class="head">
     <h2>1 · Download and ingest the 9,832 NASA documents</h2>
-    <p>Every run starts from the exact same untouched folder tree: <b>9,832 real public NASA records</b> (~11 GB, 178,937 pages) fetched directly from <code>nasa.gov</code> and verified by SHA-256. No extracted text or pre-assigned document types are shipped.</p>
+    <p>Every run starts from the same untouched folder tree: <b>9,832 real public NASA records</b> (~11 GB, 178,937 pages) fetched directly from <code>nasa.gov</code> and verified by SHA-256. No extracted text or pre-assigned document types are shipped.</p>
   </div>
 
   <div class="codewrap">
@@ -308,7 +308,7 @@ python3 scripts/download_documents.py --out ./library</pre>
 <!-- 2A. CUSTOM HARNESS / AGENT LOOP -->
 <section id="custom">
   <div class="head">
-    <h2>2A · Run your own agent, harness, or full stack (<code>run_custom.py</code>)</h2>
+    <h2>2A · Run your own agent, harness, or full stack (run_custom.py)</h2>
     <p><code>scripts/run_custom.py</code> uses the Python standard library only. It runs each question once verbatim in a fresh process with a <b>3,600 s hard timeout</b>, checkpoints atomically after every answer to <code>runs/&lt;system-id&gt;.json</code>, and resumes cleanly if interrupted.</p>
   </div>
 
@@ -342,7 +342,7 @@ def answer(question):
     </div>
 
     <div class="box">
-      <h3>Any language via <code>--command</code></h3>
+      <h3>Any language via --command</h3>
       <p style="font-size:14px;color:var(--muted)">Not in Python? Pass <code>--command "./my-agent"</code>. Each question arrives as one JSON object on <code>stdin</code>:</p>
       <pre>{"id": "M1",
  "question": "&lt;verbatim&gt;",
@@ -376,7 +376,7 @@ python3 scripts/run_custom.py \
 <section id="mastra">
   <div class="head">
     <h2>2B · Reference harness A: Mastra + MCP (TypeScript · recommended)</h2>
-    <p>Our fastest, leanest MCP reference harness lives in <a href="https://github.com/baliseai/paper-trail/tree/main/scripts/harnesses/mastra"><code>scripts/harnesses/mastra/</code></a>, built on <code>@mastra/core</code>, <code>@mastra/mcp</code>, and the Vercel AI SDK. It shares the same <code>mcp.json</code>, <code>--allow-tools</code>/<code>--disallow-tools</code>, OAuth auto-refresh, and <code>scripts/run_custom.py</code> orchestration as Stirrup — with native prompt caching (<b>78–91%</b> cached input tokens across our 3 published Mastra rows: Pinecone RAG <code>46.3</code>, Workspace + Pinecone <code>65.0</code>, and Vertesia <code>93.0</code>) and <b>33–38 s</b> median latency on Opus 5.5.</p>
+    <p>Our fastest, leanest MCP reference harness lives in <a href="https://github.com/baliseai/paper-trail/tree/main/scripts/harnesses/mastra"><code>scripts/harnesses/mastra/</code></a>, built on <code>@mastra/core</code>, <code>@mastra/mcp</code>, and the Vercel AI SDK. It shares the same <code>mcp.json</code>, <code>--allow-tools</code>/<code>--disallow-tools</code>, OAuth auto-refresh, and <code>scripts/run_custom.py</code> orchestration as Stirrup, with native prompt caching (<b>78–91%</b> cached input tokens across our 3 published Mastra rows: Pinecone RAG 46.3, Workspace + Pinecone 65, and Vertesia 93) and <b>33–38 s</b> median latency on Opus 5.5.</p>
   </div>
 
   <div class="grid2">
@@ -386,7 +386,7 @@ python3 scripts/run_custom.py \
         <li><b>Faster &amp; lower token burn:</b> 33 s median and 205K input tokens/q on Vertesia.</li>
         <li><b>First-class native prompt caching:</b> Native <code>cacheControl</code> &amp; exact <code>cached_input_tokens</code>, <code>reasoning_tokens</code>, <code>llm_calls</code>, and <code>tool_calls</code> telemetry.</li>
         <li><b>Plug-and-play MCP &amp; models:</b> Works with any stdio or Streamable HTTP/SSE <code>mcp.json</code> across <code>anthropic/</code>, <code>openai/</code>, <code>google/</code>, and <code>vertex/</code> (plus optional read-only <code>--library-dir</code> Mastra Workspace).</li>
-        <li><b>Direct leaderboard anchors:</b> Compare directly against the 3 published Mastra rows on the exact same harness.</li>
+        <li><b>Direct leaderboard anchors:</b> Compare directly against the 3 published Mastra rows on the same harness.</li>
       </ul>
     </div>
     <div class="codewrap">
@@ -416,7 +416,7 @@ npx tsx scripts/harnesses/mastra/mastra_mcp.ts run \
 <!-- 2C. STIRRUP + MCP REFERENCE HARNESS (PYTHON) -->
 <section id="stirrup">
   <div class="head">
-    <h2>2C · Reference harness B: Stirrup + MCP (Python · plug-and-play <code>mcp.json</code>)</h2>
+    <h2>2C · Reference harness B: Stirrup + MCP (Python · plug-and-play mcp.json)</h2>
     <p>Prefer Python or want zero-code <code>mcp.json</code> setup with built-in local <code>code_exec</code> + <code>view_image</code>? Use <a href="https://github.com/baliseai/paper-trail/tree/main/scripts/harnesses/stirrup"><code>scripts/harnesses/stirrup/</code></a>, built on <a href="https://github.com/ArtificialAnalysis/Stirrup">Stirrup</a>. It delegates timeouts, checkpoints, and Reliability-30 to <code>scripts/run_custom.py</code> while enforcing read-only MCP filtering, prompt-cache tracking, zero web search, and automatic context compaction.</p>
   </div>
 
@@ -518,7 +518,7 @@ uv run --project scripts/harnesses/stirrup \
         <tr><td><code>--allow-tools</code> / <code>--disallow-tools</code></td><td>Comma-separated globs matching either <code>server__tool</code> or unprefixed <code>tool</code>. Prefer <code>--allow-tools</code> on large MCP servers so only read-only content tools are exposed.</td></tr>
         <tr><td><code>--code-exec</code> / <code>--no-code-exec</code></td><td>Local Python/shell scratchpad + Stirrup native <code>view_image</code> in a fresh temp dir per question for counting, math, table reconciliation, and visual PDF inspection (default: on, no network; pass <code>--no-code-exec</code> for pure MCP-only, or <code>--library-dir ./library</code> for raw-file baselines without MCP).</td></tr>
         <tr><td><code>--prompt-cache</code> / <code>--no-prompt-cache</code></td><td>Injects Anthropic prompt-cache breakpoints via LiteLLM and records <code>cached_input_tokens</code>, <code>reasoning_tokens</code>, <code>llm_calls</code>, and <code>tool_calls</code> (default: on).</td></tr>
-        <tr><td><code>--context-window</code> / <code>--max-turns</code></td><td>Defaults: <code>200000</code> tokens (auto-compacts at <code>0.7</code>), <code>40</code> turns, <code>16384</code> max output tokens per turn. Raise <code>--context-window 1000000</code> for 1M-context models (e.g. <code>vertex_ai/gemini-helium</code>).</td></tr>
+        <tr><td><code>--context-window</code> / <code>--max-turns</code></td><td>Defaults: 200,000 tokens (auto-compacts at 70%), 40 turns, 16,384 max output tokens per turn. Raise <code>--context-window 1000000</code> for 1M-context models (e.g. <code>vertex_ai/gemini-helium</code>).</td></tr>
       </tbody>
     </table>
   </div>
