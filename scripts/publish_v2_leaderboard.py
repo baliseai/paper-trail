@@ -45,6 +45,7 @@ NO_EFFORT_MODELS = {"muse-wonder-1.0", "muse-spark-1.3"}
 
 # Vertesia agent rows: model key (as in the system id) -> display name. Order is the token chart's family order.
 STUDIO_MODELS = [
+    ("claude-opus-5.6", "Claude Opus 5.6"),
     ("claude-opus-5.5", "Claude Opus 5.5"),
     ("claude-fable-5.2", "Claude Fable 5.2"),
     ("claude-sonnet-5.5", "Claude Sonnet 5.5"),
@@ -395,6 +396,7 @@ OPEN_WEIGHT_MODELS = {
 }
 PRICING_USD_PER_1M = {
     "Claude Fable 5.2": (8.00, 0.20, 40.00),
+    "Claude Opus 5.6": (4.00, 0.20, 20.00),
     "Claude Opus 5.5": (4.00, 0.20, 20.00),
     "Claude Sonnet 5.5": (2.00, 0.10, 10.00),
     "Claude Haiku 5.5": (0.10, 0.01, 0.50),

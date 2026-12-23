@@ -61,7 +61,7 @@ For the submission format and run rules, see
 - **Version:** `v2.1.0` (**spec frozen** 2026-12-05 — 150 questions over 9,832 public NASA documents; pin `revision="v2.1.0"` for reproducible loads).
 - **Changes in v2.1:** P48–P58 replace M2, M33, M37, M44, M52, M53, Q8, Q10, N3, N7, and P1.
   These prompts had answers in previously published material. The [eight former open examples](https://github.com/baliseai/paper-trail/blob/main/docs/data/archived-open-examples.json) remain available for practice.
-  Existing runs need fresh answers for P48–P58. Both the leaderboard table below and the `leaderboard` Parquet config report all 45 systems graded on all 150 v2.1 questions with the rubric-v2 grader (ranked by primary Strict −1 score).
+  Existing runs need fresh answers for P48–P58. Both the leaderboard table below and the `leaderboard` Parquet config report all 46 systems graded on all 150 v2.1 questions with the rubric-v2 grader (ranked by primary Strict −1 score).
 - **Reference date:** questions use relative dates. **Treat today as 23 November 2026**: "next quarter" is
   January–March 2027, "this year" is 2026.
 - **Held-out set:** 25 open questions (5 per kind) publish their answer and source files; the other 125 keep their
@@ -75,7 +75,7 @@ For the submission format and run rules, see
 |---|---|--:|---|
 | `questions` (default) | `test` | 150 | Every v2.1 question, its kind, open/held-out flag, difficulty, and the answer and source files for the 25 open ones |
 | `documents` | `corpus` | 9,832 | Raw library manifest: path, folder, subfolder, title, source collection, nasa.gov source URL, size, pages, sha256 (no extracted text or pre-assigned types) |
-| `leaderboard` | `v2_1` | 45 | One row per measured v2.1 configuration (150 questions, rubric-v2 grader, Strict −1 primary): run date, agent commit, agent/harness, model, content/context layer, test method, Strict (−1) and no-penalty scores (overall, by kind, Hardest 11, open, held-out 125), latency, tokens, and estimated public API cost/q |
+| `leaderboard` | `v2_1` | 46 | One row per measured v2.1 configuration (150 questions, rubric-v2 grader, Strict −1 primary): run date, agent commit, agent/harness, model, content/context layer, test method, Strict (−1) and no-penalty scores (overall, by kind, Hardest 11, open, held-out 125), latency, tokens, and estimated public API cost/q |
 | `reliability` | `v2_1` | 11 | Additive **Reliability-30** multi-trial variance tier (11 frontier configurations × 30 balanced questions × 10 independent trials = 3,300 graded runs): Strict Mean ± SD, min/max floor, `pass^k` (`k=1, 5, 10`), exact `pass¹⁰`, flip rate, category stability (Kinds 1–5 + Hardest 11), latency, and tokens |
 
 Other files:
@@ -145,7 +145,7 @@ held out.
 The 25 open questions (five per kind) include answers and source paths for checking a submission.
 
 `questions` columns: `id`, `kind`, `kind_name`, `question` (exactly as typed, typos included), `split`
-(`open` / `held-out`), `difficulty` (`hardcore` / `standard`), `hardcore`, `solved_by` (for open questions only: how many of the 45 published v2.1 configurations answered it fully correctly; null for held-out) and `solved_of` (45 for open; null for held-out); for open questions only, `answer`, `source_files` (library paths) and `answer_note` (an ambiguity the grader allowed for, when there is one). These fields are empty/null for every held-out question.
+(`open` / `held-out`), `difficulty` (`hardcore` / `standard`), `hardcore`, `solved_by` (for open questions only: how many of the 46 published v2.1 configurations answered it fully correctly; null for held-out) and `solved_of` (46 for open; null for held-out); for open questions only, `answer`, `source_files` (library paths) and `answer_note` (an ambiguity the grader allowed for, when there is one). These fields are empty/null for every held-out question.
 
 ## How to run it
 
@@ -214,46 +214,47 @@ Scores out of 100 on all 150 questions of v2.1, rubric grader. C / P / W / N = c
 | 3 | Claude Opus 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 98.0 | 98.0 | 86.4 | 97.6 | 144 / 6 / 0 / 0 | 55 | 337K | 4.6K |
 | 3 | Claude Fable 5.2 | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 98.0 | 98.0 | 95.5 | 97.6 | 144 / 6 / 0 / 0 | 73 | 387K | 7.8K |
 | 5 | Gemini 4 Hydrogen | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 97.7 | 98.3 | 81.8 | 97.2 | 146 / 3 / 1 / 0 | 234 | 2654K | 27K |
-| 6 | Gemini 4 Carbon | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 96.3 | 97.7 | 95.5 | 97.2 | 145 / 3 / 2 / 0 | 672 | 2580K | 31K |
-| 6 | MiniMax M4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 96.3 | 96.3 | 81.8 | 95.6 | 139 / 11 / 0 / 0 | 145 | 1197K | 11K |
-| 8 | GPT 6.2 Astra | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 95.7 | 97.0 | 86.4 | 94.8 | 143 / 5 / 2 / 0 | 80 | 321K | 2.2K |
-| 8 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search + Vertesia context layer | 2026-11-27 | 95.7 | 96.3 | 90.9 | 96.8 | 140 / 9 / 1 / 0 | 68 | — | — |
-| 10 | GPT 6.3 Astra | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 95.0 | 96.3 | 95.5 | 94.0 | 141 / 7 / 2 / 0 | 62 | 262K | 2.4K |
-| 11 | GLM 5.4 | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 94.3 | 95.7 | 95.5 | 93.6 | 139 / 9 / 2 / 0 | 159 | 846K | 10K |
-| 12 | GPT 6.2 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 94.0 | 94.7 | 86.4 | 92.8 | 135 / 14 / 1 / 0 | 75 | 395K | 3.4K |
-| 13 | DeepSeek V4.1 Flash | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 93.7 | 94.3 | 68.2 | 92.4 | 134 / 15 / 1 / 0 | 133 | 1032K | 21K |
-| 13 | Kimi K3 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 93.7 | 93.7 | 86.4 | 93.6 | 135 / 11 / 0 / 4 | 137 | 799K | 14K |
-| 15 | Claude Opus 5.5 | Mastra | medium | Vertesia context layer | 2026-12-16 | 93.0 | 94.3 | 81.8 | 93.2 | 135 / 13 / 2 / 0 | 33 | 205K | 3.8K |
-| 16 | Amazon Ergo 1.0 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 92.3 | 94.3 | 63.6 | 92.4 | 136 / 11 / 3 / 0 | 113 | 1137K | 23K |
-| 17 | Grok 4.7 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 90.7 | 92.7 | 81.8 | 89.6 | 131 / 16 / 3 / 0 | 135 | 752K | 5.5K |
-| 17 | Mistral 5 Flash | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 90.7 | 92.0 | 77.3 | 89.6 | 128 / 20 / 2 / 0 | 135 | 939K | 15K |
-| 19 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 90.3 | 93.0 | 77.3 | 91.6 | 134 / 11 / 4 / 1 | 159 | 861K | 24K |
-| 20 | Mistral Large 4.0 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.3 | 92.0 | 68.2 | 88.0 | 130 / 16 / 4 / 0 | 151 | 701K | 11K |
-| 20 | Muse Glimmer 1.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-22 | 89.3 | 90.7 | 72.7 | 88.4 | 124 / 24 / 2 / 0 | 39 | 395K | 4.7K |
-| 22 | Claude Sonnet 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.0 | 91.0 | 63.6 | 86.8 | 126 / 21 / 3 / 0 | 38 | 237K | 3.2K |
-| 22 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 2026-11-28 | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
-| 24 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.3 | 91.7 | 45.5 | 86.8 | 130 / 15 / 5 / 0 | 113 | 474K | 11K |
-| 25 | GLM 5.4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.0 | 90.7 | 59.1 | 87.6 | 126 / 20 / 4 / 0 | 78 | 420K | 4.7K |
-| 26 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 87.3 | 90.7 | 68.2 | 85.2 | 127 / 18 / 5 / 0 | 74 | 384K | 4.0K |
-| 27 | Muse Glimmer 1.5 | Vertesia agent | high | Vertesia context layer | 2026-12-22 | 87.0 | 90.3 | 63.6 | 86.4 | 126 / 19 / 5 / 0 | 70 | 542K | 6.9K |
-| 28 | Qwen4 35B-A3B | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 86.3 | 89.0 | 77.3 | 86.0 | 121 / 25 / 4 / 0 | 56 | 576K | 13K |
-| 29 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 85.3 | 85.3 | 90.9 | 86.0 | 123 / 10 / 0 / 17 | 73 | 592K | 7.2K |
-| 30 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 2026-11-28 | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
-| 31 | Qwen4 35B-A3B | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 81.0 | 87.0 | 13.6 | 78.0 | 120 / 21 / 9 / 0 | 64 | 505K | 8.9K |
-| 32 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 79.3 | 82.0 | 40.9 | 79.2 | 116 / 14 / 4 / 16 | 52 | 478K | 12K |
-| 33 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 2026-11-30 | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
-| 34 | Claude Haiku 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 72.7 | 82.7 | 36.4 | 70.0 | 114 / 20 / 15 / 1 | 78 | 407K | 8.3K |
-| 35 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 2026-11-28 | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
-| 36 | Claude Opus 5.5 | Mastra | medium | Mastra Workspace + Pinecone | 2026-12-16 | 65.0 | 75.7 | 36.4 | 64.4 | 96 / 35 / 16 / 3 | 37 | 389K | 5.3K |
-| 37 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 2026-11-28 | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
-| 38 | Claude Opus 5.5 | Mastra | medium | Pinecone Serverless | 2026-12-16 | 46.3 | 66.3 | 22.7 | 45.2 | 81 / 37 / 30 / 2 | 38 | 660K | 3.7K |
-| 39 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 2026-11-28 | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
-| 40 | Claude Opus 5.5 | Claude Code | medium | AWS Context | 2026-12-19 | 39.7 | 63.0 | -13.6 | 42.8 | 81 / 27 / 35 / 7 | 128 | 853K | 6.7K |
-| 41 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
-| 42 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
-| 43 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 2026-11-30 | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
-| 44 | Auto | Copilot Chat | — | SharePoint search | 2026-11-28 | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
-| 45 | Auto | Copilot Cowork | — | SharePoint search | 2026-11-28 | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
+| 6 | Claude Opus 5.6 | Vertesia agent | medium | Vertesia context layer | 2026-12-22 | 97.0 | 97.0 | 86.4 | 96.8 | 141 / 9 / 0 / 0 | 62 | 450K | 8.8K |
+| 7 | Gemini 4 Carbon | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 96.3 | 97.7 | 95.5 | 97.2 | 145 / 3 / 2 / 0 | 672 | 2580K | 31K |
+| 7 | MiniMax M4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 96.3 | 96.3 | 81.8 | 95.6 | 139 / 11 / 0 / 0 | 145 | 1197K | 11K |
+| 9 | GPT 6.2 Astra | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 95.7 | 97.0 | 86.4 | 94.8 | 143 / 5 / 2 / 0 | 80 | 321K | 2.2K |
+| 9 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search + Vertesia context layer | 2026-11-27 | 95.7 | 96.3 | 90.9 | 96.8 | 140 / 9 / 1 / 0 | 68 | — | — |
+| 11 | GPT 6.3 Astra | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 95.0 | 96.3 | 95.5 | 94.0 | 141 / 7 / 2 / 0 | 62 | 262K | 2.4K |
+| 12 | GLM 5.4 | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 94.3 | 95.7 | 95.5 | 93.6 | 139 / 9 / 2 / 0 | 159 | 846K | 10K |
+| 13 | GPT 6.2 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 94.0 | 94.7 | 86.4 | 92.8 | 135 / 14 / 1 / 0 | 75 | 395K | 3.4K |
+| 14 | DeepSeek V4.1 Flash | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 93.7 | 94.3 | 68.2 | 92.4 | 134 / 15 / 1 / 0 | 133 | 1032K | 21K |
+| 14 | Kimi K3 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 93.7 | 93.7 | 86.4 | 93.6 | 135 / 11 / 0 / 4 | 137 | 799K | 14K |
+| 16 | Claude Opus 5.5 | Mastra | medium | Vertesia context layer | 2026-12-16 | 93.0 | 94.3 | 81.8 | 93.2 | 135 / 13 / 2 / 0 | 33 | 205K | 3.8K |
+| 17 | Amazon Ergo 1.0 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 92.3 | 94.3 | 63.6 | 92.4 | 136 / 11 / 3 / 0 | 113 | 1137K | 23K |
+| 18 | Grok 4.7 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 90.7 | 92.7 | 81.8 | 89.6 | 131 / 16 / 3 / 0 | 135 | 752K | 5.5K |
+| 18 | Mistral 5 Flash | Vertesia agent | medium | Vertesia context layer | 2026-12-19 | 90.7 | 92.0 | 77.3 | 89.6 | 128 / 20 / 2 / 0 | 135 | 939K | 15K |
+| 20 | GLM 5.3 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 90.3 | 93.0 | 77.3 | 91.6 | 134 / 11 / 4 / 1 | 159 | 861K | 24K |
+| 21 | Mistral Large 4.0 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.3 | 92.0 | 68.2 | 88.0 | 130 / 16 / 4 / 0 | 151 | 701K | 11K |
+| 21 | Muse Glimmer 1.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-22 | 89.3 | 90.7 | 72.7 | 88.4 | 124 / 24 / 2 / 0 | 39 | 395K | 4.7K |
+| 23 | Claude Sonnet 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 89.0 | 91.0 | 63.6 | 86.8 | 126 / 21 / 3 / 0 | 38 | 237K | 3.2K |
+| 23 | GPT 6.2 | ChatGPT | medium | SharePoint search + Vertesia context layer | 2026-11-28 | 89.0 | 91.0 | 72.7 | 88.0 | 126 / 21 / 3 / 0 | 29 | — | — |
+| 25 | Qwen 4 Max | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.3 | 91.7 | 45.5 | 86.8 | 130 / 15 / 5 / 0 | 113 | 474K | 11K |
+| 26 | GLM 5.4 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 88.0 | 90.7 | 59.1 | 87.6 | 126 / 20 / 4 / 0 | 78 | 420K | 4.7K |
+| 27 | GPT 5.6 Sol | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 87.3 | 90.7 | 68.2 | 85.2 | 127 / 18 / 5 / 0 | 74 | 384K | 4.0K |
+| 28 | Muse Glimmer 1.5 | Vertesia agent | high | Vertesia context layer | 2026-12-22 | 87.0 | 90.3 | 63.6 | 86.4 | 126 / 19 / 5 / 0 | 70 | 542K | 6.9K |
+| 29 | Qwen4 35B-A3B | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 86.3 | 89.0 | 77.3 | 86.0 | 121 / 25 / 4 / 0 | 56 | 576K | 13K |
+| 30 | Muse Wonder 1.0 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 85.3 | 85.3 | 90.9 | 86.0 | 123 / 10 / 0 / 17 | 73 | 592K | 7.2K |
+| 31 | Auto | Copilot Cowork | — | SharePoint search + Vertesia context layer | 2026-11-28 | 82.3 | 86.3 | 54.5 | 83.6 | 121 / 17 / 6 / 6 | 76 | — | — |
+| 32 | Qwen4 35B-A3B | Vertesia agent | high | Vertesia context layer | 2026-12-12 | 81.0 | 87.0 | 13.6 | 78.0 | 120 / 21 / 9 / 0 | 64 | 505K | 8.9K |
+| 33 | Muse Spark 1.3 | Vertesia agent | — | Vertesia context layer | 2026-12-12 | 79.3 | 82.0 | 40.9 | 79.2 | 116 / 14 / 4 / 16 | 52 | 478K | 12K |
+| 34 | Claude Opus 5.5 | Claude Code | medium | Amazon S3 (raw files) | 2026-11-30 | 77.3 | 84.0 | 45.5 | 74.4 | 116 / 20 / 10 / 4 | 376 | 785K | 8.8K |
+| 35 | Claude Haiku 5.5 | Vertesia agent | medium | Vertesia context layer | 2026-12-12 | 72.7 | 82.7 | 36.4 | 70.0 | 114 / 20 / 15 / 1 | 78 | 407K | 8.3K |
+| 36 | Gemini 4 Neon | Gemini Business | — | Google Drive search | 2026-11-28 | 67.0 | 72.3 | 59.1 | 63.2 | 102 / 13 / 8 / 27 | 212 | — | — |
+| 37 | Claude Opus 5.5 | Mastra | medium | Mastra Workspace + Pinecone | 2026-12-16 | 65.0 | 75.7 | 36.4 | 64.4 | 96 / 35 / 16 / 3 | 37 | 389K | 5.3K |
+| 38 | Auto | Copilot Chat | — | SharePoint search + Vertesia context layer | 2026-11-28 | 61.3 | 75.3 | -4.5 | 62.4 | 99 / 28 / 21 / 2 | 50 | — | — |
+| 39 | Claude Opus 5.5 | Mastra | medium | Pinecone Serverless | 2026-12-16 | 46.3 | 66.3 | 22.7 | 45.2 | 81 / 37 / 30 / 2 | 38 | 660K | 3.7K |
+| 40 | Claude Opus 5.5 | Claude.ai | medium | SharePoint search | 2026-11-28 | 42.3 | 59.7 | 27.3 | 40.0 | 75 / 29 / 26 / 20 | 56 | — | — |
+| 41 | Claude Opus 5.5 | Claude Code | medium | AWS Context | 2026-12-19 | 39.7 | 63.0 | -13.6 | 42.8 | 81 / 27 / 35 / 7 | 128 | 853K | 6.7K |
+| 42 | GPT 6.2 | ChatGPT | medium | SharePoint search | 2026-11-28 | 34.3 | 58.3 | -4.5 | 34.8 | 72 / 31 / 36 / 11 | 35 | — | — |
+| 43 | GPT 6.2 Sol | OpenAI Responses API | medium | OpenAI Vector Store | 2026-11-30 | 24.7 | 52.0 | -31.8 | 24.0 | 62 / 32 / 41 / 15 | 37 | 71K | 1.0K |
+| 44 | Claude Opus 5.5 | Claude Code | medium | Bedrock Knowledge Base | 2026-11-30 | 22.3 | 52.3 | 0.0 | 20.0 | 60 / 37 / 45 / 8 | 45 | 672K | 4.6K |
+| 45 | Auto | Copilot Chat | — | SharePoint search | 2026-11-28 | 22.0 | 51.3 | -18.2 | 24.4 | 64 / 26 / 44 / 16 | 32 | — | — |
+| 46 | Auto | Copilot Cowork | — | SharePoint search | 2026-11-28 | -3.7 | 13.7 | 9.1 | -7.6 | 12 / 17 / 26 / 95 | 23 | — | — |
 <!-- leaderboard:end -->
 
 **How to read the rows.** Each row names three layers: the **agent / harness** that plans, calls tools and writes
